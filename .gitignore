@@ -10,9 +10,36 @@ result/
 # Python
 __pycache__/
 *.pyc
+*.pyo
 .venv/
+*.egg-info/
+
+# === 凭据与 token（指导文件 §6 约束4）===
+*.token
+*.pem
+*.p12
+.env
+.env.local
+# GEE 本地凭据（Windows 默认路径映射）
+.config/
+.credential/
+credentials
+# 本地临时 GEE 标识文件
+src/gee/_local.py
+src/gee/_credentials.py
+
+# === 环境校验输出（除 progress/env.md 外均忽略）===
+progress/env-raw*.md
+progress/env_check*.log
+
+# === Jupyter / 临时产物 ===
+.ipynb_checkpoints/
+*.tmp
+*.log
+*.bak
 
 # IDE与系统
 .idea/
 .vscode/
 .DS_Store
+Thumbs.db
