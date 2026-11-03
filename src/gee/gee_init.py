@@ -1,13 +1,34 @@
 # src/gee/gee_init.py
 # ============================================================
-# GEE 项目ID 唯一入口（AGENTS.md 环境管理规则）
-# 所有 GEE 脚本必须 from src.gee.gee_init import PROJECT_ID, init_ee
+# GEE 项目ID 唯一入口（AGENT.md §三.3 约束）
+# 读取优先级：环境变量 GEE_PROJECT > 本地 config_local.json > 报错
 # 禁止硬编码其他项目ID
 # ============================================================
+from pathlib import Path
+import json
+import os
 
-# 【需人工核对】填入你的 GEE 项目ID（申请 GEE 时 Google 分配的唯一标识）
-# 格式示例："ee-zhangsan-project" 或 "spatial-modeling-xxxx"
-PROJECT_ID = "spatial-modeling-513506"
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load_project_id() -> str:
+    """按优先级加载 GEE 项目ID：环境变量 → config_local.json → 报错。"""
+    env_val = os.environ.get("GEE_PROJECT")
+    if env_val:
+        return env_val
+    local_cfg = _PROJECT_ROOT / "config_local.json"
+    if local_cfg.exists():
+        data = json.loads(local_cfg.read_text(encoding="utf-8"))
+        pid = data.get("gee_project") or data.get("PROJECT_ID")
+        if pid:
+            return pid
+    raise RuntimeError(
+        "未找到 GEE 项目ID。请设置环境变量 GEE_PROJECT，\n"
+        "或在项目根创建 config_local.json 并写入 {\"gee_project\": \"your-id\"}。"
+    )
+
+
+PROJECT_ID = _load_project_id()
 
 
 def init_ee(project_id: str = PROJECT_ID):
@@ -15,13 +36,13 @@ def init_ee(project_id: str = PROJECT_ID):
     初始化 Earth Engine。
 
     Args:
-        project_id: GEE 项目ID，默认使用本模块顶部的常量。
+        project_id: GEE 项目ID，默认从环境变量或 config_local.json 读取。
 
     Returns:
         ee: 已初始化的 ee 模块。
 
     Raises:
-        RuntimeError: GEE 初始化失败（通常是未执行 earthengine authenticate）。
+        RuntimeError: 未配置项目ID，或 GEE 认证失败。
     """
     import ee
 
@@ -36,14 +57,6 @@ def init_ee(project_id: str = PROJECT_ID):
 
 
 if __name__ == "__main__":
+    print("📖 PROJECT_ID loaded from env/local:", PROJECT_ID)
     ee = init_ee()
     print("✅ GEE initialized for project:", PROJECT_ID)
-    print("   测试 ImageCollection 读取...")
-    # 轻量测试：Landsat-8 是 ImageCollection，用 .first() 取首景
-    col = ee.ImageCollection("LANDSAT/LC08/C02/T1_TOA")
-    count = col.size().getInfo()
-    first_img = col.first()
-    props = first_img.getInfo()
-    print(f"   集合影像数: {count}")
-    print(f"   首景影像 ID: {props['id']}")
-    print("✅ 连通性验证通过")

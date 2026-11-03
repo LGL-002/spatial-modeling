@@ -27,6 +27,8 @@ credentials
 # 本地临时 GEE 标识文件
 src/gee/_local.py
 src/gee/_credentials.py
+# 本地 GEE 项目ID 回退配置（gee_init.py 读取，禁止入库）
+config_local.json
 
 # === 环境校验输出（除 progress/env.md 外均忽略）===
 progress/env-raw*.md
