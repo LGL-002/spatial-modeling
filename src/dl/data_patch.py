@@ -1,0 +1,242 @@
+# src/dl/data_patch.py
+# ============================================================
+# 邻域块导出骨架
+# 功能：从特征堆栈中以样本点为中心截取 PATCH_SIZE×PATCH_SIZE 邻域块
+# 本模块先用合成假数据跑通 pipeline；真实数据接口预留（TODO）
+# ============================================================
+from __future__ import annotations
+
+import numpy as np
+from pathlib import Path
+from typing import Tuple
+
+from src.dl.constants import (
+    PATCH_SIZE,
+    N_CHANNELS,
+    BAND_ORDER,
+    RANDOM_STATE,
+    EPSG_CODE,
+)
+
+# ============================================================
+# 假数据生成（仅用于跑通 pipeline）
+# ============================================================
+def make_fake_feature_stack(height: int = 200, width: int = 200,
+                            n_channels: int = N_CHANNELS,
+                            seed: int = RANDOM_STATE) -> np.ndarray:
+    """
+    生成假特征堆栈：随机 [0,1) 数据，形状 (C, H, W)。
+
+    Args:
+        height: 假图高度（像元）
+        width: 假图宽度（像元）
+        n_channels: 通道数，默认 14
+        seed: 随机种子，保证可复现
+
+    Returns:
+        ndarray float32, shape (n_channels, height, width)
+    """
+    rng = np.random.RandomState(seed)
+    stack = rng.rand(n_channels, height, width).astype("float32")
+    return stack
+
+
+def make_fake_samples(n_samples: int = 50, height: int = 200,
+                      width: int = 200, n_classes: int = 4,
+                      seed: int = RANDOM_STATE) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    生成假样本点：(y, x) 坐标 + 随机标签。
+
+    Args:
+        n_samples: 样本数量
+        height: 图高
+        width: 图宽
+        n_classes: 类别数
+        seed: 随机种子
+
+    Returns:
+        coords: ndarray int64, shape (n_samples, 2) — 每行 [cy, cx]
+        labels: ndarray int64, shape (n_samples,) — 取值 1..n_classes
+    """
+    rng = np.random.RandomState(seed)
+    coords = np.column_stack([
+        rng.randint(0, height, n_samples),
+        rng.randint(0, width, n_samples),
+    ])
+    labels = rng.randint(1, n_classes + 1, n_samples).astype("int64")
+    return coords, labels
+
+
+# ============================================================
+# 邻域块截取核心函数
+# ============================================================
+def extract_patch(stack: np.ndarray, cy: int, cx: int,
+                  size: int = PATCH_SIZE) -> np.ndarray:
+    """
+    以 (cy, cx) 为中心截取 size×size 邻域块。
+
+    越界区域用 0 padding（对应 NoData）。
+
+    Args:
+        stack: 特征堆栈 ndarray, shape (C, H, W)
+        cy: 中心 y 坐标（像元行）
+        cx: 中心 x 坐标（像元列）
+        size: 邻域块边长，默认 PATCH_SIZE=15
+
+    Returns:
+        patch: ndarray float32, shape (C, size, size)
+    """
+    if stack.ndim != 3:
+        raise ValueError(f"stack must be 3D (C,H,W), got shape {stack.shape}")
+
+    _, H, W = stack.shape
+    half = size // 2
+
+    patch = np.zeros((stack.shape[0], size, size), dtype="float32")
+
+    for i, dy in enumerate[int](range(-half, half + 1)):
+        for j, dx in enumerate[int](range(-half, half + 1)):
+            y, x = cy + dy, cx + dx
+            if 0 <= y < H and 0 <= x < W:
+                patch[:, i, j] = stack[:, y, x]
+
+    return patch
+
+
+def extract_patches_batch(stack: np.ndarray, coords: np.ndarray,
+                          size: int = PATCH_SIZE) -> np.ndarray:
+    """
+    批量截取多个样本点的邻域块。
+
+    Args:
+        stack: 特征堆栈, shape (C, H, W)
+        coords: 坐标数组, shape (N, 2) — 每行 [cy, cx]
+        size: 邻域块边长
+
+    Returns:
+        patches: ndarray float32, shape (N, C, size, size)
+    """
+    n = len(coords)
+    patches = np.zeros((n, stack.shape[0], size, size), dtype="float32")
+    for idx in range(n):
+        cy, cx = int(coords[idx, 0]), int(coords[idx, 1])
+        patches[idx] = extract_patch(stack, cy, cx, size)
+    return patches
+
+
+# ============================================================
+# 真实数据源接口（预留，待 A 交付后实现）
+# ============================================================
+def load_feature_stack(period: str) -> np.ndarray:
+    """
+    加载 A 交付的真实特征堆栈 TIFF。
+
+    TODO: 待 A 交付预处理影像后实现。
+    路径约定（r4）：
+        1992 期 → data/feature/1992_featureStack_v1_A.tif
+        2021 期 → data/feature/2021_featureStack_v1_A.tif
+
+    Args:
+        period: "1992" 或 "2021"
+
+    Returns:
+        stack: ndarray float32, shape (14, H, W), 波段顺序按 BAND_ORDER
+
+    Raises:
+        NotImplementedError: 真实数据未交付时调用
+    """
+    path_map = {
+        "1992": Path("data/feature/1992_featureStack_v1_A.tif"),
+        "2021": Path("data/feature/2021_featureStack_v1_A.tif"),
+    }
+    if period not in path_map:
+        raise ValueError(f"period must be '1992' or '2021', got '{period}'")
+
+    tif_path = path_map[period]
+    if not tif_path.exists():
+        raise NotImplementedError(
+            f"真实数据未交付：{tif_path}\n"
+            "请改用 make_fake_feature_stack() 生成假数据，或等待 A 交付。"
+        )
+
+    # --- 以下为真实数据加载逻辑，待 A 交付后启用 ---
+    # import rasterio
+    # with rasterio.open(tif_path) as src:
+    #     stack = src.read().astype("float32")  # (C, H, W)
+    # return stack
+    raise NotImplementedError("真实数据加载待 A 交付后实现")
+
+
+def load_samples(period: str) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    加载 A 交付的真实样本集。
+
+    TODO: 待 A 交付样本集后实现。
+    路径约定（r4）：
+        data/sample/{period}_samples_v1_A.csv
+    CSV 字段：pixel_x, pixel_y, class_code
+
+    Args:
+        period: "1992" 或 "2021"
+
+    Returns:
+        coords: ndarray int64, shape (N, 2) — [cy, cx]
+        labels: ndarray int64, shape (N,) — class_code (1..4)
+
+    Raises:
+        NotImplementedError: 真实数据未交付时调用
+    """
+    import pandas as pd  # noqa: F401 — 预留
+
+    csv_path = Path(f"data/sample/{period}_samples_v1_A.csv")
+    if not csv_path.exists():
+        raise NotImplementedError(
+            f"真实样本未交付：{csv_path}\n"
+            "请改用 make_fake_samples() 生成假样本，或等待 A 交付。"
+        )
+
+    # --- 以下为真实样本加载逻辑，待 A 交付后启用 ---
+    # import pandas as pd
+    # df = pd.read_csv(csv_path)
+    # coords = df[["pixel_y", "pixel_x"]].values.astype("int64")
+    # labels = df["class_code"].values.astype("int64")
+    # return coords, labels
+    raise NotImplementedError("真实样本加载待 A 交付后实现")
+
+
+# ============================================================
+# 快速自测（直接运行本文件）
+# ============================================================
+if __name__ == "__main__":
+    print("=" * 50)
+    print("data_patch.py 自测")
+    print("=" * 50)
+
+    # 1. 假数据生成
+    stack = make_fake_feature_stack(height=200, width=200)
+    print(f"假特征堆栈 shape: {stack.shape}, dtype: {stack.dtype}")
+    assert stack.shape == (N_CHANNELS, 200, 200), "假数据 shape 不对"
+
+    # 2. 中心截取
+    p_center = extract_patch(stack, cy=100, cx=100)
+    print(f"中心 patch shape: {p_center.shape}")
+    assert p_center.shape == (N_CHANNELS, PATCH_SIZE, PATCH_SIZE), \
+        f"中心 patch shape 不对: {p_center.shape}"
+
+    # 3. 边界截取（越界应 padding）
+    p_edge = extract_patch(stack, cy=5, cx=5)
+    print(f"边界 patch shape: {p_edge.shape}")
+    assert p_edge.shape == (N_CHANNELS, PATCH_SIZE, PATCH_SIZE), \
+        f"边界 patch shape 不对: {p_edge.shape}"
+    # 越界部分应该是 0
+    half = PATCH_SIZE // 2
+    n_padded = (p_edge == 0).sum()
+    print(f"边界 patch 中 padding (0) 元素数: {n_padded}")
+
+    # 4. 批量截取
+    coords, labels = make_fake_samples(n_samples=10)
+    patches = extract_patches_batch(stack, coords)
+    print(f"批量 patches shape: {patches.shape}, labels shape: {labels.shape}")
+    assert patches.shape == (10, N_CHANNELS, PATCH_SIZE, PATCH_SIZE)
+
+    print("\n✅ 全部断言通过！data_patch.py 自测 OK")

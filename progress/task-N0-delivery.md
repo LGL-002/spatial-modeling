@@ -52,7 +52,7 @@
 | F1 | 修订 `gee_init.py`：删硬编码，改读环境变量 + 本地回退 | `[x]` ✅ | pathlib 基准，`.gitignore` 新增 `config_local.json` |
 | F2 | 创建 `docs/env_versions.txt` 回填 6 包版本 | `[x]` ✅ | 数据取自 env.md 最后一次核验；GDAL 3.10.3 于 2026-11-03 经 `rasterio.gdal_version()` 实测补录 |
 | F3 | ASCII 要素词扫描 | `[x]` ✅ | data/result 均空，无存量 |
-| F4 | `git init` + tag `N0` | `[ ]` ⏳ | **N1 前必办，未经明确要求不执行**（AGENT.md §六.7） |
+| F4 | `git init` + tag `N0` | `[x]` ✅ | 提交 `57d36de`，tag `N0` 已创建；data/ 未入库（.gitignore 忽略，MD5+ReadMe 作凭证） |
 
 ## G. 进度归档
 
