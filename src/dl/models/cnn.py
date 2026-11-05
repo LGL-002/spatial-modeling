@@ -2,7 +2,7 @@
 # ============================================================
 # SimpleCNN —— 极简 CNN 骨架
 # 用于跑通深度学习 pipeline，结构以实际训练为准
-# 输入：(B, 14, 15, 15)  →  输出：(B, 4)
+# 输入：(B, 14, 9, 9)  →  输出：(B, 4)
 # ============================================================
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ class SimpleCNN(nn.Module):
     极简 CNN 分类器。
 
     结构：
-    - Conv2d(14→32, 3×3) + ReLU + MaxPool2d(2)   →  输出 (32, 7, 7)
-    - Conv2d(32, 64, 3×3) + ReLU + MaxPool2d(2)   →  输出 (64, 3, 3)
-    - Flatten(64*3*3=576) → Linear(576→64) + ReLU → Linear(64→4)
+    - Conv2d(14→32, 3×3) + ReLU + MaxPool2d(2)   →  输出 (32, 4, 4)
+    - Conv2d(32, 64, 3×3) + ReLU + MaxPool2d(2)   →  输出 (64, 2, 2)
+    - Flatten(64*2*2=256) → Linear(256→64) + ReLU → Linear(64→4)
 
     注：网络深度/层数/通道数以实际训练效果为准，本骨架仅验证可运行。
     """
@@ -42,11 +42,12 @@ class SimpleCNN(nn.Module):
         )
 
         # 分类头
-        # 15×15 → pool×2 → 7×7 → pool×2 → 3×3
-        # 64 × 3 × 3 = 576
+        # 9×9 → pool → 4×4 → pool → 2×2
+        # 64 × 2 × 2 = 256
+        # 注：块大小改动后此处必须同步（约定 r5 取 9×9）
         self.classifier = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(64 * 3 * 3, 64),
+            nn.Linear(64 * 2 * 2, 64),
             nn.ReLU(inplace=True),
             nn.Linear(64, n_classes),
         )
@@ -56,7 +57,7 @@ class SimpleCNN(nn.Module):
         Forward pass.
 
         Args:
-            x: 输入张量, shape (B, C, H, W) = (B, 14, 15, 15)
+            x: 输入张量, shape (B, C, H, W) = (B, 14, 9, 9)
 
         Returns:
             logits: 未归一化的类别预测, shape (B, n_classes) = (B, 4)
@@ -83,7 +84,7 @@ if __name__ == "__main__":
     n_params = count_parameters(model)
     print(f"模型参数量: {n_params:,}")
 
-    # 假输入 (batch=2, channels=14, H=15, W=15)
+    # 假输入 (batch=2, channels=14, H=9, W=9)
     x = torch.randn(2, N_CHANNELS, PATCH_SIZE, PATCH_SIZE)
     with torch.no_grad():
         out = model(x)

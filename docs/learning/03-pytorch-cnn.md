@@ -17,7 +17,7 @@
 结论：**数据准备用 NumPy，模型计算用 PyTorch**。两者转换只有一行：
 
 ```python
-x = torch.from_numpy(patch[None])   # ndarray (14,15,15) → Tensor (1,14,15,15)
+x = torch.from_numpy(patch[None])   # ndarray (14,9,9) → Tensor (1,14,9,9)
 ```
 
 `patch[None]` 是在最前面加一个维度（等于 `patch[np.newaxis]`），把单块变成"批大小=1 的一批"。模型永远接受四维输入 `(B, C, H, W)`。
@@ -82,37 +82,37 @@ nn.Conv2d(in_channels, 32, kernel_size=3, padding=1)
 H_out = (H_in + 2*padding - kernel_size) / stride + 1
 ```
 
-代入：`(15 + 2*1 - 3)/1 + 1 = 15`。所以 `padding=1` 正好让 15×15 保持不变。
+代入：`(9 + 2*1 - 3)/1 + 1 = 9`。所以 `padding=1` 正好让 9×9 保持不变。
 
-**为什么需要卷积而不是全连接**：全连接要把 14×15×15=3150 个数一次性拍平，参数爆炸且丢失空间结构；卷积只学"局部小窗口的权重"，参数少、还天然利用邻域关系。
+**为什么需要卷积而不是全连接**：全连接要把 14×9×9=1134 个数一次性拍平，参数爆炸且丢失空间结构；卷积只学"局部小窗口的权重"，参数少、还天然利用邻域关系。
 
 ---
 
 ## 4. ReLU、MaxPool、Flatten、Linear
 
-**对应代码**：[cnn.py#L47-L52](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L47-L52)（`classifier` 分类头，`Linear(64*3*3, 64)` 在 L49）
+**对应代码**：[cnn.py#L47-L52](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L47-L52)（`classifier` 分类头，`Linear(64*2*2, 64)` 在 L49）
 
 | 层 | 代码 | 作用 | 一句话记忆 |
 |---|---|---|---|
 | ReLU | `nn.ReLU()` | 把负数变 0，正数不变 | 给模型"非线性"，否则多层等价于一层 |
 | MaxPool2d(2) | `nn.MaxPool2d(2)` | 每 2×2 取最大值 | 缩小一半尺寸、保留最显著特征、扩大感受野 |
-| Flatten | `nn.Flatten()` | 把 `(64,3,3)` 拉成 `576` | 卷积部分 → 全连接部分的转接 |
-| Linear | `nn.Linear(576, 64)` | 全连接层，矩阵乘法 | 把"空间特征"汇总成"类别判断依据" |
+| Flatten | `nn.Flatten()` | 把 `(64,2,2)` 拉成 `256` | 卷积部分 → 全连接部分的转接 |
+| Linear | `nn.Linear(256, 64)` | 全连接层，矩阵乘法 | 把"空间特征"汇总成"类别判断依据" |
 
 **尺寸一路推演**（这是理解 CNN 最关键的一步）：
 
 ```
-输入            (14, 15, 15)
-Conv2d(32,3,p1) → (32, 15, 15)     尺寸不变
-MaxPool2d(2)    → (32,  7,  7)     15 → 7（向下取整）
-Conv2d(64,3,p1) → (64,  7,  7)
-MaxPool2d(2)    → (64,  3,  3)     7 → 3
-Flatten         → (576,)           64*3*3 = 576  ← 这解释了写死的 576
-Linear(576→64)  → (64,)
-Linear(64→4)    → (4,)             4 个类别分数 = logits
+输入            (14, 9, 9)
+Conv2d(32,3,p1) → (32, 9, 9)      尺寸不变
+MaxPool2d(2)    → (32, 4, 4)      9 → 4（向下取整）
+Conv2d(64,3,p1) → (64, 4, 4)
+MaxPool2d(2)    → (64, 2, 2)      4 → 2
+Flatten         → (256,)          64*2*2 = 256  ← 这解释了写死的 256
+Linear(256→64)  → (64,)
+Linear(64→4)    → (4,)            4 个类别分数 = logits
 ```
 
-> **重点**：`nn.Linear(64*3*3, 64)` 里的 `3*3` 不是随便写的，是"15 经过两次池化"的必然结果。若把 `PATCH_SIZE` 改成 21，这里会变成 `64*5*5=1600`。**改块大小必须同步改这里**。
+> **重点**：`nn.Linear(64*2*2, 64)` 里的 `2*2` 不是随便写的，是"9 经过两次池化"的必然结果。若把 `PATCH_SIZE` 改成 15，这里会变成 `64*3*3=576`（旧版骨架即如此）。**改块大小必须同步改这里**。
 
 ---
 
@@ -127,7 +127,7 @@ Linear(64→4)    → (4,)             4 个类别分数 = logits
 
 ---
 
-## 6. 参数量：59,748 是怎么来的
+## 6. 参数量：39,268 是怎么来的
 
 **对应代码**：[cnn.py#L69-L71](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L69-L71)
 
@@ -142,9 +142,9 @@ def count_parameters(model):
 |---|---|---|
 | Conv1 | `14×32×3×3 + 32`（权重 + 偏置） | 4,064 |
 | Conv2 | `32×64×3×3 + 64` | 18,496 |
-| FC1 | `576×64 + 64` | 36,928 |
+| FC1 | `256×64 + 64` | 16,448 |
 | FC2 | `64×4 + 4` | 260 |
-| **合计** | | **59,748** ✅ |
+| **合计** | | **39,268** ✅ |
 
 对得上就说明你真的看懂了每一层。
 
@@ -159,8 +159,8 @@ python -m src.dl.models.cnn
 ```
 
 ```
-模型参数量: 59,748
-输入 shape:  torch.Size([2, 14, 15, 15])
+模型参数量: 39,268
+输入 shape:  torch.Size([2, 14, 9, 9])
 输出 shape: torch.Size([2, 4])
 ✅ SimpleCNN forward OK
 ```
@@ -176,7 +176,7 @@ python -m src.dl.models.cnn
 | 坑 | 症状 | 原因/解法 |
 |---|---|---|
 | 忘记 `super().__init__()` | `AttributeError` / 层没注册 | 补上并放第一行 |
-| 改 PATCH_SIZE 没改 Linear 输入 | `mat1 and mat2 shapes cannot be multiplied` | 重算 `64*(size/4)^2` |
+| 改 PATCH_SIZE 没改 Linear 输入 | `mat1 and mat2 shapes cannot be multiplied` | 重算 `64*(size/4)^2`（9→2×2=256） |
 | 用手调 `model.forward(x)` | 一般也能跑，但绕过了钩子 | 统一用 `model(x)` |
 | 拿 logits 当概率 | 数值不在 0~1 | 需要概率就 softmax |
 | 训练时忘了 `model.train()` | Dropout/BN 行为不对 | 训练前 `.train()`，验证前 `.eval()` |
@@ -186,13 +186,13 @@ python -m src.dl.models.cnn
 ## 动手练习
 
 1. 跑一次自测，记录参数量，然后自己加一层 `nn.Conv2d(64, 128, 3, padding=1)`（注意尺寸变化），再算一次参数量，看差多少。
-2. 把 `PATCH_SIZE` 改成 21 跑自测，观察报错信息，理解"为什么 3*3 必须跟着改"（改完恢复 15）。
+2. 把 `PATCH_SIZE` 改成 15 跑自测，观察报错信息，理解"为什么 2*2 必须跟着改成 3*3"（改完恢复 9）。
 3. 用纯 PyTorch 验证卷积尺寸公式：
 
 ```python
 import torch, torch.nn as nn
-x = torch.zeros(1, 14, 15, 15)
-print(nn.Conv2d(14, 32, 3, padding=1)(x).shape)   # torch.Size([1, 32, 15, 15])
+x = torch.zeros(1, 14, 9, 9)
+print(nn.Conv2d(14, 32, 3, padding=1)(x).shape)   # torch.Size([1, 32, 9, 9])
 ```
 
-4. 回答：为什么 `MaxPool2d(2)` 能把 15 变成 7 而不是 7.5？（提示：向下取整，最后一行/列被丢弃）
+4. 回答：为什么 `MaxPool2d(2)` 能把 9 变成 4 而不是 4.5？（提示：向下取整，最后一行/列被丢弃）

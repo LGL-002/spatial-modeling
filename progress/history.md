@@ -4,6 +4,30 @@
 
 ---
 
+## 2026-11-05 · N4 骨架 · 按约定 r5 对齐（补轮）
+
+**背景**：约定升版至 r5 后，N4 骨架的原口径（邻域块 15×15、ViT 编码器 2 层、patch 3、样本字段缺 `period/split`）与上位文件不一致。用户裁决：**现在按约定改齐**。
+
+| 项 | 原（骨架 v1） | 现（对齐 r5） |
+|---|---|---|
+| 邻域块 | 15×15 | **9×9**（§4.3 允许 7×7 或 9×9，取上限） |
+| CNN 全连接输入 | 64×3×3=576 | **64×2×2=256** |
+| CNN 参数量 | 59,748 | **39,268** |
+| ViT 编码器层数 | 2 | **4**（§4.3 允许 4—6 层） |
+| ViT 输入/patch | 15×15 / 3 | **9×9 / 3**（9 落在「8—16 像元」区间） |
+| ViT token 数 | 25 | **9（+1 CLS = 10）** |
+| ViT 参数量 | 77,188 | **143,108** |
+| 样本字段 | x,y,label | **class_code, class_name, period, split** |
+| 权重命名 | 未约定 | `model_cnn_2021_v1_B.pt` / `model_vit_2021_v1_B.pt` |
+
+**改动文件**：`src/dl/constants.py`、`models/cnn.py`、`models/transformer.py`、`data_patch.py`、`input_spec.md`、`model_card.md`、`progress/task-N4-dl-framework.md`、`docs/learning/` 7 份。
+
+**验证**：5 个 self-test 复跑全部通过；CNN 39,268、ViT 143,108 为实测值；train 实测 loss 1.3947→1.3702（假数据无序，早停第 5 轮触发，符合设计意图）。
+
+**未决**：`progress/guidance/N4-dl-framework-guidance.md`（方向指导者文件）仍写 15×15/21×21 与 `(14,15,15)`，非执行者可改范围，待指导者更新。
+
+---
+
 ## 2026-11-05 · N0 补项 · B 侧环境版本清单导出与归档
 
 **背景**：成员A 指出 `docs` 下缺少 B 侧版本清单文件，要求 B 导出 conda list + pip freeze 并合并归档。
@@ -34,13 +58,13 @@
 
 | 步骤 | 内容                                                         | 状态 |
 | ---- | ------------------------------------------------------------ | ---- |
-| A1   | 邻域块 15×15、波段顺序 r4 14 维、归一化 Min-Max             | ✅   |
+| A1   | 邻域块 9×9、波段顺序 r5 14 维、归一化 Min-Max             | ✅   |
 | A2   | 写出 `src/dl/input_spec.md`                                | ✅   |
 | A3   | `src/dl/constants.py` 定义常量 + `__init__.py` 导出      | ✅   |
 | B1   | `extract_patch` 中心/边界 self-test 通过                   | ✅   |
 | B2   | `load_feature_stack` / `load_samples` 真实接口 TODO 预留 | ✅   |
-| C1   | `SimpleCNN` forward (2,14,15,15) → (2,4) self-test 通过   | ✅   |
-| D1   | `TinyViT` forward (2,14,15,15) → (2,4) self-test 通过     | ✅   |
+| C1   | `SimpleCNN` forward (2,14,9,9) → (2,4) self-test 通过     | ✅   |
+| D1   | `TinyViT` forward (2,14,9,9) → (2,4) self-test 通过       | ✅   |
 | E1   | `train.py` 假数据跑通：损失可算、梯度可回传、早停触发      | ✅   |
 | F1   | `infer.py` 假全图滑动推理拼接 shape 一致                   | ✅   |
 | F2   | `align_to_reference` EPSG:32648 / 边界裁剪接口预留         | ✅   |
@@ -53,13 +77,13 @@
 ```
 src/dl/
 ├── __init__.py              # 包初始化 + 常量导出
-├── constants.py             # PATCH_SIZE=15, BAND_ORDER(14), N_CLASSES=4, EPSG=32648
+├── constants.py             # PATCH_SIZE=9, BAND_ORDER(14), N_CLASSES=4, EPSG=32648
 ├── input_spec.md            # 输入规范文档
 ├── data_patch.py            # 邻域块截取 + 假数据生成 + 真实接口 TODO
 ├── models/
 │   ├── __init__.py
-│   ├── cnn.py               # SimpleCNN（~3.7 万参数）
-│   └── transformer.py       # TinyViT（~10 万参数）
+│   ├── cnn.py               # SimpleCNN（39,268 参数）
+│   └── transformer.py       # TinyViT（143,108 参数）
 ├── train.py                 # 训练/验证/早停骨架
 ├── infer.py                 # 滑动窗口推理 + 拼接骨架
 └── model_card.md            # 模型卡模板
@@ -72,8 +96,8 @@ progress/
 
 | 标准                               | 结果                                      |
 | ---------------------------------- | ----------------------------------------- |
-| F-1 input_spec.md 完整             | ✅ 15×15 / r4 14 维 / Min-Max / 两期一致 |
-| F-2 extract_patch shape (14,15,15) | ✅ self-test 断言通过                     |
+| F-1 input_spec.md 完整           | ✅ 9×9 / r5 14 维 / Min-Max / 两期一致   |
+| F-2 extract_patch shape (14,9,9) | ✅ self-test 断言通过                     |
 | F-3 CNN + ViT forward (B,4)        | ✅ 各自 self-test 通过                    |
 | F-4 train.py 损失/梯度/早停        | ✅ FakePatchDataset 验证                  |
 | F-5 infer.py 拼接 shape 一致       | ✅ 60×80 假图验证                        |
@@ -91,10 +115,10 @@ progress/
 
 | 模块                          | 结果 | 关键输出                                             |
 | ----------------------------- | ---- | ---------------------------------------------------- |
-| `src.dl.data_patch`         | ✅   | 中心/边界 patch (14,15,15)；批量 (10,14,15,15)       |
-| `src.dl.models.cnn`         | ✅   | 参数量 59,748；forward (2,14,15,15) → (2,4)         |
-| `src.dl.models.transformer` | ✅   | 参数量 77,188；forward (2,14,15,15) → (2,4)         |
-| `src.dl.train`              | ✅   | 设备 cuda；loss 1.3983→1.3588 下降；早停第 5 轮触发 |
+| `src.dl.data_patch`         | ✅   | 中心/边界 patch (14,9,9)；批量 (10,14,9,9)           |
+| `src.dl.models.cnn`         | ✅   | 参数量 39,268；forward (2,14,9,9) → (2,4)           |
+| `src.dl.models.transformer` | ✅   | 参数量 143,108；forward (2,14,9,9) → (2,4)          |
+| `src.dl.train`              | ✅   | 设备 cuda；loss 1.3947→1.3702 波动；早停第 5 轮触发 |
 | `src.dl.infer`              | ✅   | 假全图 (14,60,80) → 预测图 (60,80)；两种模式均通过  |
 
 **踩坑**：pip 直连 pytorch 源下载慢且多次中断（124 MB 耗时 7 分钟），最终报 `WinError 5 拒绝访问 C:\Users\MR\AppData\Roaming\Python\Python310`（pip 判定 site-packages 不可写而退回 user install）；改用本机已有 cu126 包复制，绕开网络。

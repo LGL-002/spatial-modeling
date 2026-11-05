@@ -81,7 +81,7 @@ def extract_patch(stack: np.ndarray, cy: int, cx: int,
         stack: 特征堆栈 ndarray, shape (C, H, W)
         cy: 中心 y 坐标（像元行）
         cx: 中心 x 坐标（像元列）
-        size: 邻域块边长，默认 PATCH_SIZE=15
+        size: 邻域块边长，默认 PATCH_SIZE=9
 
     Returns:
         patch: ndarray float32, shape (C, size, size)
@@ -132,7 +132,7 @@ def load_feature_stack(period: str) -> np.ndarray:
     加载 A 交付的真实特征堆栈 TIFF。
 
     TODO: 待 A 交付预处理影像后实现。
-    路径约定（r4）：
+    路径约定（约定 r5 §6）：
         1992 期 → data/feature/1992_featureStack_v1_A.tif
         2021 期 → data/feature/2021_featureStack_v1_A.tif
 
@@ -172,9 +172,13 @@ def load_samples(period: str) -> Tuple[np.ndarray, np.ndarray]:
     加载 A 交付的真实样本集。
 
     TODO: 待 A 交付样本集后实现。
-    路径约定（r4）：
+    路径约定（约定 r5 §6）：
         data/sample/{period}_samples_v1_A.csv
-    CSV 字段：pixel_x, pixel_y, class_code
+    字段（约定 r5 §6）：class_code, class_name, period, split
+        - class_code  业务编码 1..4（GPU 训练前需减 1 转 0-based）
+        - class_name  类别英文名，与 constants.CLASS_MAP 对应
+        - period      期次 "1992"/"2021"，需与传入 period 一致
+        - split       "train"/"val"，A 已按 7:3 分层划分后标注
 
     Args:
         period: "1992" 或 "2021"
@@ -198,8 +202,9 @@ def load_samples(period: str) -> Tuple[np.ndarray, np.ndarray]:
     # --- 以下为真实样本加载逻辑，待 A 交付后启用 ---
     # import pandas as pd
     # df = pd.read_csv(csv_path)
+    # df = df[df["period"].astype(str) == period]        # 期次校验
     # coords = df[["pixel_y", "pixel_x"]].values.astype("int64")
-    # labels = df["class_code"].values.astype("int64")
+    # labels = df["class_code"].values.astype("int64")   # 1..4，训练时转 0-based
     # return coords, labels
     raise NotImplementedError("真实样本加载待 A 交付后实现")
 

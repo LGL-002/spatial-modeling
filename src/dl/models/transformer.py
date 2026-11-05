@@ -2,7 +2,7 @@
 # ============================================================
 # TinyViT —— 极简 Vision Transformer 骨架
 # 用于跑通深度学习 pipeline，结构以实际训练为准
-# 输入：(B, 14, 15, 15)  →  输出：(B, 4)
+# 输入：(B, 14, 9, 9)  →  输出：(B, 4)
 # ============================================================
 from __future__ import annotations
 
@@ -18,15 +18,16 @@ class TinyViT(nn.Module):
     极简 Vision Transformer（轻量版）。
 
     核心思路：
-    1. 将 15×15 邻域块切成若干小 patch（如 3×3 → 共 25 个 patch）
+    1. 将 9×9 邻域块切成若干小 patch（3×3 → 共 9 个 patch）
     2. 每个 patch 线性映射为一个 token 向量
     3. 加入可学习的 CLS token，拼接后送入 Transformer Encoder
     4. 取 CLS token 的输出做分类
 
-    结构参数：
-    - patch_size = 3  →  token 数 = (15/3)² = 25
+    结构参数（按约定 r5 §4.3：轻量 ViT 切片 8—16 像元、编码器 4—6 层）：
+    - 输入切片 9×9（落在 8—16 像元区间）
+    - patch_size = 3  →  token 数 = (9/3)² = 9
     - dim = 64        →  token 嵌入维度
-    - depth = 2       →  Transformer Encoder 层数
+    - depth = 4       →  Transformer Encoder 层数（约定下限）
     - nhead = 4       →  多头注意力头数
 
     注：网络深度/层数/窗口以实际训练为准，本骨架仅验证可运行。
@@ -36,7 +37,7 @@ class TinyViT(nn.Module):
                  n_classes: int = N_CLASSES,
                  patch_size: int = 3,
                  dim: int = 64,
-                 depth: int = 2,
+                 depth: int = 4,
                  nhead: int = 4,
                  image_size: int = PATCH_SIZE):
         super().__init__()
@@ -44,11 +45,11 @@ class TinyViT(nn.Module):
         self.dim = dim
 
         # token 数 = (image_size / patch_size)²
-        # 15 / 3 = 5  →  5 × 5 = 25 tokens
+        # 9 / 3 = 3  →  3 × 3 = 9 tokens
         n_tokens = (image_size // patch_size) ** 2
 
         # patch 嵌入：用 Conv2d 等价于切块 + 线性映射
-        # (B, 14, 15, 15) → (B, 64, 5, 5) → flatten → (B, 25, 64)
+        # (B, 14, 9, 9) → (B, 64, 3, 3) → flatten → (B, 9, 64)
         self.proj = nn.Conv2d(
             in_channels, dim, kernel_size=patch_size, stride=patch_size
         )
@@ -83,18 +84,18 @@ class TinyViT(nn.Module):
         Forward pass.
 
         Args:
-            x: 输入张量, shape (B, C, H, W) = (B, 14, 15, 15)
+            x: 输入张量, shape (B, C, H, W) = (B, 14, 9, 9)
 
         Returns:
             logits: shape (B, n_classes) = (B, 4)
         """
         B = x.size(0)
 
-        # Patch 嵌入：(B, 14, 15, 15) → (B, 64, 5, 5) → (B, 25, 64)
+        # Patch 嵌入：(B, 14, 9, 9) → (B, 64, 3, 3) → (B, 9, 64)
         tokens = self.proj(x)                 # (B, dim, H', W')
         tokens = tokens.flatten(2).transpose(1, 2)  # (B, n_tokens, dim)
 
-        # 拼接 CLS token：(B, 1, dim) + (B, 25, dim) → (B, 26, dim)
+        # 拼接 CLS token：(B, 1, dim) + (B, 9, dim) → (B, 10, dim)
         cls = self.cls_token.expand(B, -1, -1)
         tokens = torch.cat([cls, tokens], dim=1)
 
@@ -127,7 +128,7 @@ if __name__ == "__main__":
     n_params = count_parameters(model)
     print(f"模型参数量: {n_params:,}")
 
-    # 假输入 (batch=2, channels=14, H=15, W=15)
+    # 假输入 (batch=2, channels=14, H=9, W=9)
     x = torch.randn(2, N_CHANNELS, PATCH_SIZE, PATCH_SIZE)
     with torch.no_grad():
         out = model(x)

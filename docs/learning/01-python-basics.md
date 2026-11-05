@@ -75,7 +75,7 @@ extract_patch(stack, cy, cx, size=21)        # 显式指定 21
 
 ## 4. `assert`：跑不通就立刻停
 
-**对应代码**：[data_patch.py#L218](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L218)（自测块里的断言）
+**对应代码**：[data_patch.py#L223](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L223)（自测块里的断言）
 
 ```python
 assert stack.shape == (N_CHANNELS, 200, 200), "假数据 shape 不对"
@@ -133,7 +133,7 @@ if __name__ == "__main__":
 
 ```python
 print(f"输入 shape:  {x.shape}")
-print(f"模型参数量: {n_params:,}")     # :, 千分位 → 59,748
+print(f"模型参数量: {n_params:,}")     # :, 千分位 → 39,268
 print(f"Epoch {epoch:3d}/{epochs}")    # :3d 占 3 字符宽，右对齐
 ```
 
@@ -143,7 +143,7 @@ print(f"Epoch {epoch:3d}/{epochs}")    # :3d 占 3 字符宽，右对齐
 
 ## 8. `pathlib`：路径不要用字符串拼
 
-**对应代码**：[data_patch.py#L143-L146](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L143-L146)
+**对应代码**：[data_patch.py#L148-L152](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L148-L152)
 
 ```python
 path_map = {
@@ -154,7 +154,7 @@ if not tif_path.exists():
     ...
 ```
 
-`Path` 对象支持 `.exists()`、`.parent`、`/` 拼接。项目规范（AGENT.md §三.4）要求：**一律 `pathlib` + 相对项目根**，禁止 `E:\` 这种绝对路径，这样换台机器也能跑。
+`Path` 对象支持 `.exists()`、`.parent`、`/` 拼接。项目规范（AGENTS.md §三.3）要求：**一律 `pathlib` + 相对项目根**，禁止 `E:\` 这种绝对路径，这样换台机器也能跑。
 
 ---
 

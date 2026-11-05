@@ -30,7 +30,7 @@ E:\MiniForge\envs\spatial-modeling\python.exe -m src.dl.infer
 | 篇 | 类别 | 回答的问题 | 对应文件 | 难度 |
 |---|---|---|---|---|
 | [01](01-python-basics.md) | **Python 语言基本功** | 这些 `def`、`->`、`assert`、`__main__` 是什么写法套路 | 全部 `.py` | ⭐ |
-| [02](02-numpy-tensor.md) | **NumPy 数组与张量** | `(14, 15, 15)` 到底怎么读？邻域块是怎么切出来的 | `data_patch.py` | ⭐⭐ |
+| [02](02-numpy-tensor.md) | **NumPy 数组与张量** | `(14, 9, 9)` 到底怎么读？邻域块是怎么切出来的 | `data_patch.py` | ⭐⭐ |
 | [03](03-pytorch-cnn.md) | **PyTorch 机制 + 卷积网络** | 卷积、池化、全连接是什么？`nn.Module` 怎么组织 | `models/cnn.py` | ⭐⭐⭐ |
 | [04](04-transformer-attention.md) | **Transformer 与自注意力** | 不用卷积的网络怎么"看"图？token 是什么 | `models/transformer.py` | ⭐⭐⭐⭐ |
 | [05](05-training-earlystop.md) | **训练 / 验证 / 早停** | 模型怎么"学"？为什么要验证集和早停 | `train.py` | ⭐⭐⭐ |
@@ -52,7 +52,7 @@ E:\MiniForge\envs\spatial-modeling\python.exe -m src.dl.infer
 |---|---|
 | 张量 (Tensor) | 多维数组。本项目最常见三维 `(通道, 高, 宽)`，加批次变四维 `(B, C, H, W)` |
 | 通道 (Channel) | 一个"图层"。本项目 14 个通道 = 6 反射率 + 4 指数 + 4 纹理 |
-| 邻域块 (Patch) | 以样本点为中心切出的 15×15 小块，CNN/Transformer 的输入 |
+| 邻域块 (Patch) | 以样本点为中心切出的 9×9 小块（约定 r5），CNN/Transformer 的输入 |
 | 卷积 (Convolution) | 用小窗口在图上滑动做加权求和，提取边缘、纹理等局部特征 |
 | 池化 (Pooling) | 缩小尺寸、保留主要信息，减少计算量 |
 | 自注意力 (Self-Attention) | 块内每个位置都能直接和所有其他位置比较、加权 |
@@ -85,8 +85,8 @@ E:\MiniForge\envs\spatial-modeling\python.exe -m src.dl.infer
 
 ## 五、学完之后你应该能回答
 
-1. 为什么输入 shape 是 `(14, 15, 15)` 而不是 `(15, 15, 14)`？
-2. 15×15 经过两层 2×2 池化，特征图变成几乘几？为什么全连接层写死 `64*3*3`？
+1. 为什么输入 shape 是 `(14, 9, 9)` 而不是 `(9, 9, 14)`？
+2. 9×9 经过两层 2×2 池化，特征图变成几乘几？为什么全连接层写死 `64*2*2`？
 3. 模型输出 4 个数，怎样变成 1/2/3/4 的类别编码？
 4. 训练里那五行 `zero_grad → forward → loss → backward → step` 各干什么？
 5. 早停的 `patience=3` 意味着什么？
