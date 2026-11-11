@@ -1,0 +1,24 @@
+# 临时与缓存
+.tmp_*/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# 编辑器
+.idea/
+.vscode/
+
+# 本机配置与凭据
+config_local.json
+.env
+.env.*
+
+# 大体积中间数据
+data/processed/
+data/feature/
+data/sample/
+
+# 模型权重与栅格
+*.tif
+*.pt
+*.pth

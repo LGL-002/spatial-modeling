@@ -1,0 +1,415 @@
+# 成员B 环境版本清单（env_versions_B）
+
+- 环境名：spatial-modeling（conda，路径 `E:\MiniForge\envs\spatial-modeling`）
+- Python：3.10.22
+- 导出日期：2026-11-05
+- 导出人：成员B
+- 导出方式：conda list 与 pip freeze 两份原始输出，命令见文末
+- 用途：为《数据与接口约定 v1》r4 §2.5 双机环境对照表提供可复算明细
+
+## 一、六项核心包版本
+
+| # | 包 | 实测版本 | 与 r4 §2.5 记录 | 检查线 |
+|---|---|---|---|---|
+| 1 | GDAL | 3.10.3 | ✅ 一致 | ≥ 3.6 |
+| 2 | rasterio | 1.4.4 | ✅ 一致 | ≥ 1.3 |
+| 3 | GeoPandas | 1.1.4 | ✅ 一致 | ≥ 0.14 |
+| 4 | scikit-learn | 1.7.2 | ✅ 一致 | ≥ 1.3 |
+| 5 | XGBoost | 3.2.0 | ✅ 一致 | ≥ 2.0 |
+| 6 | geemap | 0.37.2 | ✅ 一致 | ≥ 0.30 |
+
+> 说明：本环境为 conda 环境（Python 3.10.22，来自 conda-forge），但六个核心包中 rasterio / GeoPandas / scikit-learn / XGBoost / geemap 均以 pip 方式装入，conda list 中 channel 显示为 `pypi`，故两份清单都能查到。
+> GDAL 未作为独立包安装，它是 rasterio 轮子自带的 libgdal，conda list 与 pip freeze 中均无独立条目，只能通过 `rasterio.gdal_version()` 读取。
+> 因此两份原始输出仍按要求一并提供：conda list 用于确认环境整体来源（Python 及少量 conda-forge 包），pip freeze 用于锁定 Python 依赖精确版本。
+
+## 二、conda list 原始输出
+
+```
+# packages in environment at E:\MiniForge\envs\spatial-modeling:
+#
+# Name                       Version          Build               Channel
+affine                       3.0.1            pypi_0              pypi
+anyio                        4.16.0           pypi_0              pypi
+anywidget                    0.11.0           pypi_0              pypi
+argon2-cffi                  25.1.0           pypi_0              pypi
+argon2-cffi-bindings         26.1.0           pypi_0              pypi
+arrow                        1.4.0            pypi_0              pypi
+asttokens                    3.0.2            pypi_0              pypi
+async-lru                    2.4.0            pypi_0              pypi
+attrs                        26.1.0           pypi_0              pypi
+babel                        2.18.0           pypi_0              pypi
+beautifulsoup4               4.15.0           pypi_0              pypi
+bleach                       6.4.0            pypi_0              pypi
+bqplot                       0.13.1           pypi_0              pypi
+bqscales                     0.3.7            pypi_0              pypi
+branca                       0.8.2            pypi_0              pypi
+bzip2                        1.0.8            h0ad9c76_10         conda-forge
+ca-certificates              2026.10.23       h4c7d964_0          conda-forge
+certifi                      2026.10.23       pypi_0              pypi
+cffi                         2.1.1            pypi_0              pypi
+charset-normalizer           3.5.2            pypi_0              pypi
+click                        8.5.0            pypi_0              pypi
+click-plugins                1.1.1.2          pypi_0              pypi
+cligj                        0.7.2            pypi_0              pypi
+cloudpickle                  3.1.2            pypi_0              pypi
+colorama                     0.4.6            pypi_0              pypi
+comm                         0.2.3            pypi_0              pypi
+contourpy                    1.3.2            pypi_0              pypi
+cryptography                 50.0.2           pypi_0              pypi
+cycler                       0.12.1           pypi_0              pypi
+debugpy                      1.8.22           pypi_0              pypi
+decorator                    5.3.1            pypi_0              pypi
+defusedxml                   0.7.1            pypi_0              pypi
+earthengine-api              1.7.48           pypi_0              pypi
+eerepr                       0.1.4            pypi_0              pypi
+exceptiongroup               1.3.1            pypi_0              pypi
+executing                    2.3.0            pypi_0              pypi
+fastjsonschema               2.22.3           pypi_0              pypi
+filelock                     3.29.0           pypi_0              pypi
+folium                       0.20.0           pypi_0              pypi
+fonttools                    4.65.0           pypi_0              pypi
+fqdn                         1.6.0            pypi_0              pypi
+fsspec                       2026.4.0         pypi_0              pypi
+future                       1.0.0            pypi_0              pypi
+geemap                       0.37.2           pypi_0              pypi
+geocoder                     1.38.1           pypi_0              pypi
+geopandas                    1.1.4            pypi_0              pypi
+google-api-core              2.43.2           pypi_0              pypi
+google-api-python-client     2.201.0          pypi_0              pypi
+google-auth                  2.62.0           pypi_0              pypi
+google-auth-httplib2         0.4.4            pypi_0              pypi
+google-cloud-core            2.8.0            pypi_0              pypi
+google-cloud-storage         3.17.1           pypi_0              pypi
+google-crc32c                1.9.0            pypi_0              pypi
+google-resumable-media       2.11.0           pypi_0              pypi
+googleapis-common-protos     1.76.0           pypi_0              pypi
+h11                          0.16.0           pypi_0              pypi
+httpcore                     1.0.9            pypi_0              pypi
+httplib2                     0.32.1           pypi_0              pypi
+httpx                        0.28.1           pypi_0              pypi
+idna                         3.20             pypi_0              pypi
+ipyevents                    2.0.4            pypi_0              pypi
+ipyfilechooser               0.6.0            pypi_0              pypi
+ipykernel                    7.3.0            pypi_0              pypi
+ipyleaflet                   0.20.0           pypi_0              pypi
+ipython                      8.39.0           pypi_0              pypi
+ipywidgets                   8.1.9            pypi_0              pypi
+isoduration                  20.11.0          pypi_0              pypi
+jedi                         0.20.1           pypi_0              pypi
+jinja2                       3.1.6            pypi_0              pypi
+joblib                       1.6.0            pypi_0              pypi
+json5                        0.17.3           pypi_0              pypi
+jsonpointer                  3.7              pypi_0              pypi
+jsonschema                   4.26.0           pypi_0              pypi
+jsonschema-specifications    2025.9.1         pypi_0              pypi
+jupyter                      1.1.1            pypi_0              pypi
+jupyter-builder              1.2.4            pypi_0              pypi
+jupyter-client               8.10.0           pypi_0              pypi
+jupyter-console              6.6.3            pypi_0              pypi
+jupyter-core                 5.9.1            pypi_0              pypi
+jupyter-events               0.12.1           pypi_0              pypi
+jupyter-leaflet              0.20.0           pypi_0              pypi
+jupyter-lsp                  2.3.1            pypi_0              pypi
+jupyter-server               2.21.1           pypi_0              pypi
+jupyter-server-terminals     0.5.4            pypi_0              pypi
+jupyterlab                   4.6.5            pypi_0              pypi
+jupyterlab-pygments          0.3.0            pypi_0              pypi
+jupyterlab-server            2.28.1           pypi_0              pypi
+jupyterlab-widgets           3.0.17           pypi_0              pypi
+kiwisolver                   1.5.1            pypi_0              pypi
+lark                         1.3.1            pypi_0              pypi
+libexpat                     2.9.0            hac47afa_0          conda-forge
+libffi                       3.7.0            h3d046cb_1          conda-forge
+liblzma                      5.8.3            hfd05255_1          conda-forge
+libsqlite                    3.54.1           hf5d6505_101        conda-forge
+libzlib                      1.3.2            hfd05255_3          conda-forge
+markupsafe                   3.0.4            pypi_0              pypi
+matplotlib                   3.10.9           pypi_0              pypi
+matplotlib-inline            0.2.2            pypi_0              pypi
+mistune                      3.4.0            pypi_0              pypi
+mpmath                       1.3.0            pypi_0              pypi
+narwhals                     2.28.0           pypi_0              pypi
+nbclient                     0.11.0           pypi_0              pypi
+nbconvert                    7.17.2           pypi_0              pypi
+nbformat                     5.11.1           pypi_0              pypi
+nest-asyncio2                1.7.4            pypi_0              pypi
+networkx                     3.4.2            pypi_0              pypi
+notebook                     7.6.4            pypi_0              pypi
+notebook-shim                0.2.4            pypi_0              pypi
+numpy                        2.2.6            pypi_0              pypi
+openssl                      3.6.5            hf411b9b_0          conda-forge
+opentelemetry-api            1.45.2           pypi_0              pypi
+overrides                    7.7.0            pypi_0              pypi
+packaging                    26.3             pyhc364b38_0        conda-forge
+pandas                       2.3.3            pypi_0              pypi
+pandocfilters                1.5.1            pypi_0              pypi
+parso                        0.8.7            pypi_0              pypi
+pillow                       12.3.0           pypi_0              pypi
+pip                          26.2.1           pyh8b19718_0        conda-forge
+platformdirs                 4.12.4           pypi_0              pypi
+plotly                       7.1.0            pypi_0              pypi
+prometheus-client            0.26.0           pypi_0              pypi
+prompt-toolkit               3.0.53           pypi_0              pypi
+proto-plus                   1.29.0           pypi_0              pypi
+protobuf                     7.36.2           pypi_0              pypi
+psutil                       7.2.2            pypi_0              pypi
+psygnal                      0.16.1           pypi_0              pypi
+pure-eval                    0.2.4            pypi_0              pypi
+pyasn1                       0.6.5            pypi_0              pypi
+pyasn1-modules               0.4.2            pypi_0              pypi
+pycparser                    3.11             pypi_0              pypi
+pygments                     2.21.0           pypi_0              pypi
+pyogrio                      0.13.0           pypi_0              pypi
+pyparsing                    3.3.3            pypi_0              pypi
+pyperclip                    1.11.0           pypi_0              pypi
+pyproj                       3.7.1            pypi_0              pypi
+pyshp                        3.1.6            pypi_0              pypi
+python                       3.10.22          hc20f281_0_cpython  conda-forge
+python-box                   7.4.1            pypi_0              pypi
+python-dateutil              3.0.0            pypi_0              pypi
+python-dotenv                1.2.4            pypi_0              pypi
+python-json-logger           4.2.0            pypi_0              pypi
+pytz                         2026.6           pypi_0              pypi
+pywinpty                     3.1.2            pypi_0              pypi
+pyyaml                       6.0.3            pypi_0              pypi
+pyzmq                        27.2.0           pypi_0              pypi
+rasterio                     1.4.4            pypi_0              pypi
+ratelim                      0.1.6            pypi_0              pypi
+referencing                  0.37.0           pypi_0              pypi
+requests                     2.34.2           pypi_0              pypi
+rfc3339-validator            0.1.4            pypi_0              pypi
+rfc3986-validator            0.1.1            pypi_0              pypi
+rfc3987-syntax               1.1.0            pypi_0              pypi
+rpds-py                      0.30.0           pypi_0              pypi
+scikit-learn                 1.7.2            pypi_0              pypi
+scipy                        1.15.3           pypi_0              pypi
+scooby                       0.12.1           pypi_0              pypi
+seaborn                      0.13.2           pypi_0              pypi
+send2trash                   2.1.0            pypi_0              pypi
+setuptools                   84.0.0           pyh332efcf_0        conda-forge
+shapely                      2.1.2            pypi_0              pypi
+six                          1.17.0           pypi_0              pypi
+soupsieve                    2.10             pypi_0              pypi
+stack-data                   0.6.3            pypi_0              pypi
+sympy                        1.14.0           pypi_0              pypi
+terminado                    0.18.1           pypi_0              pypi
+threadpoolctl                3.7.0            pypi_0              pypi
+tinycss2                     1.5.1            pypi_0              pypi
+tk                           8.6.13           h967ab96_4          conda-forge
+tomli                        2.5.0            pypi_0              pypi
+torch                        2.13.0+cu126     pypi_0              pypi
+torchvision                  0.28.0+cu126     pypi_0              pypi
+tornado                      6.5.10           pypi_0              pypi
+tqdm                         4.70.1           pypi_0              pypi
+traitlets                    5.16.1           pypi_0              pypi
+traittypes                   0.2.3            pypi_0              pypi
+typing-extensions            4.16.0           pypi_0              pypi
+tzdata                       2026.6           pypi_0              pypi
+ucrt                         10.0.26100.0     h57928b3_0          conda-forge
+uri-template                 1.3.0            pypi_0              pypi
+uritemplate                  4.2.0            pypi_0              pypi
+urllib3                      2.8.0            pypi_0              pypi
+vc                           14.5             ha367084_42         conda-forge
+vc14_runtime                 14.51.36247      habf1de7_42         conda-forge
+vcomp14                      14.51.36247      habf1de7_42         conda-forge
+wcwidth                      0.9.4            pypi_0              pypi
+webcolors                    25.10.0          pypi_0              pypi
+webencodings                 0.6.1            pypi_0              pypi
+websocket-client             1.9.2            pypi_0              pypi
+wheel                        0.48.0           pyhd8ed1ab_0        conda-forge
+widgetsnbextension           4.0.16           pypi_0              pypi
+xgboost                      3.2.0            pypi_0              pypi
+xyzservices                  2026.9.1         pypi_0              pypi
+```
+
+## 三、pip freeze 原始输出
+
+```
+affine==3.0.1
+anyio==4.16.0
+anywidget==0.11.0
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.1.0
+arrow==1.4.0
+asttokens==3.0.2
+async-lru==2.4.0
+attrs==26.1.0
+babel==2.18.0
+beautifulsoup4==4.15.0
+bleach==6.4.0
+bqplot==0.13.1
+bqscales==0.3.7
+branca==0.8.2
+certifi==2026.10.23
+cffi==2.1.1
+charset-normalizer==3.5.2
+click==8.5.0
+click-plugins==1.1.1.2
+cligj==0.7.2
+cloudpickle==3.1.2
+colorama==0.4.6
+comm==0.2.3
+contourpy==1.3.2
+cryptography==50.0.2
+cycler==0.12.1
+debugpy==1.8.22
+decorator==5.3.1
+defusedxml==0.7.1
+earthengine-api==1.7.48
+eerepr==0.1.4
+exceptiongroup==1.3.1
+executing==2.3.0
+fastjsonschema==2.22.3
+filelock==3.29.0
+folium==0.20.0
+fonttools==4.65.0
+fqdn==1.6.0
+fsspec==2026.4.0
+future==1.0.0
+geemap==0.37.2
+geocoder==1.38.1
+geopandas==1.1.4
+google-api-core==2.43.2
+google-api-python-client==2.201.0
+google-auth==2.62.0
+google-auth-httplib2==0.4.4
+google-cloud-core==2.8.0
+google-cloud-storage==3.17.1
+google-crc32c==1.9.0
+google-resumable-media==2.11.0
+googleapis-common-protos==1.76.0
+h11==0.16.0
+httpcore==1.0.9
+httplib2==0.32.1
+httpx==0.28.1
+idna==3.20
+ipyevents==2.0.4
+ipyfilechooser==0.6.0
+ipykernel==7.3.0
+ipyleaflet==0.20.0
+ipython==8.39.0
+ipywidgets==8.1.9
+isoduration==20.11.0
+jedi==0.20.1
+Jinja2==3.1.6
+joblib==1.6.0
+json5==0.17.3
+jsonpointer==3.7
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+jupyter==1.1.1
+jupyter-console==6.6.3
+jupyter-events==0.12.1
+jupyter-leaflet==0.20.0
+jupyter-lsp==2.3.1
+jupyter_builder==1.2.4
+jupyter_client==8.10.0
+jupyter_core==5.9.1
+jupyter_server==2.21.1
+jupyter_server_terminals==0.5.4
+jupyterlab==4.6.5
+jupyterlab_pygments==0.3.0
+jupyterlab_server==2.28.1
+jupyterlab_widgets==3.0.17
+kiwisolver==1.5.1
+lark==1.3.1
+MarkupSafe==3.0.4
+matplotlib==3.10.9
+matplotlib-inline==0.2.2
+mistune==3.4.0
+mpmath==1.3.0
+narwhals==2.28.0
+nbclient==0.11.0
+nbconvert==7.17.2
+nbformat==5.11.1
+nest-asyncio2==1.7.4
+networkx==3.4.2
+notebook==7.6.4
+notebook_shim==0.2.4
+numpy==2.2.6
+opentelemetry-api==1.45.2
+overrides==7.7.0
+packaging==26.3
+pandas==2.3.3
+pandocfilters==1.5.1
+parso==0.8.7
+pillow==12.3.0
+platformdirs==4.12.4
+plotly==7.1.0
+prometheus_client==0.26.0
+prompt_toolkit==3.0.53
+proto-plus==1.29.0
+protobuf==7.36.2
+psutil==7.2.2
+psygnal==0.16.1
+pure_eval==0.2.4
+pyasn1==0.6.5
+pyasn1_modules==0.4.2
+pycparser==3.11
+Pygments==2.21.0
+pyogrio==0.13.0
+pyparsing==3.3.3
+pyperclip==1.11.0
+pyproj==3.7.1
+pyshp==3.1.6
+python-box==7.4.1
+python-dateutil==3.0.0
+python-dotenv==1.2.4
+python-json-logger==4.2.0
+pytz==2026.6
+pywinpty==3.1.2
+PyYAML==6.0.3
+pyzmq==27.2.0
+rasterio==1.4.4
+ratelim==0.1.6
+referencing==0.37.0
+requests==2.34.2
+rfc3339-validator==0.1.4
+rfc3986-validator==0.1.1
+rfc3987-syntax==1.1.0
+rpds-py==0.30.0
+scikit-learn==1.7.2
+scipy==1.15.3
+scooby==0.12.1
+seaborn==0.13.2
+Send2Trash==2.1.0
+shapely==2.1.2
+six==1.17.0
+soupsieve==2.10
+stack-data==0.6.3
+sympy==1.14.0
+terminado==0.18.1
+threadpoolctl==3.7.0
+tinycss2==1.5.1
+tomli==2.5.0
+torch==2.13.0+cu126
+torchvision==0.28.0+cu126
+tornado==6.5.10
+tqdm==4.70.1
+traitlets==5.16.1
+traittypes==0.2.3
+typing_extensions==4.16.0
+tzdata==2026.6
+uri-template==1.3.0
+uritemplate==4.2.0
+urllib3==2.8.0
+wcwidth==0.9.4
+webcolors==25.10.0
+webencodings==0.6.1
+websocket-client==1.9.2
+widgetsnbextension==4.0.16
+xgboost==3.2.0
+xyzservices==2026.9.1
+```
+
+## 四、导出命令（可复现）
+
+```powershell
+conda activate spatial-modeling
+conda list            > env_versions_B_conda.txt
+python -m pip freeze  > env_versions_B_pip.txt
+
+python -c "import sys;print('python',sys.version.split()[0])"
+python -c "import rasterio;print('GDAL',rasterio.gdal_version())"
+python -c "import rasterio,geopandas,sklearn,xgboost,geemap;print(rasterio.__version__,geopandas.__version__,sklearn.__version__,xgboost.__version__,geemap.__version__)"
+```
