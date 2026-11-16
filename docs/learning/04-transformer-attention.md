@@ -152,10 +152,11 @@ self.head = nn.Linear(dim, n_classes)
 
 ## 动手练习
 
-1. 跑自测，观察输出：
+1. 跑冒烟块与用例（冒烟块纯断言、无输出；用例覆盖 token 数与整除校验）：
 
 ```powershell
 python -m src.dl.models.transformer
+pytest tests/test_transformer.py -v
 ```
 
 2. 手工验证切块逻辑：

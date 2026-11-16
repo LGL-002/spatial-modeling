@@ -128,3 +128,12 @@
 | 栅格栈 (rasterio+geopandas+shapely) | ok | ✅ 通过 |
 | GEE 连通性 | ok | ✅ 通过 |
 
+
+## 测试依赖 — 2026-11-16
+
+| 检查项 | 版本 | 说明 |
+|---|---|---|
+| pytest | 9.2.0 | 由 `uv pip install pytest` 装入 spatial-modeling 环境；已在 `requirements.in` 声明 |
+| 锁文件 | 未重新编译 | `requirements.txt` 暂未重生成（与 torch 同处理），重建环境时再统一 `uv pip compile` |
+
+`pytest tests -v` 全绿（121 passed / 1 skipped）。

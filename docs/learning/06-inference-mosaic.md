@@ -169,13 +169,14 @@ with rasterio.open(out_tif) as src:
 
 ## 动手练习
 
-1. 跑自测：
+1. 跑冒烟块与用例：
 
 ```powershell
-python -m src.dl.infer
+python -m src.dl.infer         # 纯断言、无输出
+pytest tests/test_infer.py -v  # 覆盖形状、取值范围、全图无空洞、非法输入
 ```
 
-预期：`(14, 60, 80)` → 预测图 `(60, 80)`，两种滑窗模式都通过。
+预期：`(14, 60, 80)` → 预测图 `(60, 80)`，全部像元都有类别（1..4），两种滑窗模式都通过。
 
 2. 观察重叠带来的差异：把 `sliding_infer` 的 `stride` 从 9 改成 4，看块数变化（打印 `n_total` 即可）。
 

@@ -159,7 +159,7 @@ class EarlyStopping:
 | 训练 loss | 一直下降 | 在"见过的题"上越来越熟 |
 | 验证 loss | 先降后升（U 形） | 拐点之后就是过拟合 |
 
-自测输出里 `val_loss` 从 1.3819（第 2 轮最低）回升到 1.3878 → 1.4006 → 1.3962，第 2 轮后连续 3 轮没再创新低，第 5 轮触发早停。**这正是设计意图**：假数据没有可学规律，早停该早点响。
+以一次实测为例，`val_loss` 从 1.3819（第 2 轮最低）回升到 1.3878 → 1.4006 → 1.3962，第 2 轮后连续 3 轮没再创新低，第 5 轮触发早停（具体数值每次会略有浮动）。**这正是设计意图**：假数据没有可学规律，早停该早点响。
 
 ---
 
@@ -187,27 +187,28 @@ torch.manual_seed(random_state); np.random.seed(random_state)
 
 ---
 
-## 8. 自测输出怎么读
+## 8. 自测怎么写、怎么读
 
-**对应代码**：[train.py#L254-L281](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/train.py#L254-L281)（`__main__` 自测块）
+**对应代码**：[train.py#L259-L277](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/train.py#L259-L277)（`__main__` 冒烟块）
 
 ```powershell
-python -m src.dl.train
+python -m src.dl.train           # 进度走 logging，末尾用断言校验契约
+pytest tests/test_train.py -v    # 完整用例：早停判定 / Dataset / 单轮训练 / 可复现
 ```
 
+训练进度不再用 `print`，统一走 `logging`（`logger.info`）；冒烟块本身不打印、只断言：
+
 ```
-训练设备: cuda
+训练设备: cpu
 开始训练: 56 train / 24 val / 5 max epochs
-  epoch 1: train=1.3947  val=1.3907
-  epoch 2: train=1.3791  val=1.3819
-  epoch 3: train=1.3680  val=1.3878
-  epoch 4: train=1.3757  val=1.4006
-  epoch 5: train=1.3702  val=1.3962
-早停触发轮: 5
-✅ train.py 自测 OK —— 损失可计算、梯度可回传、早停逻辑可触发
+Epoch   1/5  train_loss=1.3947  val_loss=1.3907
+...
+训练完成，总耗时 0.6s，实际训练 5 轮
 ```
 
-验证了三件事：① 损失能算 ② 梯度能回传（loss 确实在小幅下降）③ 早停逻辑能触发。**不验精度**——假数据没有真实规律，精度数值没意义。
+断言校验三件事：① 损失有限且可算 ② 梯度能回传（参数确实被更新）③ 早停轮数落在 `1..epochs` 内。**不验精度**——假数据没有真实规律，精度数值没意义。
+
+注意：每轮数值会随本机/随机状态略有浮动，所以用例断言的是"有限、范围合法、可复现"，而不是硬编码某个 loss 值。
 
 ---
 

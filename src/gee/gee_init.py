@@ -57,6 +57,7 @@ def init_ee(project_id: str = PROJECT_ID):
 
 
 if __name__ == "__main__":
-    print("📖 PROJECT_ID loaded from env/local:", PROJECT_ID)
+    # 冒烟自检：仅断言，不打印（完整用例见 tests/test_gee_init.py）
+    assert PROJECT_ID, "PROJECT_ID 不应为空"
     ee = init_ee()
-    print("✅ GEE initialized for project:", PROJECT_ID)
+    assert ee is not None, "init_ee 应返回 ee 模块"

@@ -13,15 +13,21 @@
 3. 每篇末尾有「**动手练习**」和「**命令**」。把命令跑一遍，看到输出才算学过。
 4. 卡住时不要跳篇：03 讲 CNN，05 讲训练，中间缺一环后面就看不懂。
 
-**统一自测命令**（在项目根目录、`spatial-modeling` 环境里执行）：
+**统一自测命令**（在项目根目录、`spatial-modeling` 环境里执行）。两条通道都要会：冒烟块保证"能跑"，pytest 保证"结果对"：
 
 ```powershell
+# ① 冒烟块：纯断言、无输出，退出码 0 即通过
 E:\MiniForge\envs\spatial-modeling\python.exe -m src.dl.data_patch
 E:\MiniForge\envs\spatial-modeling\python.exe -m src.dl.models.cnn
 E:\MiniForge\envs\spatial-modeling\python.exe -m src.dl.models.transformer
 E:\MiniForge\envs\spatial-modeling\python.exe -m src.dl.train
 E:\MiniForge\envs\spatial-modeling\python.exe -m src.dl.infer
+
+# ② 正式用例：正常值 + 边界 + 异常，逐个用例可见
+E:\MiniForge\envs\spatial-modeling\python.exe -m pytest tests -v
 ```
+
+> 规范：`src/` 内不用 `print` 打印中间结果验证，验证一律用 `assert`；核心函数必须在 `tests/test_{模块名}.py` 有对应用例。
 
 ---
 

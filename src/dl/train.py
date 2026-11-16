@@ -5,6 +5,7 @@
 # ============================================================
 from __future__ import annotations
 
+import logging
 import time
 from typing import Tuple, List, Optional
 
@@ -18,6 +19,9 @@ from src.dl.constants import (
     RANDOM_STATE, CLASS_MAP,
 )
 from src.dl.data_patch import make_fake_feature_stack, make_fake_samples, extract_patches_batch
+
+# 训练过程的进度/指标一律走 logging，不在业务代码里 print
+logger = logging.getLogger(__name__)
 
 
 # ============================================================
@@ -129,7 +133,8 @@ def train_one_epoch(model: nn.Module, loader: DataLoader,
         total_loss += loss.item()
 
         if log_interval > 0 and (batch_idx + 1) % log_interval == 0:
-            print(f"  [train] batch {batch_idx+1}/{n_batches}  loss={loss.item():.4f}")
+            logger.debug("  [train] batch %d/%d  loss=%.4f",
+                         batch_idx + 1, n_batches, loss.item())
 
     return total_loss / max(n_batches, 1)
 
@@ -196,7 +201,7 @@ def train_model(
 
     # 设备检测
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"训练设备: {device}")
+    logger.info("训练设备: %s", device)
     model = model.to(device)
 
     # 数据集 + 划分
@@ -219,8 +224,8 @@ def train_model(
     # 训练历史
     history = {"train_loss": [], "val_loss": [], "stopped_at": epochs}
 
-    print(f"\n开始训练: {n_train} train / {n_val} val / {epochs} max epochs")
-    print("-" * 50)
+    logger.info("开始训练: %d train / %d val / %d max epochs",
+                n_train, n_val, epochs)
 
     t0 = time.time()
     for epoch in range(1, epochs + 1):
@@ -233,30 +238,28 @@ def train_model(
         history["train_loss"].append(train_loss)
         history["val_loss"].append(val_loss)
 
-        print(f"Epoch {epoch:3d}/{epochs}  "
-              f"train_loss={train_loss:.4f}  val_loss={val_loss:.4f}")
+        logger.info("Epoch %3d/%d  train_loss=%.4f  val_loss=%.4f",
+                    epoch, epochs, train_loss, val_loss)
 
         if early_stop.step(val_loss):
-            print(f"  ⚠️ 早停触发！验证损失连续 {patience} 轮未改善。")
+            logger.info("  早停触发：验证损失连续 %d 轮未改善", patience)
             history["stopped_at"] = epoch
             break
 
     elapsed = time.time() - t0
-    print("-" * 50)
-    print(f"训练完成，总耗时 {elapsed:.1f}s，实际训练 {history['stopped_at']} 轮")
+    logger.info("训练完成，总耗时 %.1fs，实际训练 %d 轮",
+                elapsed, history["stopped_at"])
 
     return history
 
 
 # ============================================================
-# 快速自测
+# 冒烟自检（纯断言、无输出；完整用例见 tests/test_train.py）
 # ============================================================
 if __name__ == "__main__":
     from src.dl.models.cnn import SimpleCNN
 
-    print("=" * 50)
-    print("train.py 自测（SimpleCNN + 假数据 + 早停）")
-    print("=" * 50)
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     model = SimpleCNN()
     history = train_model(
@@ -268,9 +271,7 @@ if __name__ == "__main__":
         patience=3,
     )
 
-    print(f"\n训练历史:")
-    for i, (tl, vl) in enumerate(zip(history["train_loss"], history["val_loss"])):
-        print(f"  epoch {i+1}: train={tl:.4f}  val={vl:.4f}")
-    print(f"早停触发轮: {history['stopped_at']}")
-
-    print("\n✅ train.py 自测 OK —— 损失可计算、梯度可回传、早停逻辑可触发")
+    assert len(history["train_loss"]) == len(history["val_loss"]) > 0
+    assert 1 <= history["stopped_at"] <= 5
+    assert all(np.isfinite(v) for v in history["train_loss"] + history["val_loss"]), \
+        "损失应为有限值"

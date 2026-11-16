@@ -117,15 +117,14 @@ if __name__ == "__main__":
     x = torch.randn(2, N_CHANNELS, PATCH_SIZE, PATCH_SIZE)
     out = model(x)
     assert out.shape == (2, N_CLASSES)
-    print("✅ SimpleCNN forward OK")
 ```
 
 机制：`__name__` 在"直接运行该文件"时等于 `"__main__"`，在"被别人 import"时等于模块名。所以：
 
-- `python -m src.dl.models.cnn` → 走自测块，打印结果；
-- 别人 `from src.dl.models.cnn import SimpleCNN` → 自测块**不执行**，只拿到类。
+- `python -m src.dl.models.cnn` → 走冒烟块，全部断言通过就以退出码 0 结束（不打印中间结果）；
+- 别人 `from src.dl.models.cnn import SimpleCNN` → 冒烟块**不执行**，只拿到类。
 
-**这是本项目的测试策略**：不引入 pytest，每个文件自带一个可执行的自测。你要验证某个模块，就跑那条 `-m` 命令。
+**本项目的测试策略（两层）**：`src/` 里每个模块留一个纯断言的冒烟块（保证"能跑"），正式验证写在 `tests/test_{模块名}.py`，用 pytest 跑（覆盖正常值、边界、异常）。冒烟块通过 ≠ 用例全过，交接前两条都要跑。
 
 ---
 
@@ -191,7 +190,7 @@ device: Optional[torch.device] = None   # 可能是 torch.device，也可能是 
 
 ## 动手练习
 
-1. 打开 [constants.py#L11](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/constants.py#L11)，把 `PATCH_SIZE` 临时改成 21，再跑 `python -m src.dl.data_patch`。观察哪些断言仍然通过、哪些打印的 shape 变了。**改完改回 15**。
+1. 打开 [constants.py#L13](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/constants.py#L13)，把 `PATCH_SIZE` 临时改成 11，再跑 `pytest tests/test_data_patch.py -v`。观察哪些用例仍然通过、哪些（比如"补 0 个数 32 / 56"）失败——这说明常量与用例是联动的，改常量必须同步改用例。**改完改回 9**。
 2. 在 `python` 交互里执行：
 
 ```python

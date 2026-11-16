@@ -62,7 +62,7 @@ def make_fake_samples(n_samples: int = 50, height: int = 200,
     coords = np.column_stack([
         rng.randint(0, height, n_samples),
         rng.randint(0, width, n_samples),
-    ])
+    ]).astype("int64")  # Windows 上 randint 默认 int32，显式统一为 int64
     labels = rng.randint(1, n_classes + 1, n_samples).astype("int64")
     return coords, labels
 
@@ -81,21 +81,30 @@ def extract_patch(stack: np.ndarray, cy: int, cx: int,
         stack: 特征堆栈 ndarray, shape (C, H, W)
         cy: 中心 y 坐标（像元行）
         cx: 中心 x 坐标（像元列）
-        size: 邻域块边长，默认 PATCH_SIZE=9
+        size: 邻域块边长，默认 PATCH_SIZE=9，必须为正奇数
 
     Returns:
         patch: ndarray float32, shape (C, size, size)
+
+    Raises:
+        ValueError: stack 非三维、size 非正奇数、中心点落在影像外
     """
     if stack.ndim != 3:
         raise ValueError(f"stack must be 3D (C,H,W), got shape {stack.shape}")
+    if size <= 0 or size % 2 == 0:
+        # 偶数边长没有唯一中心像元，range(-half, half+1) 会多出一行，必须拒绝
+        raise ValueError(f"size must be a positive odd int, got {size}")
 
     _, H, W = stack.shape
+    if not (0 <= cy < H and 0 <= cx < W):
+        raise ValueError(f"center ({cy}, {cx}) out of bounds for image ({H}, {W})")
+
     half = size // 2
 
     patch = np.zeros((stack.shape[0], size, size), dtype="float32")
 
-    for i, dy in enumerate[int](range(-half, half + 1)):
-        for j, dx in enumerate[int](range(-half, half + 1)):
+    for i, dy in enumerate(range(-half, half + 1)):
+        for j, dx in enumerate(range(-half, half + 1)):
             y, x = cy + dy, cx + dx
             if 0 <= y < H and 0 <= x < W:
                 patch[:, i, j] = stack[:, y, x]
@@ -115,7 +124,14 @@ def extract_patches_batch(stack: np.ndarray, coords: np.ndarray,
 
     Returns:
         patches: ndarray float32, shape (N, C, size, size)
+
+    Raises:
+        ValueError: coords 不是 (N, 2)
     """
+    coords = np.asarray(coords)
+    if coords.ndim != 2 or coords.shape[1] != 2:
+        raise ValueError(f"coords must be (N,2), got shape {coords.shape}")
+
     n = len(coords)
     patches = np.zeros((n, stack.shape[0], size, size), dtype="float32")
     for idx in range(n):
@@ -210,38 +226,23 @@ def load_samples(period: str) -> Tuple[np.ndarray, np.ndarray]:
 
 
 # ============================================================
-# 快速自测（直接运行本文件）
+# 冒烟自检（纯断言、无输出；完整用例见 tests/test_data_patch.py）
 # ============================================================
 if __name__ == "__main__":
-    print("=" * 50)
-    print("data_patch.py 自测")
-    print("=" * 50)
-
-    # 1. 假数据生成
     stack = make_fake_feature_stack(height=200, width=200)
-    print(f"假特征堆栈 shape: {stack.shape}, dtype: {stack.dtype}")
     assert stack.shape == (N_CHANNELS, 200, 200), "假数据 shape 不对"
 
-    # 2. 中心截取
     p_center = extract_patch(stack, cy=100, cx=100)
-    print(f"中心 patch shape: {p_center.shape}")
     assert p_center.shape == (N_CHANNELS, PATCH_SIZE, PATCH_SIZE), \
         f"中心 patch shape 不对: {p_center.shape}"
 
-    # 3. 边界截取（越界应 padding）
-    p_edge = extract_patch(stack, cy=5, cx=5)
-    print(f"边界 patch shape: {p_edge.shape}")
+    p_edge = extract_patch(stack, cy=2, cx=2)
     assert p_edge.shape == (N_CHANNELS, PATCH_SIZE, PATCH_SIZE), \
         f"边界 patch shape 不对: {p_edge.shape}"
-    # 越界部分应该是 0
-    half = PATCH_SIZE // 2
-    n_padded = (p_edge == 0).sum()
-    print(f"边界 patch 中 padding (0) 元素数: {n_padded}")
+    assert (p_edge == 0).sum() > 0, "边界块应含 0 padding"
 
-    # 4. 批量截取
     coords, labels = make_fake_samples(n_samples=10)
     patches = extract_patches_batch(stack, coords)
-    print(f"批量 patches shape: {patches.shape}, labels shape: {labels.shape}")
     assert patches.shape == (10, N_CHANNELS, PATCH_SIZE, PATCH_SIZE)
+    assert labels.min() >= 1 and labels.max() <= 4, "标签应落在 1..4"
 
-    print("\n✅ 全部断言通过！data_patch.py 自测 OK")

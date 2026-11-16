@@ -73,25 +73,15 @@ def count_parameters(model: nn.Module) -> int:
 
 
 # ============================================================
-# 快速自测
+# 冒烟自检（纯断言、无输出；完整用例见 tests/test_cnn.py）
 # ============================================================
 if __name__ == "__main__":
-    print("=" * 50)
-    print("SimpleCNN 自测")
-    print("=" * 50)
-
     model = SimpleCNN()
-    n_params = count_parameters(model)
-    print(f"模型参数量: {n_params:,}")
+    assert count_parameters(model) > 0, "模型应含可训练参数"
 
     # 假输入 (batch=2, channels=14, H=9, W=9)
     x = torch.randn(2, N_CHANNELS, PATCH_SIZE, PATCH_SIZE)
     with torch.no_grad():
         out = model(x)
-
-    print(f"输入 shape:  {x.shape}")
-    print(f"输出 shape: {out.shape}")
     assert out.shape == (2, N_CLASSES), \
-        f"输出 shape 不对: {out.shape}, 应为 (2, {N_CLASSES})"
-
-    print("\n✅ SimpleCNN forward OK")
+        f"输出 shape 不对: {tuple(out.shape)}, 应为 (2, {N_CLASSES})"

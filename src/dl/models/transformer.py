@@ -41,6 +41,16 @@ class TinyViT(nn.Module):
                  nhead: int = 4,
                  image_size: int = PATCH_SIZE):
         super().__init__()
+
+        # 切块必须整除，否则 Conv2d 实际 token 数与 pos_embed 长度不一致，
+        # 要到 forward 才报错，这里提前拦截
+        if patch_size <= 0 or image_size % patch_size != 0:
+            raise ValueError(
+                f"image_size ({image_size}) must be divisible by patch_size ({patch_size})"
+            )
+        if dim % nhead != 0:
+            raise ValueError(f"dim ({dim}) must be divisible by nhead ({nhead})")
+
         self.patch_size = patch_size
         self.dim = dim
 
@@ -117,25 +127,16 @@ def count_parameters(model: nn.Module) -> int:
 
 
 # ============================================================
-# 快速自测
+# 冒烟自检（纯断言、无输出；完整用例见 tests/test_transformer.py）
 # ============================================================
 if __name__ == "__main__":
-    print("=" * 50)
-    print("TinyViT 自测")
-    print("=" * 50)
-
     model = TinyViT()
-    n_params = count_parameters(model)
-    print(f"模型参数量: {n_params:,}")
+    assert count_parameters(model) > 0, "模型应含可训练参数"
+    assert model.pos_embed.shape == (1, 9 + 1, 64), "token 数应为 9 + 1 CLS"
 
     # 假输入 (batch=2, channels=14, H=9, W=9)
     x = torch.randn(2, N_CHANNELS, PATCH_SIZE, PATCH_SIZE)
     with torch.no_grad():
         out = model(x)
-
-    print(f"输入 shape:  {x.shape}")
-    print(f"输出 shape: {out.shape}")
     assert out.shape == (2, N_CLASSES), \
-        f"输出 shape 不对: {out.shape}, 应为 (2, {N_CLASSES})"
-
-    print("\n✅ TinyViT forward OK")
+        f"输出 shape 不对: {tuple(out.shape)}, 应为 (2, {N_CLASSES})"

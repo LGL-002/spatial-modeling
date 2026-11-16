@@ -1,18 +1,18 @@
 # 03 · PyTorch 机制与卷积网络（CNN）
 
 > 本篇讲两件事：**PyTorch 是怎么组织一个模型的**，**卷积到底在算什么**。
-> 对应代码：[models/cnn.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py)
+> 对应代码：[modelsX/cnn.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py)
 
 ---
 
 ## 1. 从 NumPy 到 PyTorch：为什么不用 NumPy 算
 
-| 能力 | NumPy | PyTorch |
-|---|---|---|
-| 多维数组运算 | ✅ | ✅（叫 Tensor） |
-| 自动求导（梯度） | ❌ | ✅ `loss.backward()` 一句话 |
-| GPU 加速 | ❌ | ✅ `.to("cuda")` |
-| 神经网络层 | ❌ | ✅ `nn.Conv2d` 等现成零件 |
+| 能力             | NumPy | PyTorch                       |
+| ---------------- | ----- | ----------------------------- |
+| 多维数组运算     | ✅    | ✅（叫 Tensor）               |
+| 自动求导（梯度） | ❌    | ✅ `loss.backward()` 一句话 |
+| GPU 加速         | ❌    | ✅ `.to("cuda")`            |
+| 神经网络层       | ❌    | ✅ `nn.Conv2d` 等现成零件   |
 
 结论：**数据准备用 NumPy，模型计算用 PyTorch**。两者转换只有一行：
 
@@ -67,12 +67,12 @@ nn.Conv2d(in_channels, 32, kernel_size=3, padding=1)
 
 参数逐个解释：
 
-| 参数 | 本项目取值 | 含义 |
-|---|---|---|
-| `in_channels` | 14 | 输入有 14 个图层，卷积核必须"一视同仁地看 14 层" |
-| `out_channels` | 32 | 用 **32 个不同的核**，产出 32 张特征图（每张关注不同的模式） |
-| `kernel_size=3` | 3×3 | 窗口大小，每次看 3×3 邻域 |
-| `padding=1` | 1 | 四周补 1 圈 0，使输出尺寸不变（3×3 核不加 padding 会缩小 2） |
+| 参数              | 本项目取值 | 含义                                                               |
+| ----------------- | ---------- | ------------------------------------------------------------------ |
+| `in_channels`   | 14         | 输入有 14 个图层，卷积核必须"一视同仁地看 14 层"                   |
+| `out_channels`  | 32         | 用 **32 个不同的核**，产出 32 张特征图（每张关注不同的模式） |
+| `kernel_size=3` | 3×3       | 窗口大小，每次看 3×3 邻域                                         |
+| `padding=1`     | 1          | 四周补 1 圈 0，使输出尺寸不变（3×3 核不加 padding 会缩小 2）      |
 
 **它在算什么**：拿着一个 3×3×14 的小立方体在图上滑动，每个位置做一次加权求和（权重是可学习的）。滑完一遍就得到一张特征图。32 个核 → 32 张图。
 
@@ -92,12 +92,12 @@ H_out = (H_in + 2*padding - kernel_size) / stride + 1
 
 **对应代码**：[cnn.py#L47-L52](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L47-L52)（`classifier` 分类头，`Linear(64*2*2, 64)` 在 L49）
 
-| 层 | 代码 | 作用 | 一句话记忆 |
-|---|---|---|---|
-| ReLU | `nn.ReLU()` | 把负数变 0，正数不变 | 给模型"非线性"，否则多层等价于一层 |
-| MaxPool2d(2) | `nn.MaxPool2d(2)` | 每 2×2 取最大值 | 缩小一半尺寸、保留最显著特征、扩大感受野 |
-| Flatten | `nn.Flatten()` | 把 `(64,2,2)` 拉成 `256` | 卷积部分 → 全连接部分的转接 |
-| Linear | `nn.Linear(256, 64)` | 全连接层，矩阵乘法 | 把"空间特征"汇总成"类别判断依据" |
+| 层           | 代码                   | 作用                         | 一句话记忆                               |
+| ------------ | ---------------------- | ---------------------------- | ---------------------------------------- |
+| ReLU         | `nn.ReLU()`          | 把负数变 0，正数不变         | 给模型"非线性"，否则多层等价于一层       |
+| MaxPool2d(2) | `nn.MaxPool2d(2)`    | 每 2×2 取最大值             | 缩小一半尺寸、保留最显著特征、扩大感受野 |
+| Flatten      | `nn.Flatten()`       | 把 `(64,2,2)` 拉成 `256` | 卷积部分 → 全连接部分的转接             |
+| Linear       | `nn.Linear(256, 64)` | 全连接层，矩阵乘法           | 把"空间特征"汇总成"类别判断依据"         |
 
 **尺寸一路推演**（这是理解 CNN 最关键的一步）：
 
@@ -138,48 +138,41 @@ def count_parameters(model):
 
 手工核算：
 
-| 层 | 计算 | 参数 |
-|---|---|---|
-| Conv1 | `14×32×3×3 + 32`（权重 + 偏置） | 4,064 |
-| Conv2 | `32×64×3×3 + 64` | 18,496 |
-| FC1 | `256×64 + 64` | 16,448 |
-| FC2 | `64×4 + 4` | 260 |
-| **合计** | | **39,268** ✅ |
+| 层             | 计算                                 | 参数                |
+| -------------- | ------------------------------------ | ------------------- |
+| Conv1          | `14×32×3×3 + 32`（权重 + 偏置） | 4,064               |
+| Conv2          | `32×64×3×3 + 64`                | 18,496              |
+| FC1            | `256×64 + 64`                     | 16,448              |
+| FC2            | `64×4 + 4`                        | 260                 |
+| **合计** |                                      | **39,268** ✅ |
 
 对得上就说明你真的看懂了每一层。
 
 ---
 
-## 7. 自测输出怎么读
+## 7. 自测怎么跑
 
-**对应代码**：[cnn.py#L77-L96](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L77-L96)（`__main__` 自测块）
+**对应代码**：[cnn.py#L78-L88](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L78-L88)（`__main__` 冒烟块）
 
 ```powershell
-python -m src.dl.models.cnn
+python -m src.dl.models.cnn      # 纯断言，通过即退出码 0、无输出
+pytest tests/test_cnn.py -v      # 完整用例：shape / dtype / 参数量 / 梯度回传 / 通道数异常
 ```
 
-```
-模型参数量: 39,268
-输入 shape:  torch.Size([2, 14, 9, 9])
-输出 shape: torch.Size([2, 4])
-✅ SimpleCNN forward OK
-```
-
-- `[2, ...]` 是 batch=2（两条样本一起算）；
-- 输出 `(2, 4)`：两个样本各有 4 个类别分数；
-- `torch.Size` 就是 PyTorch 的 shape 对象。
+冒烟块只保留断言，不再打印中间结果（规范要求验证一律用 assert）。量化结论由 pytest 用例断言：
+输入 `[2, 14, 9, 9]` → 输出 `[2, 4]`；参数量 39,268；每个参数都能收到梯度。
 
 ---
 
 ## 8. 常见坑
 
-| 坑 | 症状 | 原因/解法 |
-|---|---|---|
-| 忘记 `super().__init__()` | `AttributeError` / 层没注册 | 补上并放第一行 |
-| 改 PATCH_SIZE 没改 Linear 输入 | `mat1 and mat2 shapes cannot be multiplied` | 重算 `64*(size/4)^2`（9→2×2=256） |
-| 用手调 `model.forward(x)` | 一般也能跑，但绕过了钩子 | 统一用 `model(x)` |
-| 拿 logits 当概率 | 数值不在 0~1 | 需要概率就 softmax |
-| 训练时忘了 `model.train()` | Dropout/BN 行为不对 | 训练前 `.train()`，验证前 `.eval()` |
+| 坑                             | 症状                                          | 原因/解法                               |
+| ------------------------------ | --------------------------------------------- | --------------------------------------- |
+| 忘记 `super().__init__()`    | `AttributeError` / 层没注册                 | 补上并放第一行                          |
+| 改 PATCH_SIZE 没改 Linear 输入 | `mat1 and mat2 shapes cannot be multiplied` | 重算 `64*(size/4)^2`（9→2×2=256）   |
+| 用手调 `model.forward(x)`    | 一般也能跑，但绕过了钩子                      | 统一用 `model(x)`                     |
+| 拿 logits 当概率               | 数值不在 0~1                                  | 需要概率就 softmax                      |
+| 训练时忘了 `model.train()`   | Dropout/BN 行为不对                           | 训练前 `.train()`，验证前 `.eval()` |
 
 ---
 

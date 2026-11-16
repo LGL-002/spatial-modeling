@@ -41,6 +41,9 @@ def sliding_infer(
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    if stack.ndim != 3:
+        raise ValueError(f"stack must be 3D (C,H,W), got shape {stack.shape}")
+
     model.eval()
     model = model.to(device)
 
@@ -115,12 +118,21 @@ def sliding_infer_center(
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+    if stack.ndim != 3:
+        raise ValueError(f"stack must be 3D (C,H,W), got shape {stack.shape}")
+
     model.eval()
     model = model.to(device)
 
     C, H, W = stack.shape
     pred_map = np.zeros((H, W), dtype="int64")
     half = patch_size // 2
+
+    # 中心点网格从 half 开始；图比块还小时网格为空，会静默返回全 0 图
+    if H <= half or W <= half:
+        raise ValueError(
+            f"image ({H}, {W}) smaller than patch ({patch_size})"
+        )
 
     # 中心点网格
     centers_y = range(half, H, stride)
@@ -203,40 +215,23 @@ def align_to_reference(
 
 
 # ============================================================
-# 快速自测
+# 冒烟自检（纯断言、无输出；完整用例见 tests/test_infer.py）
 # ============================================================
 if __name__ == "__main__":
     from src.dl.models.cnn import SimpleCNN
     from src.dl.data_patch import make_fake_feature_stack
 
-    print("=" * 50)
-    print("infer.py 自测（SimpleCNN + 假全图 + 滑动推理 + 拼接）")
-    print("=" * 50)
-
-    # 1. 假全图
-    H, W = 60, 80  # 故意不用 patch_size 整除，测试边界 padding
+    # 假全图：故意不被 patch_size 整除，测试边界补齐
+    H, W = 60, 80
     stack = make_fake_feature_stack(height=H, width=W)
-    print(f"假特征堆栈: {stack.shape}")
-
-    # 2. 模型
     model = SimpleCNN()
     model.eval()
 
-    # 3. 滑动推理（stride = patch_size，无重叠）
     pred = sliding_infer(model, stack, patch_size=PATCH_SIZE, stride=PATCH_SIZE)
-    print(f"预测图 shape: {pred.shape}")
     assert pred.shape == (H, W), f"shape 不对: {pred.shape} != ({H}, {W})"
+    assert pred.min() >= 1 and pred.max() <= N_CLASSES, "预测值越界"
 
-    # 4. 检查预测值合法（1..N_CLASSES）
-    unique_vals = np.unique(pred)
-    print(f"预测值范围: {unique_vals.min()} ~ {unique_vals.max()}, 唯一值: {unique_vals}")
-    assert pred.min() >= 0 and pred.max() <= N_CLASSES, "预测值越界"
-
-    # 5. 测试中心点模式（有重叠）
-    pred2 = sliding_infer_center(
-        model, stack, patch_size=PATCH_SIZE, stride=PATCH_SIZE // 2
-    )
-    print(f"中心点模式预测图 shape: {pred2.shape}")
+    pred2 = sliding_infer_center(model, stack, patch_size=PATCH_SIZE,
+                                 stride=PATCH_SIZE // 2)
     assert pred2.shape == (H, W)
-
-    print("\n✅ infer.py 自测 OK —— 拼接形状正确、预测值合法")
+    assert (pred2 > 0).all(), "中心点模式应填充全部像元"

@@ -32,3 +32,6 @@ tqdm>=4.65
 pyyaml>=6.0
 python-dotenv>=1.0
 jupyter>=1.0
+
+# === 测试 ===
+pytest>=8.0

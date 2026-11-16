@@ -4,6 +4,30 @@
 
 ---
 
+## 2026-11-16 · 测试规范落地（N4 骨架补测）
+
+**背景**：用户确立软件工程与测试规范——`src/` 内禁止用 `print` 打印中间结果验证（一律 `assert`），核心模块必须配套 `tests/test_{模块名}.py` 的 pytest 用例，覆盖正常值、边界与异常输入。
+
+**代码改动（src/）**
+| 文件 | 改动 |
+|---|---|
+| `data_patch.py` | `__main__` 改纯断言；`extract_patch` 拒绝偶数/非正 size 与越界中心（偶数无唯一中心像元）；`extract_patches_batch` 校验 `coords` 为 (N,2)；`make_fake_samples` 坐标显式 int64（Windows 默认 int32）；顺手修正 `enumerate[int](...)` 笔误 |
+| `models/cnn.py`、`models/transformer.py` | `__main__` 改纯断言；`TinyViT` 预校验 `image_size % patch_size` 与 `dim % nhead` |
+| `train.py` | 训练进度/指标改走 `logging`（不再 `print`），`__main__` 改纯断言 |
+| `infer.py` | `sliding_infer` / `sliding_infer_center` 校验 stack 三维；中心点模式图 ≤ half 时显式报错（原会静默返回全 0） |
+| `gee_init.py` | `__main__` 改纯断言 |
+
+**新增**
+- `tests/`：`test_constants.py`、`test_data_patch.py`、`test_cnn.py`、`test_transformer.py`、`test_train.py`、`test_infer.py`、`test_gee_init.py` + `conftest.py`
+- `pytest.ini`（`testpaths = tests`）
+- 依赖：`requirements.in` 增 `pytest>=8.0`；环境内 `uv pip install pytest`（9.2.0），`requirements.txt` 未重新编译（同 torch，待重建环境时统一处理）
+
+**验证**：`pytest tests -v` 共 121 项全通过，1 项跳过（真实特征堆栈/样本未交付）；5 个 `python -m` 冒烟块全部静默通过；测试强制 CPU，不依赖 GPU 与真实数据。
+
+**文档**：`AGENTS.md` 增第七节测试与质量规范（目录表补 `tests/`，版本 v4）；`docs/learning/` 说明冒烟块已改为纯断言并给出 pytest 命令。
+
+---
+
 ## 2026-11-05 · N4 骨架 · 按约定 r5 对齐（补轮）
 
 **背景**：约定升版至 r5 后，N4 骨架的原口径（邻域块 15×15、ViT 编码器 2 层、patch 3、样本字段缺 `period/split`）与上位文件不一致。用户裁决：**现在按约定改齐**。
