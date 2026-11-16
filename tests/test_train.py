@@ -165,13 +165,33 @@ def test_train_model_early_stop_bounds(epochs, patience):
 
 
 def test_train_model_reproducible_with_same_seed():
+    """随机性有两个来源，必须同时固定。
+
+    - 模型权重初始化：由外部 `torch.manual_seed` 决定（SimpleCNN() 在进入 train_model 前构造）
+    - 假数据、7:3 划分、DataLoader shuffle：由 train_model 的 `random_state` 决定
+      且 train_model 内部会重新设种子，覆盖外部设的 torch 种子
+
+    因此这里显式传 `random_state=7`，测的才是 train_model 自己的种子参数，
+    而不是"内部默认 42 恰好也一致"。
+    """
     torch.manual_seed(7)
-    h1 = train_model(SimpleCNN(), n_samples=16, epochs=1)
+    h1 = train_model(SimpleCNN(), n_samples=16, epochs=1, random_state=7)
     torch.manual_seed(7)
-    h2 = train_model(SimpleCNN(), n_samples=16, epochs=1)
+    h2 = train_model(SimpleCNN(), n_samples=16, epochs=1, random_state=7)
 
     np.testing.assert_allclose(h1["train_loss"], h2["train_loss"])
     np.testing.assert_allclose(h1["val_loss"], h2["val_loss"])
+
+
+def test_train_model_random_state_really_takes_effect():
+    """反向验证：外部权重种子相同、random_state 不同时，损失不应逐位相同。"""
+    torch.manual_seed(7)
+    h1 = train_model(SimpleCNN(), n_samples=16, epochs=1, random_state=7)
+    torch.manual_seed(7)
+    h2 = train_model(SimpleCNN(), n_samples=16, epochs=1, random_state=42)
+
+    assert not np.array_equal(h1["train_loss"], h2["train_loss"]), \
+        "random_state 未生效：不同种子得到了完全相同的训练损失"
 
 
 @pytest.mark.parametrize("n_samples,batch_size", [(16, 8), (30, 7)])
