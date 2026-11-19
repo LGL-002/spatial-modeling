@@ -4,6 +4,34 @@
 
 ---
 
+## 2026-11-19 · N1 交接物纳管与提交（N1-S1 ~ N1-S8）
+
+**任务编号**：N1-signoff｜**指导文件**：`progress/guidance/N1-signoff-guidance.md`
+**背景**：成员B 已于 2026-11-19 完成三项检查并电子签署，本轮执行文件系统动作与版本库提交（**只提交，不打 tag**）。
+
+| 步 | 内容 | 结果 |
+|---|---|---|
+| N1-S1 | 建 `data/processed/`、`data/feature/`、`docs/handoff/N1/` | ✅ 新建 |
+| N1-S2 | 3 份 sr/pan15 + `readme_s2_v1_A.txt` → `data/processed/`，设只读 | ✅ |
+| N1-S3 | 2 份 featureStack + `readme_s3_v1_A.txt` → `data/feature/`，设只读 | ✅ |
+| N1-S4 | 已签 `A-S3_params_v1_A.md` → `progress/` | ✅ |
+| N1-S5 | 已签 `readme_s2/s3` → `docs/handoff/N1/`（`data/` 被忽略，ReadMe 留存版本库） | ✅ |
+| N1-S6 | 本条 history 记录，倒序置顶 | ✅ |
+| N1-S7 | `.gitignore` 复核：`data/`、`*.tif`、`config_local.json` 仍被忽略 | ✅ |
+| N1-S8 | `git add` 受控文件 → `git commit`（不 tag、不 push） | ✅ |
+
+**复核证据**
+- MD5：5 份 tif 复制前后逐字节一致（Get-FileHash，5/5 OK）。
+- rasterio（`E:/MiniForge/envs/spatial-modeling`）：1992 期 30 m、2021 期 15 m；特征栈 14 波段名 = `BLUE,GREEN,RED,NIR,SWIR1,SWIR2,NDVI,NDWI,NDBI,MNDWI,GLCM_CON,GLCM_ENT,GLCM_HOM,GLCM_VAR`，nodata = -9999。
+- `ds.crs.to_epsg()` 返回 None 属 WKT 缺 EPSG authority 码（pyproj 解析为 32648），非坐标系缺失，与 2026-11-19 签收结论一致。
+
+**未完成（阻塞 N1 tag，不阻塞提交）**
+- 第 2、3 次小组讨论纪要 B 补签：待成员A 提供原件。
+- 手写签名：线下打印签署。
+- `街道级边界 v2`、代理端口固定、GEE 导出闭环核验：待确认。
+
+---
+
 ## 2026-11-16 · 测试规范落地（N4 骨架补测）
 
 **背景**：用户确立软件工程与测试规范——`src/` 内禁止用 `print` 打印中间结果验证（一律 `assert`），核心模块必须配套 `tests/test_{模块名}.py` 的 pytest 用例，覆盖正常值、边界与异常输入。
