@@ -43,5 +43,6 @@ progress/env_check*.log
 # IDE与系统
 .idea/
 .vscode/
+.workbuddy/
 .DS_Store
 Thumbs.db

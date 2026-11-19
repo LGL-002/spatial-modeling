@@ -4,6 +4,29 @@
 
 ---
 
+## 2026-11-19 · N1 补轮：纪要补签 + 街道边界 v2 复核（N1-S9）
+
+| 项 | 内容 | 结果 |
+|---|---|---|
+| N1-S9 | 成员A 提供第 2、3 次讨论纪要原件，成员B 电子补签（"2026-11-19　同意，电子补签"），入库 `docs/meetings/` | ✅ |
+| N1-S9b | 街道边界 v2（`longquanyi_town_v2.shp` + readme）入 `data/raw/`，设只读 | ✅ |
+
+**街道边界 v2 三项检查（AGENTS §五）**
+- 坐标系：GeoPandas 读 `crs = EPSG:32648` ✅
+- 字段：`name`、`name_en`、`area_km2`，10 个要素（OpenStreetMap admin_level=8），几何全有效、无空几何 ✅
+- 数值：面积合计 559.66 km²，与区界 v1 完全闭合；`longquanyi_town_v2.shp` MD5 = `036daceb89cb3480f9426f892998198e`，与 `boundary_readme_town_v2.txt` 登记一致 ✅
+
+**其余动作**
+- `.gitignore` 增 `.workbuddy/`（AI 协作记忆目录不入库）。
+- 删除本地个人提交件"过程检查1记录表"（非项目受控文件）。
+
+**N1 tag 剩余阻塞**
+- 手写签名（线下打印签署）。
+- 代理端口固定、GEE 导出闭环验证（AGENTS §五"N1 前须完成"）。
+- 工作区仍有 2026-11-16 遗留未提交改动（`AGENTS.md`、`docs/learning/04-transformer-attention.md`、`src/dl/*`），待裁决是否一并提交。
+
+---
+
 ## 2026-11-19 · N1 交接物纳管与提交（N1-S1 ~ N1-S8）
 
 **任务编号**：N1-signoff｜**指导文件**：`progress/guidance/N1-signoff-guidance.md`
