@@ -15,30 +15,30 @@
 
 ## 二、已锁定约定（A、B 共同遵守）
 
-| 项目 | 约定 |
-| --- | --- |
-| 坐标系 | EPSG:32648（WGS 84 / UTM zone 48N） |
-| 分辨率 | 1992 期 30 m；2021 期 15 m（Brovey 融合，按约定 3.5 节验收） |
-| 类别编码 | 1 城镇用地，2 植被，3 耕地，4 水域，0 未分类 / NoData |
-| 精度分档 | 达标线 OA > 75% 且 Kappa > 0.70；目标线 OA ≥ 80% 且 Kappa ≥ 0.75 |
-| 特征堆栈 | 14 维，顺序按约定 4.2 节，A、B 共用同一份 |
-| 样本划分 | 每期独立、按 class_code 分层，7 : 3，random_state = 42 |
+| 项目     | 约定                                                                                    |
+| -------- | --------------------------------------------------------------------------------------- |
+| 坐标系   | EPSG:32648（WGS 84 / UTM zone 48N）                                                     |
+| 分辨率   | 1992 期 30 m；2021 期 15 m（Brovey 融合，按约定 3.5 节验收）                            |
+| 类别编码 | 1 城镇用地，2 植被，3 耕地，4 水域，0 未分类 / NoData                                   |
+| 精度分档 | 达标线 OA > 75% 且 Kappa > 0.70；目标线 OA ≥ 80% 且 Kappa ≥ 0.75                      |
+| 特征堆栈 | 14 维，顺序按约定 4.2 节，A、B 共用同一份                                               |
+| 样本划分 | 每期独立、按 class_code 分层，7 : 3，random_state = 42                                  |
 | 模型分工 | A：RF、XGBoost、Stacking；B：CNN、Transformer；五组模型同栈、同划分、同种子、同精度脚本 |
-| 文件命名 | 期次_要素_版本_负责人.ext；要素词一律 ASCII；交接物只读，修改发新版本 |
+| 文件命名 | 期次_要素_版本_负责人.ext；要素词一律 ASCII；交接物只读，修改发新版本                   |
 
 要素词统一表：`sr`、`pan15`、`featureStack`、`samples`、`model_{模型}`、`classify`、`confusionMatrix`、`modelCompare`、`streetStats`、`expansionIndex`、`map_`。禁止中文要素词。
 
 ## 三、双机环境与兼容规则
 
-| 项目 | 成员A | 成员B |
-| --- | --- | --- |
-| 发行版与环境 | Anaconda，`lqy_rs` | Miniforge，`spatial-modeling`（`E:\MiniForge\envs\spatial-modeling`） |
-| Python | 3.11.18 | 3.10.22 |
-| 地理栈 | GDAL 3.12.3、rasterio 1.4.4、GeoPandas 1.2.0、pyproj 3.7.2 | GDAL 3.10.3、rasterio 1.4.4、GeoPandas 1.1.4 |
-| 机器学习 | scikit-learn 1.9.1、XGBoost 3.2.0 | scikit-learn 1.7.2、XGBoost 3.2.0 |
-| 深度学习 | 无 GPU，仅读取结果 | PyTorch 2.13.0+cu126、torchvision 0.28.0+cu126 |
-| GEE 项目 | `gee-rs-lqy` | `spatial-modeling-513506` |
-| 依赖清单 | `docs/env_versions.txt` | `docs/env_versions_B.txt` |
+| 项目         | 成员A                                                      | 成员B                                                                     |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 发行版与环境 | Anaconda，`lqy_rs`                                       | Miniforge，`spatial-modeling`（`E:\MiniForge\envs\spatial-modeling`） |
+| Python       | 3.11.18                                                    | 3.10.22                                                                   |
+| 地理栈       | GDAL 3.12.3、rasterio 1.4.4、GeoPandas 1.2.0、pyproj 3.7.2 | GDAL 3.10.3、rasterio 1.4.4、GeoPandas 1.1.4                              |
+| 机器学习     | scikit-learn 1.9.1、XGBoost 3.2.0                          | scikit-learn 1.7.2、XGBoost 3.2.0                                         |
+| 深度学习     | 无 GPU，仅读取结果                                         | PyTorch 2.13.0+cu126、torchvision 0.28.0+cu126                            |
+| GEE 项目     | `gee-rs-lqy`                                             | `spatial-modeling-513506`                                               |
+| 依赖清单     | `docs/env_versions.txt`                                  | `docs/env_versions_B.txt`                                               |
 
 环境规则：
 
@@ -77,6 +77,7 @@ progress/history.md   按时间倒序的执行历史
 - 交接物必须同时给出文件本体、ReadMe 与版本号；缺少 ReadMe 视为未交付。
 - 接收方三项检查：坐标系 EPSG:32648、波段或字段与约定一致、数值范围与 NoData 合理；三项通过才签字。
 - 交接后原件只读；修改由原负责人发布新版本，并在纪要中记录原因与影响范围。
+- **签署方式统一为电子签署（2026-11-19 起）**：签署件、ReadMe、纪要与回执一律以"姓名 + 日期 + 是否接受"的电子形式生效，不再要求手写签名与打印归档；电子签署完成即视为该签署件生效，可直接进入下一节点与打 tag。
 - N0 已于 2026-11-05 完成。N1 前须完成：街道级边界补充件、Git 初始化并打 N0 tag、代理端口固定、GEE 导出闭环验证。
 
 ## 六、AI 角色规则
@@ -108,9 +109,10 @@ progress/history.md   按时间倒序的执行历史
 
 ## 九、变更记录
 
-| 版本 | 日期 | 变更内容 | 变更人 |
-| --- | --- | --- | --- |
-| v1 | 2026-11-02 | 成员B 自用合并版 | 成员B |
-| v2 | 2026-11-03 | 合并 A 的环境与约定，统一命名与进度机制 | 成员A、成员B |
-| v3 | 2026-11-05 | 调整模型分工（A 承担 XGBoost 与 Stacking，B 承担 CNN 与 Transformer），纳入 B 侧环境与深度学习规则，更新文档结构与 N1 前置条件 | 成员A、成员B |
-| v4 | 2026-11-16 | 新增第七节测试与质量规范（禁 print 验证、tests/ 必备用例、pytest 运行方式），目录表补 tests/，依赖清单补 pytest | 成员B |
+| 版本 | 日期       | 变更内容                                                                                                                       | 变更人       |
+| ---- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| v1   | 2026-11-02 | 成员B 自用合并版                                                                                                               | 成员B        |
+| v2   | 2026-11-03 | 合并 A 的环境与约定，统一命名与进度机制                                                                                        | 成员A、成员B |
+| v3   | 2026-11-05 | 调整模型分工（A 承担 XGBoost 与 Stacking，B 承担 CNN 与 Transformer），纳入 B 侧环境与深度学习规则，更新文档结构与 N1 前置条件 | 成员A、成员B |
+| v4   | 2026-11-16 | 新增第七节测试与质量规范（禁 print 验证、tests/ 必备用例、pytest 运行方式），目录表补 tests/，依赖清单补 pytest                | 成员B        |
+| v5   | 2026-11-19 | 第五节新增签署方式条款：签署件/ReadMe/纪要/回执统一电子签署生效，不再要求手写签名与打印归档                                     | 成员A、成员B |

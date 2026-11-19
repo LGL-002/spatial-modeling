@@ -137,3 +137,22 @@
 | 锁文件 | 未重新编译 | `requirements.txt` 暂未重生成（与 torch 同处理），重建环境时再统一 `uv pip compile` |
 
 `pytest tests -v` 全绿（121 passed / 1 skipped）。
+
+## 代理与 GEE 导出闭环 — 2026-11-19
+
+| 项 | 值 | 说明 |
+|---|---|---|
+| 代理客户端 | clash-verge / verge-mihomo | 系统代理已开（ProxyEnable=1） |
+| 固定端口 | 127.0.0.1:7897 | 须固定该端口；端口漂移即视为环境失效 |
+| 直连 GEE | 不可达 | 直连 `earthengine.googleapis.com` 超时，**每次使用 GEE 前须人工打开 VPN** |
+| 项目号来源 | `config_local.json`（gitignored） | `gee_project = spatial-modeling-513506`，代码不硬编码 |
+| 运行方式 | 先 `$env:HTTPS_PROXY="http://127.0.0.1:7897"` 再跑脚本 | 代理仅走进程环境变量，不入库 |
+
+**导出闭环冒烟（`scripts/gee_export_smoke.py`）**
+
+| 路线 | 结果 |
+|---|---|
+| B：`getDownloadURL` 直取 | ✅ 19,093 字节；rasterio 断言 EPSG=32648、res=30 m、bands=2、有效像元非空 |
+| A：`toDrive` 任务 | ✅ task_id=UDGLSLOU2ISCP7EQCRH2A6S6，state=COMPLETED，耗时 98 s（产物在 Drive `GEE_LQY/A-S0_exportSmoke_v1_B`） |
+
+**已知坑（2026-11-19 复核定论）**：A 交付的 5 份 GeoTIFF 与本次导出件的 CRS 均为 WKT1 `PROJCS["WGS 84 / UTM zone 48N", ...]`，**PROJCS 节点无 `AUTHORITY`，仅 GEOGCS 的 9122 与 UNIT 的 9001 带码**。B 侧 GDAL 3.10.3 + rasterio 1.4.4 下 `ds.crs.to_epsg()` 返回 `None`；A 侧 GDAL 3.12.3 + rasterio 1.4.4 下返回 32648，属 GDAL 版本解析差异，数据本身正确。**B 侧判 CRS 一律用 `pyproj.CRS.from_wkt(ds.crs.to_wkt()).to_epsg()` 兜底**，A 侧脚本不改。

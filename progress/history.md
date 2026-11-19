@@ -4,6 +4,30 @@
 
 ---
 
+## 2026-11-19 · 约定变更：签署统一为电子签署（AGENTS v5）
+
+- 双方决定：签署件、ReadMe、纪要、回执一律以「姓名 + 日期 + 是否接受」的电子形式生效，**取消手写签名与打印归档**。
+- 落点：`AGENTS.md` §五 新增签署条款、§九 补 v5 变更记录；`docs/handoff/N1/` 两份 ReadMe 追加补记（"手写签名后补"作废）；`N1-回执` 第五节改为"已取消"。
+- 影响：N1 tag 的手写签名前置条件解除，签署条件已全部满足。
+
+---
+
+## 2026-11-19 · 代理端口固定 + GEE 导出闭环（AGENTS §五 N1 前置）
+
+| 项 | 做法 | 结果 |
+|---|---|---|
+| 代理端口固定 | 实测直连 `earthengine.googleapis.com` 超时；注册表残留 7897 无监听 → 打开 Clash Verge 后固定 `127.0.0.1:7897` | ✅ 端口在监听、`curl -x` 返回 404（服务器可达） |
+| 项目号 | 新建 `config_local.json`（gitignored）写 `gee_project=spatial-modeling-513506`，沿用 `gee_init.py` 双通道 | ✅ `init_ee()` 成功，云端计算返回 2 |
+| 导出闭环 | 新增 `scripts/gee_export_smoke.py`：路线 B `getDownloadURL` 直取 + 路线 A `toDrive` 任务 | ✅ 双路线通过，证据见 `log/gee_export_smoke_v1_B.log` 与 `progress/env.md` |
+
+**关键结论**
+- 路线 A：task_id `UDGLSLOU2ISCP7EQCRH2A6S6`，COMPLETED，98 s。
+- 路线 B：19,093 字节，rasterio 断言 EPSG 32648 / 30 m / 2 波段 / 有效像元非空全过。
+- **每次使用 GEE 前须人工打开 VPN**（直连不可用）；代理只走进程环境变量 `HTTPS_PROXY`，不入库。
+- 已知坑：GEE 导出 GeoTIFF 的 WKT 缺 EPSG authority 码，`to_epsg()` 为 None，须 `pyproj` 兜底。
+
+---
+
 ## 2026-11-19 · N1 补轮：纪要补签 + 街道边界 v2 复核（N1-S9）
 
 | 项 | 内容 | 结果 |
