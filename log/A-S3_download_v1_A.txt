@@ -1,0 +1,12 @@
+[14:46:41] 已存在且大小一致，跳过 1992_featureStack_v1_A.tif（38.4 MB）
+[14:46:41] 删除本地旧文件 2021_featureStack_v1_A.tif，准备覆盖
+[14:46:41] 开始下载 2021_featureStack_v1_A.tif，154.0 MB
+[14:47:29]   2021_featureStack_v1_A.tif 13%
+[14:47:49]   2021_featureStack_v1_A.tif 27%
+[14:48:04]   2021_featureStack_v1_A.tif 40%
+[14:48:36]   2021_featureStack_v1_A.tif 68%
+[14:48:48]   2021_featureStack_v1_A.tif 81%
+[14:49:06]   2021_featureStack_v1_A.tif 100%
+[14:49:06] 完成 2021_featureStack_v1_A.tif，154.0 MB
+[14:49:07] data/feature 当前 tif 合计 192.4 MB
+[14:49:07] 下载完成，可在 S3-8 做本地校验

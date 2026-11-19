@@ -1,0 +1,19 @@
+# 顶层依赖声明（人工维护）
+# requirements.txt 为按本文件解析后的安装锁定源，两者冲突时以 requirements.txt 为准。
+# GDAL、rasterio、pyproj、shapely、geopandas 二进制栈走 conda-forge，不在此列。
+# 新增依赖：先在本文件声明，再按实际解析版本回填 requirements.txt。
+
+numpy
+pandas
+scipy
+Pillow
+requests
+scikit-learn
+xgboost
+matplotlib
+earthengine-api
+geemap
+google-api-python-client
+google-auth
+google-auth-httplib2
+pytest

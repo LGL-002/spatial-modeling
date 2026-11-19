@@ -2,6 +2,7 @@
 .tmp_*/
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .ipynb_checkpoints/
 
 # 编辑器
