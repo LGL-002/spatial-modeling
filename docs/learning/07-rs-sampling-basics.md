@@ -20,12 +20,12 @@ N2 做的就是把栅格变成点、再给点打上可信标签：
 
 两个锁定口径先记住，后面每个函数都在维护它们：
 
-| 口径 | 值 | 出处 |
-|---|---|---|
-| 坐标系 | EPSG:32648（WGS84/UTM 48N） | AGENTS §二 |
-| nodata | -9999，14 个波段**共掩膜** | N1 ReadMe |
-| 最小间距 | ≥2 像元（1992 期 60 m，2021 期 30 m） | 约定 §6 |
-| 随机种子 | 42，全链路可复现 | `RANDOM_STATE` |
+| 口径     | 值                                            | 出处                |
+| -------- | --------------------------------------------- | ------------------- |
+| 坐标系   | EPSG:32648（WGS84/UTM 48N）                   | AGENTS §二         |
+| nodata   | -9999，14 个波段**共掩膜**              | N1 ReadMe           |
+| 最小间距 | ≥2 像元（1992 期 60 m，2021 期 30 m）        | 约定 §6            |
+| 随机种子 | 42，全链路可复现                              | `RANDOM_STATE`    |
 | 定稿配额 | 每类 120（train 84 / valid 36），每期独立划分 | `QUOTA_PER_CLASS` |
 
 ---
@@ -47,12 +47,12 @@ def stack_valid_mask(stack, nodata=-9999.0):
 
 拆开读这一行：
 
-| 片段 | 形状变化 | 含义 |
-|---|---|---|
-| `stack == nodata` | `(14,H,W)` bool | 每个波段每个像元是否等于 -9999 |
-| `.any(axis=0)` | `(H,W)` bool | 沿波段维压掉：**任一波段**命中即为 True |
-| `np.isnan(...).any(axis=0)` | `(H,W)` bool | NaN 同样视为无效（防御性，tif 里一般没有） |
-| 最外层 `~` | `(H,W)` bool | 取反：True = 14 个波段全部有效 |
+| 片段                          | 形状变化          | 含义                                          |
+| ----------------------------- | ----------------- | --------------------------------------------- |
+| `stack == nodata`           | `(14,H,W)` bool | 每个波段每个像元是否等于 -9999                |
+| `.any(axis=0)`              | `(H,W)` bool    | 沿波段维压掉：**任一波段**命中即为 True |
+| `np.isnan(...).any(axis=0)` | `(H,W)` bool    | NaN 同样视为无效（防御性，tif 里一般没有）    |
+| 最外层 `~`                  | `(H,W)` bool    | 取反：True = 14 个波段全部有效                |
 
 > 记忆点：`any(axis=0)` 是"沿第 0 轴压扁"。输入三维、输出二维，被压掉的正好是波段维。
 > 测试里专门有一条：单波段命中 nodata 的像元必须出现在掩膜外，见 [test_sampling.py#L67-L75](file:///e:/develop/engineering_pratice/program/spatial-modeling/tests/test_sampling.py#L67-L75)。
@@ -191,11 +191,11 @@ shp 读回后 CRS 必须还是 32648、行数一致；csv 里必须没有 geomet
 
 采样模块把"失败要响"做成了统一风格，答辩时可以逐条举例：
 
-| 防御对象 | 写法 | 位置 |
-|---|---|---|
-| 维度错误 | 入参先查 `ndim`，不对立刻 `ValueError` | `stack_valid_mask`、`generate_candidates` |
-| 空输入 | 掩膜全 False / 点数为 0，显式报错而非返回空结果 | [sampling.py#L149-L150](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/sampling.py#L149-L150) |
-| 非法参数 | 间距、数量 ≤0 直接拒；类别值不在 1—4 直接拒 | `generate_candidates`、`stratified_quota_select` |
+| 防御对象 | 写法                                            | 位置                                                                                                                     |
+| -------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 维度错误 | 入参先查 `ndim`，不对立刻 `ValueError`      | `stack_valid_mask`、`generate_candidates`                                                                            |
+| 空输入   | 掩膜全 False / 点数为 0，显式报错而非返回空结果 | [sampling.py#L149-L150](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/sampling.py#L149-L150) |
+| 非法参数 | 间距、数量 ≤0 直接拒；类别值不在 1—4 直接拒   | `generate_candidates`、`stratified_quota_select`                                                                     |
 
 原则：**让错误在离原因最近的地方爆出来**。与其让一个非法掩膜在几百行后产生形状错误，
 不如入口处一行断言拦住。
