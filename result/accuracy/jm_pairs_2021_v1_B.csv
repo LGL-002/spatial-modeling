@@ -1,0 +1,7 @@
+period,class_i,name_i,class_j,name_j,n_i,n_j,jm,jm_over_sqrt2
+2021,1,urban,2,vegetation,160,160,1.414214,1.0
+2021,1,urban,3,cropland,160,160,1.413926,0.999797
+2021,1,urban,4,water,160,160,1.414214,1.0
+2021,2,vegetation,3,cropland,160,160,1.408998,0.996312
+2021,2,vegetation,4,water,160,160,1.414214,1.0
+2021,3,cropland,4,water,160,160,1.414214,1.0

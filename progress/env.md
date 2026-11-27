@@ -38,3 +38,15 @@
 | 验证 | `pytest tests -v` 13 passed；`python tests/test_s3_features.py` 13 passed；`python src/gee/s3_features.py` 退出码 0 |
 
 说明：pytest 仅进入 A 侧测试环境，不影响运行时代码；A-S4 起新模块按第七节随代码同步生成 `test_{模块名}.py`。`.pytest_cache/` 已加入 `.gitignore`。
+
+## 2026-11-27　N2 验收时的解释器调用方式
+
+| 项目 | 值 |
+| --- | --- |
+| 现象 | 直接运行 `D:\Anaconda\envs\lqy_rs\python.exe` 时，`numpy.dot`、`numpy.linalg.det`、`numpy.cov` 触发 Windows 0xc06d007f；`numpy.einsum`、RandomForest、XGBoost 正常 |
+| 原因判断 | 未激活环境时 DLL 搜索顺序可能命中 base 的 OpenBLAS，与本环境 numpy 2.4.6 不匹配；属调用方式问题，非包损坏 |
+| 规避方式 | 统一用 `D:\Anaconda\Scripts\conda.exe run -n lqy_rs python <脚本>`，或先 `conda activate lqy_rs` |
+| 影响 | A-S4 若使用 `np.dot`、`np.linalg` 或逻辑回归元学习器，必须走上述方式；rasterio、geopandas、pytest 直接调用不受影响 |
+
+说明：该现象在 N2 验收的 JM 复算中实测；A-S4 起所有含线性代数的脚本统一用 `conda run` 执行，避免误判为数据或代码错误。
+
