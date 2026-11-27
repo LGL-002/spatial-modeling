@@ -19,13 +19,51 @@ def test_channel_count_matches_band_order():
 
 @pytest.mark.parametrize("idx,expected", [
     (0, "blue"), (1, "green"), (2, "red"), (3, "nir"), (4, "swir1"), (5, "swir2"),
-    (6, "ndvi"), (7, "ndwi"), (8, "mndwi"), (9, "ndbi"),
+    (6, "ndvi"), (7, "ndwi"), (8, "ndbi"), (9, "mndwi"),
     (10, "glcm_contrast"), (11, "glcm_entropy"),
     (12, "glcm_homogeneity"), (13, "glcm_variance"),
 ])
 def test_band_order_locked(idx, expected):
     """波段顺序由约定 r5 §4.2 锁定，两期一致。"""
     assert constants.BAND_ORDER[idx] == expected
+
+
+# BAND_ORDER 语义名 → A 交付 tif 中 descriptions 的实际写法（GLCM 在 tif 里用三字母缩写）
+_DESCRIPTION_MAP = {
+    "blue": "BLUE", "green": "GREEN", "red": "RED", "nir": "NIR",
+    "swir1": "SWIR1", "swir2": "SWIR2",
+    "ndvi": "NDVI", "ndwi": "NDWI", "ndbi": "NDBI", "mndwi": "MNDWI",
+    "glcm_contrast": "GLCM_CON", "glcm_entropy": "GLCM_ENT",
+    "glcm_homogeneity": "GLCM_HOM", "glcm_variance": "GLCM_VAR",
+}
+
+
+@pytest.mark.parametrize("period", [1992, 2021])
+def test_band_order_matches_delivered_tif(period):
+    """防回归：代码常量必须与 A 交付 tif 的波段描述逐位一致（N2 验收 §四 ⑦ 方案一）。
+
+    真实特征堆栈未交付时跳过；已交付时逐位比对，锁定索引 8=NDBI、9=MNDWI，
+    防止 BAND_ORDER 再次与交付物顺序脱钩。
+    """
+    rasterio = pytest.importorskip("rasterio")
+    tif_path = (
+        Path(__file__).resolve().parents[1]
+        / "data" / "feature" / f"{period}_featureStack_v1_A.tif"
+    )
+    if not tif_path.exists():
+        pytest.skip(f"特征堆栈未交付：{tif_path.name}")
+
+    with rasterio.open(tif_path) as ds:
+        descriptions = ds.descriptions
+
+    assert descriptions is not None, f"{tif_path.name} 缺少波段描述，无法校验顺序"
+    assert len(descriptions) == constants.N_CHANNELS, "tif 波段数与 BAND_ORDER 不一致"
+
+    expected = [_DESCRIPTION_MAP[name] for name in constants.BAND_ORDER]
+    actual = [d.upper() if d else d for d in descriptions]
+    assert actual == expected, (
+        f"{tif_path.name} 实际波段序 {actual} 与 BAND_ORDER 期望 {expected} 不一致"
+    )
 
 
 def test_band_order_unique_and_ascii():

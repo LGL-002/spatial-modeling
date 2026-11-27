@@ -16,15 +16,19 @@ PATCH_SIZE: int = 9
 # 按 r5 约定：6 反射率 + 4 指数 + 4 纹理 = 14 维
 N_CHANNELS: int = 14
 
-# --- 波段顺序（按 r5 约定锁定，两期一致）---
+# --- 波段顺序（按 r5 约定 §4.2 锁定，两期一致）---
 # 6 个反射率波段：蓝、绿、红、近红、短波红外1、短波红外2
-# 4 个光谱指数：NDVI(植被)、NDWI(水体)、MNDWI(改进水体)、NDBI(建成区)
+# 4 个光谱指数：NDVI(植被)、NDWI(水体)、NDBI(建成区)、MNDWI(改进水体)
 # 4 个 GLCM 纹理：对比度、熵、同质性、方差
+# 校验依据：A 交付 tif 的 rasterio descriptions 实测为
+#   BLUE,GREEN,RED,NIR,SWIR1,SWIR2,NDVI,NDWI,NDBI,MNDWI,GLCM_CON,GLCM_ENT,GLCM_HOM,GLCM_VAR
+# 并以第 1—6 波段重算指数比对（索引 8 与 NDBI r=1.0/MAE=0，索引 9 与 MNDWI r=1.0/MAE=0）。
+# A 于 2026-11-27 裁决「方案一」：交付物正确，B 侧改此处；防回归用例见 tests/test_constants.py。
 BAND_ORDER: tuple[str, ...] = (
     # 6 反射率
     "blue", "green", "red", "nir", "swir1", "swir2",
     # 4 光谱指数
-    "ndvi", "ndwi", "mndwi", "ndbi",
+    "ndvi", "ndwi", "ndbi", "mndwi",
     # 4 GLCM 纹理
     "glcm_contrast", "glcm_entropy", "glcm_homogeneity", "glcm_variance",
 )
