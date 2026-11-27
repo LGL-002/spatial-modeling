@@ -4,6 +4,168 @@
 
 ---
 
+## 2026-11-26 · N2-S3 2021 期判读完成 + 裁剪到 160 + 两期定稿导出与 JM
+
+**任务**：用户完成 2021 期人工目视（各类抽检 30%，变化不大），裁剪到每类 160，并完成两期定稿导出 + JM。
+
+**2021 判读状态**：3222 点 final_label 全填，仅 5 处改判（3 植被→城镇、1 植被→水域、1 农田→水域），余与 WorldCover 预标签一致，印证"变化不大"。四类超量（493/1674/871/184）。
+
+**裁剪方案**：新脚本 `scripts/n2_trim.py`（下采样，与补标脚本 n2_rebalance.py 区分）。对每类超量者，按「距该类特征中位数的标准化距离」升序保留最中心的 160 个，其余 final_label 清空、note 留痕 `AI_trimmed_from:{类}`；保留点 note 留痕 `AI_keep:{类}`。波段从 tif descriptions 动态定位。
+
+**2021 裁剪结果**：urban 493→160、vegetation 1674→160、cropland 871→160、water 184→160，四类各 160。备份 `log/backup/review_2021_v1_B_20261126_194343.csv`。
+
+**两期定稿导出 + JM（均通过）**：
+- 两期均导出 `samples_{1992,2021}_v1_B.{shp,csv}`，480 点/期（每类 train 84 / valid 36，7:3 seed=42），F-6 复核 0 无效像元。
+- JM 矩阵：
+  - 1992：最小「植被-农田」0.918，其余 1.16—1.41；水域与其余三类 ≈1.41 满分。
+  - 2021：全类对 ≈1.41（最小植被-农田 1.409），明显优于 1992（15 m 融合 + WorldCover 预标签质量高）。
+
+**结论**：两期样本工程（S3 判读 + S4 JM + S5 导出）已完成，样本集与 JM 报告齐备。下一步：回填 `docs/handoff/N2/readme_samples_v1_B.txt` 数值，交 A 三项检查与电子签署（S7/S8）。
+
+---
+
+## 2026-11-26 · N2-S3 样本配平到 160/类（撤销超额自动补标 + 补足植被/农田）
+
+**任务**：用户完成植被、农田手工标注后，指出城镇此前自动补标到 364 超额（156 即够）。要求「植被农田补标、其他标回 160」。
+
+**问题根因**：此前 `n2_auto_urban.py` 无上限，把 4/4 典型箱命中的 295 个全补了，城镇 364、水系 288 均超 1.3× 冗余；植被 75、农田 98 不足。
+
+**方案**：新脚本 `scripts/n2_rebalance.py`。统一逻辑——保留全部手工标注不动，撤销所有自动补标（note 含 `AI_auto_`），对每类以「手工锚点」在 10 个光谱/指数特征（band 1—10，排除 GLCM 纹理）上建标准化距离模型，把「未标注且 prelabel==该类」的候选按距离升序取前 n 补标，n = 160 − 手工数。
+
+**结果**（1992 期，四类各 160，共 640 点）：
+
+| 类 | 手工 | 自动补标 | 合计 | 距离中位 |
+|---|---|---|---|---|
+| 城镇 | 69 | 91 | 160 | 0.298 |
+| 植被 | 75 | 85 | 160 | 0.306 |
+| 农田 | 98 | 62 | 160 | 0.324 |
+| 水系 | 61 | 99 | 160 | 0.435 |
+
+note 留痕 `AI_auto_{类}:rebalance`。备份 `log/backup/review_1992_v1_B_20261126_192905.csv`。
+
+**又现表头问题**：Excel 第二次把 `final_label` 改坏（本次为 `3+I1`，上次 `4+I1`），已再次修复。已提醒用户改用 VS Code/记事本改 CSV，或需写 `n2_fix_header.py` 一键修复。
+
+**待办**：四类已 160 满足配额，可跑 `n2_finalize.py --period 1992 --check` 验证 + 导出定稿。
+
+---
+
+## 2026-11-26 · N2-S3 城镇自动补标 + 窄马路误标体检（1992 期）
+
+**任务**：成员B 已标 69 个城镇点，要求检查是否把窄马路误标为 1，并自动补标城镇（"自行完成"授权）。
+
+**窄马路体检结论**：
+- 10 个"prelabel=2（植被）改判为 1"的点，多数特征支持是建成区，**非误标**（如 `1992_00052` green 0.140/NDBI -0.057、`1992_00807` green 0.134/NDBI -0.016，均属亮硬化面）。
+- 6 个"跟 WorldCover 标 1"的点 NDVI 高于可信城镇 p90=0.612（0.62—0.68），特征偏植被，已列清单交用户目视复核（未擅自改动其手工标注）。
+
+**补标方法**：新脚本 `scripts/n2_auto_urban.py`，典型箱法。以 59 个「已标且 prelabel=1」的城镇点为参照，取 green/swir1/ndvi/ndbi 的 p10—p90 构成箱，把「未标注且 prelabel=1 且 4/4 命中」的点补标为 1。不用单一 NDBI（该期 NDBI 偏负、城镇/植被中位仅差 0.04，不可靠）。
+
+**结果**：从 395 个未标注 prelabel=1 点中补标 **295 个**（4/4 全中），note 留痕 `AI_auto_urban:typbox>=4/4`；城镇合计 **364**（69 手工 + 295 自动）。备份 `log/backup/review_1992_v1_B_20261126_191033.csv`。
+
+**当前 1992 期**：城镇 364、水系 288，已标 652 / 未标 2501；植被、耕地尚未标。
+
+---
+
+## 2026-11-26 · N2-S3 水系自动补标（1992 期，据 61 个手工锚点）
+
+**任务**：成员B 已完成 1992 期水系人工标注 61 个点，要求据此自动完成剩余水系标注（用户明确授权本轮自动化）。
+
+**发现并修复**：
+1. `data/sample/review_1992_v1_B.csv` 的标注列表头被误改为 `4+I1`（疑 Excel 编辑所致），下游 `n2_finalize.py`/`n2_jm_test.py` 会因缺 `final_label` 直接报错。已修正为 `final_label`。
+2. 排查中出现假象：初次按 `src/dl/constants.py::BAND_ORDER` 把第 9 波段当 MNDWI，得出「61 个水系锚点 MNDWI 全为负」的错误结论。实测 `descriptions` 与数值（排除 nodata 后相关矩阵）确认 **真实波段序为 `BLUE,GREEN,RED,NIR,SWIR1,SWIR2,NDVI,NDWI,NDBI,MNDWI,GLCM_*`**，即 NDBI 第 9、MNDWI 第 10。用正确波段重算：锚点 MNDWI 均值 **+0.15**、75% 为正值，符合水体。
+
+**补标方案**：新脚本 `scripts/n2_auto_water.py`，从 tif `descriptions` 动态定位 MNDWI 波段（不硬编码），以人工水系锚点为基准，把「未标注 且 MNDWI>0」的点补标为 4，note 留痕 `AI_auto_water:MNDWI>0`，写回前自动备份到 `log/backup/`。
+
+**结果**：
+| 项 | 数值 |
+|---|---|
+| 手工水系锚点 | 61（46 个 prelabel=4，15 个从 1/2/3 改判） |
+| 自动补标（MNDWI>0） | 227（**全部** prelabel=4 / water_prior=1，零误伤其他类） |
+| 补标后水系合计 | 288 |
+| 阈值敏感性 | 放宽至 MNDWI>-0.1 即混入 9 植被/2 城镇/1 耕地，故取 0.0 |
+| 未自动识别 | 15 个手工锚点 MNDWI≤0（植被覆盖沟渠/浅水），另 14 个 prelabel=4 但 MNDWI≤0 的点保持空值待人工 |
+
+**遗留隐患（需 A/B 裁决，未擅自改）**：`src/dl/constants.py::BAND_ORDER` 写作 `..., ndvi, ndwi, mndwi, ndbi, ...`，与 A 交付的 readme_s3 及 tif 实际（`..., ndvi, ndwi, ndbi, mndwi, ...`）第 9/10 位互换。按 AGENTS §八 应以交付约定为准。影响面：任何按 `BAND_ORDER` 索引取 MNDWI/NDBI 的代码（B 侧 DL 通道命名、特征顺序断言）。JM 计算按全 14 波段取值不受影响，仅标签名错。
+
+**当前 1992 期状态**：水系 288 已完成；城镇/植被/耕地三类仍 0 标注，`n2_finalize.py --check` 会因三类不足 120 而拦截（预期）。水系已足够支撑后续四类判读时的水域配额。
+
+---
+
+## 2026-11-26 · N2 样本工程 · S4/S5 代码就绪、测试补齐、交接文档模板、管道干跑验证
+
+**目标**：完成 N2 阶段除 S3 目视判读（人工项，AI 不参与）外的所有可自动化操作，并把给成员A 的交接文档做好。
+
+**本轮产出**：
+
+| 项 | 文件 | 状态 |
+|---|---|---|
+| S4 JM 可分离性核心 | `src/sample/jm.py`（Bhattacharyya→JM，ridge 1e-6 防奇异，值域 [0,√2]，纯断言冒烟块） | ✅ |
+| S4 驱动 | `scripts/n2_jm_test.py`（`--check` 校验每类≥2、`--period both`、`--out-dir` 可指到 log 做演示） | ✅ |
+| S5 驱动 | `scripts/n2_finalize.py`（`--check` 校验每类≥120 + F-6 复核；配额 120/类→7:3→导出 shp+csv；`--out-dir`） | ✅ |
+| 测试 | `tests/test_jm.py`（16 项）、`tests/test_n2_finalize.py`（含 check/全导出/非法标签过滤/缺文件） | ✅ |
+| S7 采样说明 | `docs/handoff/N2/readme_samples_v1_B.txt` 模板（数据项 `[待 S3 完成后回填]`） | 🟡 模板就绪 |
+| S8 交接回执 | `docs/handoff/N2/N2-交接回执_成员B_唐磊_2026-11-26.md`（三项检查 + §四 六项确认 + 电子签署栏） | 🟡 模板就绪 |
+
+**工程修正（重要，避免 1992 期判读 bug）**：两个驱动的 `load_labeled` 原用 `df["final_label"].astype(str).isin({"1".."4"})` 过滤。当工作表存在空行时（1992 期全空/部分填写必然出现），pandas 把整列读成 float64，`1`→`1.0`，`.astype(str)` 得 `"1.0"`，与 `"1"` 不匹配 → **已判好的点会被全部过滤掉**。改为 `pd.to_numeric(df["final_label"], errors="coerce")` 后 `isin({1,2,3,4})`，空值/非法→NaN 自然过滤。已由 `tests/test_n2_finalize.py::test_load_labeled_filters_invalid` 覆盖。
+
+**管道干跑验证**（用 2021 未复核预标签直通，输出到 `log/n2_demo/`，**明确标注非交付物**，仅证明端到端可跑）：
+- 2021 `--check` 通过（每类 ≥120）；导出 480 点，7:3 划分精确 84/36 每类；F-6 复核 480 点中 0 个含无效像元；JM 矩阵生成。
+- 1992（全空）`--check` 正确拦截并退出码 1（"类别不足 120，请继续判读"）。
+- 演示 JM 矩阵（非最终，勿采用）：2021 各类对接近 √2，最小 veg–crop=1.18 → 14 维特征可分性好。
+
+**质量验证**：`pytest tests -q` → **187 passed / 2 skipped**（2 skipped 为真实数据未交付时的预期跳过）；`python -m src.sample.sampling` 与 `python -m src.sample.jm` 双冒烟块静默退出码 0。
+
+**唯一剩余人工项：S3 目视判读**。判读工作表：`data/sample/review_{1992,2021}_v1_B.csv`（2021 final_label 已预填 prelabel，需逐点确认/改判；1992 全空需人工填）。底图工具 `scripts/n2_visual_check.js`（GEE Code Editor，改顶部 `PERIOD`/`ASSET_CAND` 两行）。判完后跑 4 条命令即生成定稿：
+```
+python scripts/n2_jm_test.py --period both --check
+python scripts/n2_finalize.py --period both --check
+python scripts/n2_jm_test.py --period both
+python scripts/n2_finalize.py --period both
+```
+然后回填 `readme_samples_v1_B.txt` 的 `[待回填]` 数值，交 A 三项检查与电子签署 → N2 闭环。
+
+---
+
+## 2026-11-23 · N2-S2 预标签实测与水域定向补点
+
+**问题 1（已修）**：`--inspect` 报 `Image.load: Asset 'ESA/WorldCover/v200' is not an Image`。根因：该产品在 GEE 是 **ImageCollection**，非单幅 Image。修正：`n2_gee_prelabel.py` 新增 `worldcover_image()` 统一取 `.first()`，`n2_visual_check.js` 同步修正。实测核对通过：集合内 1 幅、波段 `['Map']`、研究区值域 10—80（70/95/100 未出现，排除项设置正确）。
+
+**预标签结果（两期已跑通）**：
+
+| 期次 | urban | vegetation | cropland | water | 待人工 |
+|---|---|---|---|---|---|
+| 2021 | 482 ✅ | 1613 ✅ | 863 ✅ | **33 ⚠️** | 0 |
+| 1992 | 465 ✅ | 1556 ✅ | 875 ✅ | **40 ⚠️** | 0 |
+
+**问题 2（已处理）**：水域候选远低于每类 156。龙泉驿水域面积占比约 1%，扩大随机池会浪费判读量，故改为**定向补点**：用特征堆栈自带 MNDWI（第 10 波段）> 0 作水域掩膜（1992 0.97%、2021 0.76% 有效像元），在掩膜内按 ≥2 像元间距并避让已有点补采样。结果：1992 +217（总 3153）、2021 +231（总 3222），EPSG:32648、cand_id 唯一，已校验。脚本 `scripts/n2_supplement_water.py`，日志 `log/n2_supplement_water_v1_B.log`。
+
+**问题 3（已修）**：补点后 WorldCover 仅识别 1992 期水域 124 个。实测候选点 `MNDWI>0` 有 273 个（2021 期 275），说明是 WorldCover（2021 年产品）对 1992 年水系错标，而非点数不足。修正：`n2_gee_prelabel.py` 新增 `local_water_prior()`，1992 期用 MNDWI>0 覆盖 prelabel=4，工作表增列 `water_prior`。重跑后 **1992 water 124 → 287**，2021 water 182，四类均 ≥156，**无需降低配额，也无需再补点**。
+
+**下一步**：阶段 D 上传 Assets（候选点已更新，需重传）→ S3 目视判读（每类判满 156 即停，两期各约 620 点）→ 交回后执行 JM 检验 / 配额 / 7:3 划分 / 导出定稿。
+
+---
+
+## 2026-11-22 · N2 样本工程 · 采样模块与候选点交付（N2-S0/S1/S6 + 接口对齐）
+
+**任务编号**：N2-sample｜**指导文件**：`progress/guidance/N2-sample-guidance.md`（v1）
+**背景**：前置依赖与资料清单实测核对通过（N0/N1 tag、两期特征堆栈、区界 v1/街道 v2、ReadMe 均在位）。成员B 对 9 项决策点拍板（D1—D9，详见 `progress/task-N2-sample.md` §〇）：命名按约定 §7、class_name 英文、允许附加字段、每类配额 120、1992 期纯目视判读、采用 WorldCover 候选映射、JM 只报告、shp+csv 双格式。
+
+| 步 | 内容 | 结果 |
+|---|---|---|
+| N2-S0 | 建 `data/sample/`、`docs/handoff/N2/`、`src/sample/`、`progress/task-N2-sample.md` | ✅ |
+| N2-S1 | `src/sample/sampling.py`：有效掩膜（任一波段 -9999 排除）∩区界 → 随机候选点 + 最小间距过滤（numpy 贪心，支持 existing_xy 避让补采样）→ 配额分层抽取 → 7:3 分层划分（跨期混分显式报错）→ 定稿字段与双格式导出 | ✅ |
+| N2-S1 实测 | `scripts/n2_generate_candidates.py` 两期真实候选点生成：1992 期 2936 点（60 m 间距，掩膜有效 64.79%）、2021 期 2991 点（30 m 间距，64.54%），与 readme_s3 口径一致；日志 `log/n2_candidates_v1_B.log` | ✅ |
+| N2-S6 | `tests/test_sampling.py` 33 项用例（正常/边界/异常 + 真实堆栈实测）；全量 `pytest tests -q` **168 passed / 2 skipped**；`python -m src.sample.sampling` 与 `src.dl.data_patch` 冒烟均静默退出码 0 | ✅ |
+| 接口对齐 | `data_patch.py::load_samples` 三处口径修正：路径 `data/sample/samples_{period}_v1_B.csv`（原 `_v1_A` 且期次在前）、split=train/valid（原 val）、period 整型；字段 pixel_row/pixel_col；`test_data_patch.py` 同步并新增非法 period 用例 | ✅ |
+| S2/S3 工具 | `scripts/n2_gee_prelabel.py`（WorldCover --inspect 人工核对 + sampleRegions 预标签 + 生成判读工作表，getDownloadURL 直取）；`scripts/n2_visual_check.js`（两期 TM/OLI 真彩假彩 + 候选点点击查询）；减量设计：工作表按类排序，每类判满 156 即停，两期各约判 600—700 点而非 3000 | ✅ 待本人执行 |
+
+**关键口径**：`src/sample/__init__.py` 保持轻量不 re-export，消除 `python -m` 冒烟的 sys.modules 警告；未新增依赖（scipy/scikit-learn 等均已在 requirements.in）；未执行 git commit/push。
+
+**待 A 电子确认（随 N2-S8 交接提交）**：① 命名按约定 §7 要素在前；② class_name 英文（与指导 F-1 中文表述偏差）；③ 附加字段 point_id/pixel_row/pixel_col/x_32648/y_32648；④ csv 与主件同序命名；⑤ 配额 120 与冗余 1.3；⑥ JM 不设阈值知悉。
+
+**下一步（本人手动，需开 VPN）**：`n2_gee_prelabel.py --inspect` 核对 WorldCover → 两期打预标签 → Code Editor 上传候选点 + `n2_visual_check.js` 逐点目视判读 → 交回判读工作表，由 AI 完成 S4 JM 检验 / S5 导出 / S7 ReadMe。操作指导见 `progress/task-N2-sample.md` §二、§三。
+
+---
+
 ## 2026-11-19 · 约定变更：签署统一为电子签署（AGENTS v5）
 
 - 双方决定：签署件、ReadMe、纪要、回执一律以「姓名 + 日期 + 是否接受」的电子形式生效，**取消手写签名与打印归档**。
