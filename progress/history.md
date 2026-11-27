@@ -1,5 +1,12 @@
 # 执行历史（按时间倒序）
 
+## 2026-11-27　N2 提交与 tag
+
+- 创建提交 `abbc451`：41 个文件，新增 8,749 行、删除 6 行；覆盖 N2 交接包、验收记录、第 5 次纪要、约定 v2/v3、AGENTS v6、对接流程 v6、分工指南 v6、JM 结果与 progress。
+- 创建 annotated tag `N2`，指向 `abbc4512b6974a975dd487fb734e349b012f6eed`；`N1` 保持 `bbd1b0e`，`N0` 未动。
+- push 未执行：本地仓库未配置 remote（`git remote -v` 为空，`git push` 返回 fatal: No configured push destination）；配置远端后执行 `git push origin main --tags`。
+- 数据文件与样本 MD5 未变；`data/sample/` 按 `.gitignore` 不入库，JM 四个 csv 已入库。
+
 ## 2026-11-27　约定 v3 与 AGENTS v6 固化
 
 - 新建 `docs/数据与接口约定_v3.docx`：§6.1 补注 `class_name` 采用英文 urban/vegetation/cropland/water，中文名仅用于报告与制图显示；§7 命名顺序按示例表分两类；版本表、签署表、待办表与变更记录同步；v3 全文待 B 核对。
