@@ -117,14 +117,18 @@ E:\MiniForge\envs\spatial-modeling\python.exe scripts\n2_gee_prelabel.py --perio
 
 ## 四、待 A 电子确认事项（N2-S8 交接时一并提交）
 
-| #  | 事项                                                                        | B 侧现状                                        | 需 A 确认                                       |
+**A 验收结果（2026-11-27）**：三项硬检查全部通过，结论「有条件通过」，N3 可启动；4 项闭环已于当日完成。
+验收记录：`docs/handoff/N2/N2-验收_成员A_贺靖洋_2026-11-27.md`；裁决纪要：`docs/meetings/第4次小组讨论纪要_N2验收与约定修订_2026-11-27.md`。
+
+| #  | 事项                                                                        | B 侧现状                                        | A 确认结果                                       |
 | -- | --------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
-| ① | 命名顺序：约定 §7（要素在前）vs AGENTS §二（期次在前）                    | 按约定 §7：`samples_{period}_v1_B.{shp,csv}` | 认可，避免 N3 复算路径不一致                    |
-| ② | class_name 用英文（指导 F-1 写"四类中文"）                                  | 英文 urban/vegetation/cropland/water            | 认可或提出改中文（改则发 v2）                   |
-| ③ | 附加字段 point_id / pixel_row / pixel_col / x_32648 / y_32648               | 已加入 shp+csv                                  | 认可（A 侧树模型可用 x/y 或直接 rasterio 采样） |
-| ④ | csv 副本与主件同序命名（指导原文写 `{period}_samples_v1_B.csv` 期次在前） | 统一为 `samples_{period}_v1_B.csv`            | 认可统一命名                                    |
-| ⑤ | 每类配额 120、候选冗余 1.3                                                  | 已按此执行                                      | 质量把关意见                                    |
-| ⑥ | JM 只报告不设阈值                                                           | 按此执行                                        | 知悉即可                                        |
+| ① | 命名顺序：约定 §7（要素在前）vs AGENTS §二（期次在前）                    | 按约定 §7：`samples_{period}_v1_B.{shp,csv}` | ✅ 认可（建议约定 v3 修正正文矛盾）             |
+| ② | class_name 用英文（指导 F-1 写"四类中文"）                                  | 英文 urban/vegetation/cropland/water            | ✅ 第 4 次纪要修订约定 §6 允许英文，不重导      |
+| ③ | 附加字段 point_id / pixel_row / pixel_col / x_32648 / y_32648               | 已加入 shp+csv                                  | ✅ 认可（A 侧树模型可用 x/y 或直接 rasterio 采样） |
+| ④ | csv 副本与主件同序命名（指导原文写 `{period}_samples_v1_B.csv` 期次在前） | 统一为 `samples_{period}_v1_B.csv`            | ✅ 认可统一命名                                 |
+| ⑤ | 每类配额 120、候选冗余 1.3                                                  | 已按此执行                                      | ✅ 认可，不需加密                               |
+| ⑥ | JM 只报告不设阈值                                                           | 按此执行                                        | ✅ 知悉；植被—农田为最弱类对，交 N3 关注        |
+| ⑦ | 波段顺序 NDBI/MNDWI                                                         | B 侧代码曾与交付物相反                          | ✅ **方案一**：A 交付物正确，B 改 3 处 + 防回归用例（22 passed） |
 
 ---
 
@@ -139,6 +143,6 @@ E:\MiniForge\envs\spatial-modeling\python.exe scripts\n2_gee_prelabel.py --perio
 | F-5  | 命名 samples_{期}_v1_B、位置 data/sample/、ASCII     | ✅                                                                                                                                                                                                                                                                                                                        |
 | F-6  | 点落区界内且 14 波段非 -9999                         | ✅ 候选点阶段已保证（掩膜∩区界）；定稿导出时 `n2_finalize.py` 自动复核留痕。干跑 2021 演示：480 点中 0 个含无效像元                                                                                                                                                                                                    |
 | F-7  | JM 报告齐全、只报告不设线                            | 🟡 代码与测试就绪（`src/sample/jm.py` + `tests/test_jm.py` 16 项）；最终 `result/accuracy/jm_*_v1_B.csv` 待判读后生成。D8 只报告不设阈值                                                                                                                                                                            |
-| F-8  | pytest 全通过 + 冒烟静默退出码 0                     | ✅ **187 passed / 2 skipped**（2026-11-26 全量）；`python -m src.sample.sampling` 与 `python -m src.sample.jm` 双冒烟退出码 0                                                                                                                                                                                   |
+| F-8  | pytest 全通过 + 冒烟静默退出码 0                     | ✅ **187 passed / 4 skipped**（2026-11-27 全量，含波段防回归用例实际执行）；`python -m src.sample.sampling` 与 `python -m src.sample.jm` 双冒烟退出码 0                                                                                                                                                                                   |
 | F-9  | 无 print 验证、pathlib、GEE ID 不硬编码、无凭据      | ✅（scripts 内打印属运行日志，非 src 验证）。**工程修正**：驱动 `load_labeled` 改用 `pd.to_numeric` 解析 `final_label`——避免部分空行使整列变 float（`1`→`1.0`）被 `isin({"1".."4"})` 误过滤（1992 期部分填写时的典型坑，已由 `tests/test_n2_finalize.py::test_load_labeled_filters_invalid` 覆盖） |
-| F-10 | 交接 = 文件 + ReadMe + 版本号，A 三项检查 + 电子签署 | 🟡 ReadMe 与回执模板已生成（`docs/handoff/N2/`）；待 S3 判读后回填数值、导出定稿文件，交 A 三项检查与电子签署                                                                                                                                                                                                           |
+| F-10 | 交接 = 文件 + ReadMe + 版本号，A 三项检查 + 电子签署 | ✅ A 已验收「有条件通过」（2026-11-27）：三项硬检查通过、4 项闭环完成、双方电子签署齐备；N2 tag 待 A 出具「通过」后打 |
