@@ -117,7 +117,8 @@ E:\MiniForge\envs\spatial-modeling\python.exe scripts\n2_gee_prelabel.py --perio
 
 ## 四、待 A 电子确认事项（N2-S8 交接时一并提交）
 
-**A 验收结果（2026-11-27）**：三项硬检查全部通过，结论「有条件通过」，N3 可启动；4 项闭环已于当日完成。
+**A 验收结果（2026-11-27）**：三项硬检查全部通过，结论「有条件通过」，N3 可启动；4 项闭环已于当日完成，
+第 4 次纪要经双方电子签署生效（含 `class_name` 英文裁决）。当前仅剩 `N2` tag 由 A 出具「通过」结论后打。
 验收记录：`docs/handoff/N2/N2-验收_成员A_贺靖洋_2026-11-27.md`；裁决纪要：`docs/meetings/第4次小组讨论纪要_N2验收与约定修订_2026-11-27.md`。
 
 | #  | 事项                                                                        | B 侧现状                                        | A 确认结果                                       |
@@ -145,4 +146,4 @@ E:\MiniForge\envs\spatial-modeling\python.exe scripts\n2_gee_prelabel.py --perio
 | F-7  | JM 报告齐全、只报告不设线                            | 🟡 代码与测试就绪（`src/sample/jm.py` + `tests/test_jm.py` 16 项）；最终 `result/accuracy/jm_*_v1_B.csv` 待判读后生成。D8 只报告不设阈值                                                                                                                                                                            |
 | F-8  | pytest 全通过 + 冒烟静默退出码 0                     | ✅ **187 passed / 4 skipped**（2026-11-27 全量，含波段防回归用例实际执行）；`python -m src.sample.sampling` 与 `python -m src.sample.jm` 双冒烟退出码 0                                                                                                                                                                                   |
 | F-9  | 无 print 验证、pathlib、GEE ID 不硬编码、无凭据      | ✅（scripts 内打印属运行日志，非 src 验证）。**工程修正**：驱动 `load_labeled` 改用 `pd.to_numeric` 解析 `final_label`——避免部分空行使整列变 float（`1`→`1.0`）被 `isin({"1".."4"})` 误过滤（1992 期部分填写时的典型坑，已由 `tests/test_n2_finalize.py::test_load_labeled_filters_invalid` 覆盖） |
-| F-10 | 交接 = 文件 + ReadMe + 版本号，A 三项检查 + 电子签署 | ✅ A 已验收「有条件通过」（2026-11-27）：三项硬检查通过、4 项闭环完成、双方电子签署齐备；N2 tag 待 A 出具「通过」后打 |
+| F-10 | 交接 = 文件 + ReadMe + 版本号，A 三项检查 + 电子签署 | ✅ A 已验收「有条件通过」（2026-11-27）：三项硬检查通过、4 项闭环完成、双方电子签署齐备、第 4 次纪要双方签署生效；`N2` tag 待 A 出具「通过」结论后打 |
