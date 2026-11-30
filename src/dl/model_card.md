@@ -84,8 +84,8 @@
 
 | 期次 | 特征堆栈 | 样本集 | 状态 |
 |---|---|---|---|
-| 1992 | `data/feature/1992_featureStack_v1_A.tif` (待交付) | `data/sample/1992_samples_v1_A.csv` (待交付) | ⏳ 等 A 交付 |
-| 2021 | `data/feature/2021_featureStack_v1_A.tif` (待交付) | `data/sample/2021_samples_v1_A.csv` (待交付) | ⏳ 等 A 交付 |
+| 1992 | `data/feature/1992_featureStack_v1_A.tif` | `data/sample/samples/1992/samples_1992_v1_B.csv` | ✅ N1/N2 已交付 |
+| 2021 | `data/feature/2021_featureStack_v1_A.tif` | `data/sample/samples/2021/samples_2021_v1_B.csv` | ✅ N1/N2 已交付 |
 
 ---
 

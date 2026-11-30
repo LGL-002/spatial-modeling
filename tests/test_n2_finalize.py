@@ -82,8 +82,8 @@ def test_full_export_correct(tmp_path, monkeypatch):
     _patch_dirs(monkeypatch, tmp_path)
     n2_finalize.run("2021", check_only=False, out_dir=tmp_path, quota=120)
 
-    shp = tmp_path / "samples_2021_v1_B.shp"
-    csv = tmp_path / "samples_2021_v1_B.csv"
+    shp = tmp_path / "samples" / "2021" / "samples_2021_v1_B.shp"
+    csv = tmp_path / "samples" / "2021" / "samples_2021_v1_B.csv"
     assert shp.exists()
     assert csv.exists()
 

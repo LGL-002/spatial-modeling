@@ -301,6 +301,7 @@ def test_export_roundtrip_shp_and_csv(tmp_path, period):
 
     assert shp_path.name == f"samples_{period}_v1_B.shp"  # 约定 §7 命名（D2）
     assert csv_path.name == f"samples_{period}_v1_B.csv"
+    assert shp_path.parent == tmp_path / "samples" / period  # 按样本根分期次归档
     assert shp_path.exists() and csv_path.exists()
 
     back = gpd.read_file(shp_path)

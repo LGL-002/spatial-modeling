@@ -185,44 +185,53 @@ def load_feature_stack(period: str) -> np.ndarray:
 
 def load_samples(period: str) -> Tuple[np.ndarray, np.ndarray]:
     """
-    加载 A 交付的真实样本集。
+    加载 N2 定稿样本集（成员B 交付，2026-11-22 接口对齐）。
 
-    TODO: 待 A 交付样本集后实现。
-    路径约定（约定 r5 §6）：
-        data/sample/{period}_samples_v1_A.csv
-    字段（约定 r5 §6）：class_code, class_name, period, split
-        - class_code  业务编码 1..4（GPU 训练前需减 1 转 0-based）
+    路径（约定 v3 §7 命名，要素在前；按样本根分目录）：
+        data/sample/samples/{period}/samples_{period}_v1_B.csv
+    字段（约定 r5 §6 + N2 附加字段）：
+        point_id, class_code, class_name, period, split,
+        pixel_row, pixel_col, x_32648, y_32648
+        - class_code  整型 1..4（GPU 训练前需减 1 转 0-based）
         - class_name  类别英文名，与 constants.CLASS_MAP 对应
-        - period      期次 "1992"/"2021"，需与传入 period 一致
-        - split       "train"/"val"，A 已按 7:3 分层划分后标注
+                      （成员B 决策用英文，指导 F-1 中文表述待 A 确认）
+        - period      整型 1992/2021，需与传入 period 一致
+        - split       "train"/"valid"（约定 §6），已按 7:3 分层、seed=42 每期独立划分
 
     Args:
         period: "1992" 或 "2021"
 
     Returns:
-        coords: ndarray int64, shape (N, 2) — [cy, cx]
+        coords: ndarray int64, shape (N, 2) — [pixel_row, pixel_col] 即 [cy, cx]
         labels: ndarray int64, shape (N,) — class_code (1..4)
 
     Raises:
-        NotImplementedError: 真实数据未交付时调用
+        ValueError: period 非法，或文件内 split 取值不是 train/valid
+        NotImplementedError: 真实样本未交付时调用
     """
-    import pandas as pd  # noqa: F401 — 预留
+    if period not in ("1992", "2021"):
+        raise ValueError(f"period must be '1992' or '2021', got '{period}'")
 
-    csv_path = Path(f"data/sample/{period}_samples_v1_A.csv")
+    csv_path = Path(f"data/sample/samples/{period}/samples_{period}_v1_B.csv")
     if not csv_path.exists():
         raise NotImplementedError(
             f"真实样本未交付：{csv_path}\n"
-            "请改用 make_fake_samples() 生成假样本，或等待 A 交付。"
+            "请改用 make_fake_samples() 生成假样本，或等待 N2 样本集定稿。"
         )
 
-    # --- 以下为真实样本加载逻辑，待 A 交付后启用 ---
-    # import pandas as pd
-    # df = pd.read_csv(csv_path)
-    # df = df[df["period"].astype(str) == period]        # 期次校验
-    # coords = df[["pixel_y", "pixel_x"]].values.astype("int64")
-    # labels = df["class_code"].values.astype("int64")   # 1..4，训练时转 0-based
-    # return coords, labels
-    raise NotImplementedError("真实样本加载待 A 交付后实现")
+    import pandas as pd
+
+    df = pd.read_csv(csv_path)
+    df = df[df["period"] == int(period)]                  # 期次校验（整型口径）
+    if df.empty:
+        raise ValueError(f"样本集 {csv_path} 中无 period={period} 的记录")
+    splits = set(df["split"].unique())
+    if not splits.issubset({"train", "valid"}):
+        raise ValueError(f"split 取值非法：{sorted(splits)}，应为 train/valid")
+
+    coords = df[["pixel_row", "pixel_col"]].to_numpy().astype("int64")
+    labels = df["class_code"].to_numpy().astype("int64")  # 1..4，训练时转 0-based
+    return coords, labels
 
 
 # ============================================================

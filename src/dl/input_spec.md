@@ -99,6 +99,6 @@ x_norm = (x - x_min) / (x_max - x_min + epsilon)
 
 | 项目 | 接口 | 说明 |
 |---|---|---|
-| 特征堆栈路径 | `data/feature/{period}_featureStack_v1_A.tif` | 待 A 交付 |
-| 样本集路径 | `data/sample/{period}_samples_v1_A.csv` | 待 A 交付 |
-| 样本字段 | `class_code, class_name, period, split` | 约定 r5 §6；`class_code` 1..4，训练时减 1 转 0-based |
+| 特征堆栈路径 | `data/feature/{period}_featureStack_v1_A.tif` | 已交付（N1，A） |
+| 样本集路径 | `data/sample/samples/{period}/samples_{period}_v1_B.csv` | 已交付（N2，B） |
+| 样本字段 | `class_code, class_name, period, split` | 约定 v3 §6；`class_code` 1..4，训练时减 1 转 0-based |

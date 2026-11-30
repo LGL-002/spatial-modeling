@@ -306,7 +306,8 @@ def export_samples(gdf: gpd.GeoDataFrame, period: str,
         (shp_path, csv_path)
     """
     validate_period(period)
-    out_dir = Path(out_dir)
+    # 定稿样本统一放在 <样本根>/samples/<期次>/，与候选点中间件分离
+    out_dir = Path(out_dir) / "samples" / period
     out_dir.mkdir(parents=True, exist_ok=True)
 
     stem = f"samples_{period}_v1_B"

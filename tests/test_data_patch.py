@@ -195,10 +195,15 @@ def test_load_feature_stack_not_delivered(period):
         load_feature_stack(period)
 
 
+def test_load_samples_rejects_unknown_period():
+    with pytest.raises(ValueError, match="period"):
+        load_samples("2000")
+
+
 @pytest.mark.parametrize("period", ["1992", "2021"])
 def test_load_samples_not_delivered(period):
-    if Path(f"data/sample/{period}_samples_v1_A.csv").exists():
-        pytest.skip("A 已交付真实样本集")
+    if Path(f"data/sample/samples/{period}/samples_{period}_v1_B.csv").exists():
+        pytest.skip("N2 定稿样本集已交付")
     with pytest.raises(NotImplementedError):
         load_samples(period)
 
