@@ -4,6 +4,41 @@
 
 ---
 
+## 2026-11-30 · 定稿样本归档 samples/<期次>/ 并修正 N4 文档旧命名
+
+**任务**：用户要求 samples 的 shp 族也收进子目录（上一轮只整理了候选点）。
+
+**动作**：
+- 移动 `samples_{1992,2021}_v1_B.*` 到 `data/sample/samples/{期次}/`；根目录仅剩 `samples/`、`candidates/`、2 个 review 表。
+- `src/sample/paths.py::samples_stem` 指向 `samples/<期次>/`；`src/sample/sampling.py::export_samples` 统一输出到 `<样本根>/samples/<期次>/`。
+- `src/dl/data_patch.py::load_samples` 改读新路径；同步 4 个测试文件。
+- 修正 `src/dl/input_spec.md`、`src/dl/model_card.md` 的旧命名 `{period}_samples_v1_A.csv`（与约定 v3 冲突、与实际文件不符，按旧文档会直接找不到文件）。
+- 新增 `docs/handoff/N2/N2-样本目录调整说明_成员B_2026-11-30.md`：记录路径变更、MD5 一致性、N3 新输入路径、回退方式。
+- 更新演示步骤与 learning 学习地图中的样本路径。
+
+**验证**：`load_samples('1992')` 实测读到 (480, 2)/(480,)；`python -m src.sample.paths`、`python -m src.sample.sampling` 退出码 0；`pytest tests -q` → **197 passed / 4 skipped**。
+
+**待办**：N3 输入路径已变，需 A 知悉（纪要第 4 次 §一 的旧路径按调整说明更新）。
+
+---
+
+## 2026-11-29 · data/sample 目录重构 + N2 脚本演示隔离
+
+**任务**：整理 `data/sample`（33 个文件平铺），并解决"演示重跑会覆盖成品"的风险。
+
+**动作**：
+- 新增 `src/sample/paths.py`：统一样本根下的路径约定，候选点中间件归入 `candidates/<期次>/`，定稿样本与判读台账留在根目录。
+- 移动 14 个中间件到 `data/sample/candidates/{1992,2021}/`（候选点 shp 族、zip、WorldCover 原始表）；`samples_*` 与 `review_*` 原地不动，N3 固定输入路径与 A 验收路径不受影响。
+- 7 个脚本接入：`n2_generate_candidates`、`n2_supplement_water`、`n2_gee_prelabel` 改接 `paths`；`n2_auto_water`、`n2_auto_urban`、`n2_rebalance`、`n2_trim` 新增 `--out-dir`（默认 `data/sample`）。`n2_finalize`、`n2_jm_test` 原已有 `--out-dir`，无需改。
+- 新增 `tests/test_paths.py`（10 用例，覆盖正常/override/边界/非法期次）。
+- 文档同步：演示步骤加"演示隔离"说明与 candidates 新路径；`n2_visual_check.js` 与两个脚本头注释更新。
+
+**验证**：`py_compile` 全过；`python -m src.sample.paths` 退出码 0；`pytest tests -q` → **197 passed / 4 skipped**；6 个脚本 `--help` 均可见 `--out-dir`；`auto_water`、`n2_trim` 的 `--dry-run` 读正式 review 正常且不写盘。
+
+**结论**：演示时 `--out-dir log\demo\run1` 可完全隔离，成品零改动；不加参数行为与正式流程一致。
+
+---
+
 ## 2026-11-27 · 同步 A 侧固化产物（约定 v3 + AGENTS v6）
 
 **任务**：A 依据第 5 次纪要固化文档，B 侧同步落位并核对。

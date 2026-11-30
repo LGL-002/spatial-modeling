@@ -1,4 +1,4 @@
-# 03 · PyTorch 机制与卷积网络（CNN）
+# 06 · PyTorch 机制与卷积网络（CNN）
 
 > 本篇讲两件事：**PyTorch 是怎么组织一个模型的**，**卷积到底在算什么**。
 > 对应代码：[modelsX/cnn.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py)

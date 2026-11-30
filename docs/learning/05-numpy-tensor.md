@@ -1,4 +1,4 @@
-# 02 · NumPy 数组与张量：先把 `(14, 9, 9)` 读明白
+# 05 · NumPy 数组与张量：先把 `(14, 9, 9)` 读明白
 
 > 深度学习的输入永远是"一堆数排成多维表格"。读懂 shape（形状），就懂了一半。
 > 本篇对应文件：[data_patch.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py)

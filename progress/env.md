@@ -156,3 +156,25 @@
 | A：`toDrive` 任务 | ✅ task_id=UDGLSLOU2ISCP7EQCRH2A6S6，state=COMPLETED，耗时 98 s（产物在 Drive `GEE_LQY/A-S0_exportSmoke_v1_B`） |
 
 **已知坑（2026-11-19 复核定论）**：A 交付的 5 份 GeoTIFF 与本次导出件的 CRS 均为 WKT1 `PROJCS["WGS 84 / UTM zone 48N", ...]`，**PROJCS 节点无 `AUTHORITY`，仅 GEOGCS 的 9122 与 UNIT 的 9001 带码**。B 侧 GDAL 3.10.3 + rasterio 1.4.4 下 `ds.crs.to_epsg()` 返回 `None`；A 侧 GDAL 3.12.3 + rasterio 1.4.4 下返回 32648，属 GDAL 版本解析差异，数据本身正确。**B 侧判 CRS 一律用 `pyproj.CRS.from_wkt(ds.crs.to_wkt()).to_epsg()` 兜底**，A 侧脚本不改。
+
+## 环境核验 — 2026-11-29 19:34:15
+
+| 检查项 | 版本/状态 | 结论 |
+|---|---|---|
+| Python >= 3.10 | 3.10.22 | ✅ 通过 |
+| numpy (≥1.24) | 2.2.6 | ✅ 通过 |
+| pandas (≥2.0) | 2.3.3 | ✅ 通过 |
+| scipy (≥1.10) | 1.15.3 | ✅ 通过 |
+| scikit-learn (≥1.3) | 1.7.2 | ✅ 通过 |
+| xgboost (≥2.0) | 3.2.0 | ✅ 通过 |
+| rasterio (≥1.3) | 1.4.4 | ✅ 通过 |
+| geopandas (≥0.14) | 1.1.4 | ✅ 通过 |
+| shapely (≥2.0) | 2.1.2 | ✅ 通过 |
+| pyproj (≥3.5) | 3.7.1 | ✅ 通过 |
+| earthengine-api (≥0.1.330) | 1.7.48 | ✅ 通过 |
+| geemap (≥0.14) | 0.37.2 | ✅ 通过 |
+| 栅格栈 (rasterio+geopandas+shapely) | ok | ✅ 通过 |
+| GEE 连通性 | — | ⚠️ 降级: RuntimeError（可走本地备选路线） |
+
+> ⚠️ GEE 不可达，后续任务将走本地备选路线（USGS 下载 + GDAL 处理），中间产物格式保持一致。
+

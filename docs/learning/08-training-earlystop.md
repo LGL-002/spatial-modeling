@@ -1,4 +1,4 @@
-# 05 · 训练、验证与早停
+# 08 · 训练、验证与早停
 
 > 模型定义好只是"有了一台机器"，训练才是"教会它做事"。
 > 对应代码：[train.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/train.py)

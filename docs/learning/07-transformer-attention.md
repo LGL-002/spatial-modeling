@@ -1,4 +1,4 @@
-# 04 · Transformer 与自注意力（TinyViT）
+# 07 · Transformer 与自注意力（TinyViT）
 
 > CNN 只看**局部**（3×3 窗口），堆很多层才能"看到"远处。
 > Transformer 让块内**任意两个位置直接对话**，一次就拿到全局关系。
@@ -16,7 +16,7 @@
 
 ## 2. 第一步：把图像切成 token（patch embedding）
 
-**对应代码**：[transformer.py#L52-L54](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L52-L54)（`self.proj = nn.Conv2d(in_channels, dim, kernel_size=patch_size, stride=patch_size)`）
+**对应代码**：[transformer.py#L52-L54#L52-L54#L52-L54#L52-L54](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L52-L54)（`self.proj = nn.Conv2d(in_channels, dim, kernel_size=patch_size, stride=patch_size)`）
 
 ```python
 self.proj = nn.Conv2d(in_channels, dim, kernel_size=patch_size, stride=patch_size)
@@ -38,7 +38,7 @@ self.proj = nn.Conv2d(in_channels, dim, kernel_size=patch_size, stride=patch_siz
 
 ## 3. 第二步：CLS token + 位置编码
 
-**对应代码**：[transformer.py#L58-L67](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L58-L67)（`pos_embed` 在 L58、`cls_token` 在 L64、`trunc_normal_` 初始化在 L66-L67）
+**对应代码**：[transformer.py#L58-L67#L58-L67#L58-L67#L58-L67](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L58-L67)（`pos_embed` 在 L58、`cls_token` 在 L64、`trunc_normal_` 初始化在 L66-L67）
 
 ```python
 self.pos_embed = nn.Parameter(torch.zeros(1, n_tokens + 1, dim))   # 10 个位置
@@ -47,10 +47,10 @@ self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))              # 1 个汇总
 
 两个可学习参数：
 
-| 组件 | 作用 | 类比 |
-|---|---|---|
-| **CLS token** | 一个"空座位"，不携带任何图像信息，专门用来汇总全局信息；最后拿它的输出做分类 | 会议主持人，听所有人发言后做总结 |
-| **位置编码** | 告诉模型"这个 token 原本在左上还是右下"。因为注意力本身不关心顺序，不加它就等于把图像打乱 | 座位号 |
+| 组件                | 作用                                                                                      | 类比                             |
+| ------------------- | ----------------------------------------------------------------------------------------- | -------------------------------- |
+| **CLS token** | 一个"空座位"，不携带任何图像信息，专门用来汇总全局信息；最后拿它的输出做分类              | 会议主持人，听所有人发言后做总结 |
+| **位置编码**  | 告诉模型"这个 token 原本在左上还是右下"。因为注意力本身不关心顺序，不加它就等于把图像打乱 | 座位号                           |
 
 `n_tokens + 1` 里的 `+1` 就是给 CLS 留的位置。
 
@@ -60,7 +60,7 @@ self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))              # 1 个汇总
 
 ## 4. 第三步：自注意力到底在算什么
 
-`nn.TransformerEncoderLayer`（[transformer.py#L68-L74](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L68-L74)）内部的核心是：
+`nn.TransformerEncoderLayer`（[transformer.py#L68-L74#L68-L74#L68-L74#L68-L74](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L68-L74)）内部的核心是：
 
 ```
 每个 token 生成三个向量：Query(我在找什么) / Key(我是什么) / Value(我能提供什么)
@@ -71,9 +71,9 @@ self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))              # 1 个汇总
 
 关键区别：
 
-| 模型 | 每个位置能看到谁 | 代价 |
-|---|---|---|
-| CNN | 只有 3×3 邻域，远处靠堆层间接传 | 层数多才够 |
+| 模型     | 每个位置能看到谁                      | 代价                      |
+| -------- | ------------------------------------- | ------------------------- |
+| CNN      | 只有 3×3 邻域，远处靠堆层间接传      | 层数多才够                |
 | 自注意力 | **一次看到块内全部 9 个 token** | 计算量随 token 数平方增长 |
 
 这就是"长程依赖"能力的来源，也是它的代价：token 越多越吃显存（方案难点四"轻量 ViT/Swin 控制规模"）。
@@ -82,14 +82,14 @@ self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))              # 1 个汇总
 
 ## 5. 第四步：Encoder 堆叠 + 分类头
 
-**对应代码**：[transformer.py#L68-L79](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L68-L79)（`encoder_layer` 在 L68、`blocks` 在 L75、`head` 在 L79）
+**对应代码**：[transformer.py#L68-L79#L68-L79#L68-L79#L68-L79](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L68-L79)（`encoder_layer` 在 L68、`blocks` 在 L75、`head` 在 L79）
 
 ```python
 encoder_layer = nn.TransformerEncoderLayer(
     d_model=dim,            # 每个 token 的向量长度 = 64
     nhead=nhead,            # 4 个注意力头：把 64 维切成 4 份，各自独立关注不同类型的关联
     dim_feedforward=dim*2,  # 前馈网络（每个 token 自己再加工一遍）
-    batch_first=True,       # 输入格式是 (B, 序列长, 维度) 而不是 (序列长, B, 维度)
+    batch_first=True,       # 输入格式是 (B, 序列长, 维度) 而不是 (序列, B, 维度)
 )
 self.blocks = nn.TransformerEncoder(encoder_layer, num_layers=depth)  # 叠 4 层
 self.norm = nn.LayerNorm(dim)
@@ -98,7 +98,7 @@ self.head = nn.Linear(dim, n_classes)
 
 **多头（nhead=4）**：相当于 4 个人分别从不同角度开会——有人关注"纹理相似"，有人关注"亮度相似"——最后合并。比单头更丰富，参数几乎不增加。
 
-**最后只取 `tokens[:, 0]`**（[transformer.py#L109](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L109)）：0 号就是 CLS token，它已经汇总了全局信息，经过 `Linear(64→4)` 得到 4 个类别分数。位置编码的加法在 [L102](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L102)（`t = t + self.pos_embed`）。
+**最后只取 `tokens[:, 0]`**（[transformer.py#L109#L109#L109#L109](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L109)）：0 号就是 CLS token，它已经汇总了全局信息，经过 `Linear(64→4)` 得到 4 个类别分数。位置编码的加法在 [L102](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L102)（`t = t + self.pos_embed`）。
 
 完整数据流：
 
@@ -112,14 +112,14 @@ self.head = nn.Linear(dim, n_classes)
 
 ## 6. 参数量 143,108 的构成（大致）
 
-| 部分 | 估算 |
-|---|---|
-| patch 投影 Conv2d(14→64,k3) | `14×64×3×3 + 64` = 8,128 |
-| CLS + 位置编码 | `64 + 10×64` = 704 |
+| 部分                                      | 估算                                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------- |
+| patch 投影 Conv2d(14→64,k3)              | `14×64×3×3 + 64` = 8,128                                          |
+| CLS + 位置编码                            | `64 + 10×64` = 704                                                  |
 | 4 层 Encoder（注意力 + 前馈 + LayerNorm） | 每层 `12,480 + 4,160 + 8,320 + 8,256 + 256` = 33,472，4 层共 133,888 |
-| 末层 LayerNorm | 128 |
-| 分类头 Linear(64→4) | 260 |
-| **合计** | **143,108** ✅ |
+| 末层 LayerNorm                            | 128                                                                    |
+| 分类头 Linear(64→4)                      | 260                                                                    |
+| **合计**                            | **143,108** ✅                                                   |
 
 > 对比 CNN 的 39,268：这个"极小"的 Transformer 参数量已是 CNN 的 3.6 倍，且真实 ViT 通常是几百万级。这就是为什么方案强调"轻量"。
 
@@ -127,12 +127,12 @@ self.head = nn.Linear(dim, n_classes)
 
 ## 7. 小样本为什么更难训 Transformer
 
-| 现象 | 原因 |
-|---|---|
-| 需要更多数据 | 没有卷积那种"平移不变"的先验，一切靠数据学 |
-| 更易过拟合 | 参数多、先验少，小样本容易背答案 |
-| 显存更吃紧 | 注意力矩阵是 `token×token`（9×9 还好，块大了就爆） |
-| 对学习率敏感 | 常需 warmup + 较小 lr |
+| 现象         | 原因                                                   |
+| ------------ | ------------------------------------------------------ |
+| 需要更多数据 | 没有卷积那种"平移不变"的先验，一切靠数据学             |
+| 更易过拟合   | 参数多、先验少，小样本容易背答案                       |
+| 显存更吃紧   | 注意力矩阵是 `token×token`（9×9 还好，块大了就爆） |
+| 对学习率敏感 | 常需 warmup + 较小 lr                                  |
 
 所以本项目把它定位为"进阶对照组"：先用 CNN 打底，Transformer 用来验证"更强结构是否真能提升"，而不是默认它就更好。
 
@@ -140,13 +140,13 @@ self.head = nn.Linear(dim, n_classes)
 
 ## 8. 常见坑
 
-| 坑 | 症状 | 解法 |
-|---|---|---|
-| 忘 `batch_first=True` | 维度错位，报 shape 不匹配 | EncoderLayer 里显式写 |
-| 忘加位置编码 | 能跑，但精度异常低（图像被当无序集合） | `tokens + pos_embed` |
-| patch_size 不整除 | `9//3=3` 没问题；若 patch=2 会丢边 | 选能整除的 patch |
-| 拿所有 token 平均做分类 | 也能跑，但与 CLS 设计不符 | 用 `tokens[:, 0]` |
-| token 数随块大小平方增长 | 显存爆 | 控制 PATCH_SIZE 或加大 patch_size |
+| 坑                       | 症状                                   | 解法                              |
+| ------------------------ | -------------------------------------- | --------------------------------- |
+| 忘 `batch_first=True`  | 维度错位，报 shape 不匹配              | EncoderLayer 里显式写             |
+| 忘加位置编码             | 能跑，但精度异常低（图像被当无序集合） | `tokens + pos_embed`            |
+| patch_size 不整除        | `9//3=3` 没问题；若 patch=2 会丢边   | 选能整除的 patch                  |
+| 拿所有 token 平均做分类  | 也能跑，但与 CLS 设计不符              | 用 `tokens[:, 0]`               |
+| token 数随块大小平方增长 | 显存爆                                 | 控制 PATCH_SIZE 或加大 patch_size |
 
 ---
 
@@ -172,5 +172,4 @@ print(t.flatten(2).transpose(1, 2).shape)   # torch.Size([1, 9, 64])
 ```
 
 3. 把 `depth` 从 4 改成 6（约定上限），看参数量增加多少，思考"加深一定更好吗"。
-
 4. 回答：为什么 CNN 不需要位置编码，而 Transformer 必须要有？（提示：卷积的滑动窗口天然带"邻接"结构）

@@ -1,4 +1,4 @@
-# 07 · 遥感采样工程（从一张栅格到 480 个样本点）
+# 01 · 遥感采样工程（从一张栅格到 480 个样本点）
 
 > 本篇对应 N2 样本工程的"采样骨架"，不讲模型，只讲样本点是怎么从 14 维特征堆栈里
 > 一步步产生的。读完你应该能对着 [sampling.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/sampling.py) 说出每一步在防什么错。
