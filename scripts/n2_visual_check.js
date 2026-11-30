@@ -4,7 +4,7 @@
 //
 // 【准备（一次性手工步骤）】
 //   1. 开 VPN（127.0.0.1:7897），登录 GEE Code Editor
-//   2. Assets → NEW → Table upload → SHP，上传 data/sample/candidates_{period}_v1_B.zip
+//   2. Assets → NEW → Table upload → SHP，上传 data/sample/candidates/{period}/candidates_{period}_v1_B.zip
 //      （zip 内只含 shp/shx/dbf/prj/cpg，**不要把 csv 打进 zip**，
 //       否则报 "Multiple primary files found"）
 //   3. 改下方 PERIOD 与 ASSET_CAND 两行 → Run

@@ -35,6 +35,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd  # noqa: E402
 
 from src.gee.gee_init import init_ee  # noqa: E402
+from src.sample.paths import (  # noqa: E402
+    candidates_stem,
+    review_path,
+    sample_root,
+    wc_raw_path,
+)
 
 # --- 需人工核对（AGENTS §六.6）：数据集 ID / 波段名 / 类别值映射 ---
 WC_DATASET = "ESA/WorldCover/v200"   # 2021 期产品（v100 为 2020 期，勿混用）
@@ -56,7 +62,7 @@ WC_EXCLUDE = {70, 95, 100}  # 冰雪 / 红树林 / 苔藓地衣：研究区不�
 # 每类候选目标 = 配额 120 × 冗余 1.3（指导 §6 待确认④）
 TARGET_PER_CLASS = 156
 
-SAMPLE_DIR = Path("data/sample")
+DEFAULT_OUT_DIR = Path("data/sample")
 
 
 def worldcover_image(ee):
@@ -87,7 +93,7 @@ def inspect_dataset() -> None:
     print(f"投影信息：{wc.projection().getInfo()}")
 
     # 用 2021 候选点范围做值域抽查，确认类别值落在预期集合内
-    df = pd.read_csv(SAMPLE_DIR / "candidates_2021_v1_B.csv")
+    df = pd.read_csv(candidates_stem(sample_root(), "2021").with_suffix(".csv"))
     region = ee.Geometry.Rectangle(
         [df["x_32648"].min(), df["y_32648"].min(),
          df["x_32648"].max(), df["y_32648"].max()],
@@ -123,12 +129,13 @@ def local_water_prior(period: str, df: pd.DataFrame,
     return pd.Series((vals > threshold).astype("int64"), index=df.index)
 
 
-def prelabel(period: str) -> None:
+def prelabel(period: str, root: Path) -> None:
     """GEE sampleRegions 打 WorldCover 值 → 映射预标签 → 输出判读工作表。"""
     assert period in ("1992", "2021"), "period 只能取 1992/2021"
+    candidates_stem(root, period).parent.mkdir(parents=True, exist_ok=True)
     ee = init_ee()
 
-    cand_path = SAMPLE_DIR / f"candidates_{period}_v1_B.csv"
+    cand_path = candidates_stem(root, period).with_suffix(".csv")
     assert cand_path.exists(), f"候选点缺失：{cand_path}，先跑 n2_generate_candidates.py"
     df = pd.read_csv(cand_path)
     print(f"[{period}] 候选点 {len(df)} 个，构造 GEE FeatureCollection…")
@@ -150,7 +157,7 @@ def prelabel(period: str) -> None:
     # getDownloadURL 直取 CSV（B 侧闭环已验证，2026-11-19）
     selectors = ["cand_id", "pixel_row", "pixel_col", WC_BAND]
     url = sampled.getDownloadURL(filetype="CSV", selectors=selectors)
-    raw_path = SAMPLE_DIR / f"candidates_{period}_wc_v1_B.csv"
+    raw_path = wc_raw_path(root, period)
     print(f"[{period}] 下载预标签结果 → {raw_path}")
     urllib.request.urlretrieve(url, raw_path)
 
@@ -189,11 +196,11 @@ def prelabel(period: str) -> None:
         ["cand_id", "pixel_row", "pixel_col", "x_32648", "y_32648",
          "wc_value", "water_prior", "prelabel", "final_label", "note"]
     ]
-    review_path = SAMPLE_DIR / f"review_{period}_v1_B.csv"
-    review.to_csv(review_path, index=False, encoding="utf-8-sig")
-    print(f"\n[{period}] 判读工作表 → {review_path}")
+    review_file = review_path(root, period)
+    review.to_csv(review_file, index=False, encoding="utf-8-sig")
+    print(f"\n[{period}] 判读工作表 → {review_file}")
     print("下一步（S3 目视核检）：")
-    print(f"  1. GEE Code Editor 上传 data/sample/candidates_{period}_v1_B.shp 为 Asset")
+    print(f"  1. GEE Code Editor 上传 {candidates_stem(root, period)}.shp 为 Asset")
     print(f"  2. 粘贴运行 scripts/n2_visual_check.js（设 PERIOD=\"{period}\"，改 ASSET_CAND）")
     print("  3. 逐点判读并在工作表填 final_label；每类判满 156 个有效候选即可停")
     print("  4. 两期判读完成后交回，执行 JM 检验 + 配额 + 7:3 划分 + 导出定稿")
@@ -203,11 +210,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="N2-S2 WorldCover 辅助预标签")
     parser.add_argument("--inspect", action="store_true", help="仅核对数据集信息")
     parser.add_argument("--period", choices=["1992", "2021"], help="打预标签的期次")
+    parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR),
+                        help="样本根目录：读写其 candidates/<期次>/ 与根下 review。"
+                             "演示时指向副本目录，避免覆盖成品")
     args = parser.parse_args()
 
     if args.inspect:
         inspect_dataset()
     elif args.period:
-        prelabel(args.period)
+        prelabel(args.period, sample_root(args.out_dir))
     else:
         parser.print_help()

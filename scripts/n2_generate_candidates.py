@@ -10,7 +10,7 @@
 #   data/feature/{period}_featureStack_v1_A.tif  —— 14 维特征堆栈，nodata=-9999 共掩膜
 #   data/raw/longquanyi_boundary_v1.shp          —— 区界 v1
 # 输出（写入 data/sample/）：
-#   candidates_{period}_v1_B.shp / .csv —— 候选点（无标签），供 S2 WorldCover 预标签
+#   candidates/{period}/candidates_{period}_v1_B.shp / .csv —— 候选点（无标签），供 S2 WorldCover 预标签
 #   字段：cand_id, pixel_row, pixel_col, x_32648, y_32648
 #
 # 口径：最小间距 ≥2 像元（1992 期 60 m / 2021 期 30 m），seed=42；
@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import geopandas as gpd  # noqa: E402
 
+from src.sample.paths import candidates_stem, sample_root  # noqa: E402
 from src.sample.sampling import (  # noqa: E402
     MIN_DISTANCE,
     PERIODS,
@@ -34,16 +35,20 @@ from src.sample.sampling import (  # noqa: E402
 )
 
 LOG_DIR = Path("log")
-OUT_DIR = Path("data/sample")
+DEFAULT_OUT_DIR = Path("data/sample")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="N2-S1 两期候选采样点生成")
     parser.add_argument("--n", type=int, default=3000, help="每期候选点目标数量")
+    parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR),
+                        help="样本根目录；候选点写入其 candidates/<期次>/。"
+                             "演示时指向副本目录，避免覆盖定稿成品")
     args = parser.parse_args()
 
+    sample_dir = sample_root(args.out_dir)
     LOG_DIR.mkdir(exist_ok=True)
-    OUT_DIR.mkdir(exist_ok=True)
+    sample_dir.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(message)s",
@@ -73,7 +78,8 @@ def main() -> None:
         log.info("[%s] 候选点 %d 个（目标 %d，最小间距 %.0f m）",
                  period, len(cand), args.n, MIN_DISTANCE[period])
 
-        stem = OUT_DIR / f"candidates_{period}_v1_B"
+        stem = candidates_stem(sample_dir, period)
+        stem.parent.mkdir(parents=True, exist_ok=True)
         cand.to_file(f"{stem}.shp", encoding="utf-8")
         cand.drop(columns=cand.geometry.name).to_csv(
             f"{stem}.csv", index=False, encoding="utf-8")

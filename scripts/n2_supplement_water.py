@@ -13,7 +13,7 @@
 #   python scripts/n2_supplement_water.py                 # 两期各补 240 个水域候选
 #   python scripts/n2_supplement_water.py --n 300         # 指定补点数量
 #
-# 输出：追加写回 data/sample/candidates_{period}_v1_B.{shp,csv}
+# 输出：追加写回 data/sample/candidates/{period}/candidates_{period}_v1_B.{shp,csv}
 #       补点后需重跑 n2_gee_prelabel.py --period {1992,2021} 刷新判读工作表。
 # ============================================================
 import argparse
@@ -29,6 +29,7 @@ import geopandas as gpd  # noqa: E402
 import rasterio  # noqa: E402
 from rasterio.features import geometry_mask  # noqa: E402
 
+from src.sample.paths import candidates_stem, sample_root  # noqa: E402
 from src.sample.sampling import (  # noqa: E402
     MIN_DISTANCE,
     PERIODS,
@@ -37,7 +38,7 @@ from src.sample.sampling import (  # noqa: E402
 )
 
 LOG_DIR = Path("log")
-SAMPLE_DIR = Path("data/sample")
+DEFAULT_OUT_DIR = Path("data/sample")
 BOUNDARY = Path("data/raw/longquanyi_boundary_v1.shp")
 
 
@@ -78,12 +79,14 @@ def build_water_mask(tif: Path, boundary: Path,
     return water & inside, transform, band_name
 
 
-def supplement(period: str, n_extra: int) -> None:
+def supplement(period: str, n_extra: int, sample_dir: Path) -> None:
     tif = Path(f"data/feature/{period}_featureStack_v1_A.tif")
     assert tif.exists(), f"特征堆栈缺失：{tif}"
     assert BOUNDARY.exists(), f"区界缺失：{BOUNDARY}"
 
-    stem = SAMPLE_DIR / f"candidates_{period}_v1_B"
+    stem = candidates_stem(sample_dir, period)
+    assert Path(f"{stem}.shp").exists(), (
+        f"候选点缺失：{stem}.shp，先跑 n2_generate_candidates.py --out-dir {sample_dir}")
     old = gpd.read_file(f"{stem}.shp")
 
     water, transform, band_name = build_water_mask(tif, BOUNDARY)
@@ -119,9 +122,13 @@ def supplement(period: str, n_extra: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="N2-S1 水域定向补点")
     parser.add_argument("--n", type=int, default=240, help="每期补点数量（默认 240）")
+    parser.add_argument("--out-dir", default=str(DEFAULT_OUT_DIR),
+                        help="样本根目录；读写其 candidates/<期次>/。"
+                             "演示时指向副本目录，避免覆盖成品")
     args = parser.parse_args()
 
     global log
+    sample_dir = sample_root(args.out_dir)
     LOG_DIR.mkdir(exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
@@ -134,7 +141,7 @@ def main() -> None:
     log = logging.getLogger("n2_supplement")
 
     for period in PERIODS:
-        supplement(period, args.n)
+        supplement(period, args.n, sample_dir)
 
 
 if __name__ == "__main__":

@@ -43,8 +43,9 @@ FEATURES = BOX_FEATURES
 log = logging.getLogger("n2_auto_urban")
 
 
-def run(period: str, apply: bool, min_hits: int = 4) -> dict:
-    review = REVIEW_DIR / f"review_{period}_v1_B.csv"
+def run(period: str, apply: bool, min_hits: int = 4,
+        sample_dir: Path | None = None) -> dict:
+    review = (Path(sample_dir) if sample_dir else REVIEW_DIR) / f"review_{period}_v1_B.csv"
     stack = FEATURE_DIR / f"{period}_featureStack_v1_A.tif"
     if not review.exists():
         raise FileNotFoundError(f"未找到判读工作表：{review}")
@@ -134,9 +135,11 @@ def main() -> None:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--dry-run", action="store_true")
     g.add_argument("--apply", action="store_true")
+    ap.add_argument("--out-dir", default=None,
+                    help="判读工作表所在样本根目录，默认 data/sample；演示时指向副本目录")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    run(args.period, apply=args.apply, min_hits=args.min_hits)
+    run(args.period, apply=args.apply, min_hits=args.min_hits, sample_dir=args.out_dir)
 
 
 if __name__ == "__main__":

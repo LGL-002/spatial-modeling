@@ -62,8 +62,9 @@ def resolve_label_col(df: pd.DataFrame) -> str:
     return list(df.columns)[idx - 1]
 
 
-def run(period: str, threshold: float, apply: bool) -> dict:
-    review = REVIEW_DIR / f"review_{period}_v1_B.csv"
+def run(period: str, threshold: float, apply: bool,
+        sample_dir: Path | None = None) -> dict:
+    review = (Path(sample_dir) if sample_dir else REVIEW_DIR) / f"review_{period}_v1_B.csv"
     stack = FEATURE_DIR / f"{period}_featureStack_v1_A.tif"
     if not review.exists():
         raise FileNotFoundError(f"未找到判读工作表：{review}")
@@ -163,10 +164,12 @@ def main() -> None:
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--dry-run", action="store_true", help="只统计不写文件")
     g.add_argument("--apply", action="store_true", help="写回（自动备份）")
+    ap.add_argument("--out-dir", default=None,
+                    help="判读工作表所在样本根目录，默认 data/sample；演示时指向副本目录")
     args = ap.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    run(args.period, args.threshold, apply=args.apply)
+    run(args.period, args.threshold, apply=args.apply, sample_dir=args.out_dir)
 
 
 if __name__ == "__main__":
