@@ -4,6 +4,41 @@
 
 ---
 
+## 2026-12-03 · N2-texsample 采样层空间纹理对照实验（执行完成）
+
+**任务**：按 `N2-texsample-guidance.md` 与执行计划，回应老师「采样层未使用空间纹理」的意见，完成控制变量对照实验、v2 数据集与报告。
+
+**动作**：
+- 冻结配置 `progress/exp/N2-texsample-config.md`（唯一变量=抽样规则；模型/超参/归一化/seed 固定）。
+- 补齐真实训练管线：`src/dl/data_patch.py` 落地真实 TIFF/CSV 加载；新增 `dataset.py`、`metrics.py`、`runner.py`；修复 patch 邻域 -9999 归一化爆炸（epoch loss 37.9 → 1.36）。
+- 新增 `src/sample/texture_sampling.py`（GLCM_HOM 类内三分位 + 最大余数法配额 + seed=42）与 4 个测试文件。
+- 生成 v2 样本 `samples_{period}_v2_B`（两期各 480，train 336/valid 144），v1 零改动；重叠审计 74.6% / 76.2%。
+- 跑完 4 组 SimpleCNN 训练，汇总 bootstrap 95% CI 与公共点 McNemar，产出报告与图表。
+
+**结果**：1992 baseline OA 0.6667 / Kappa 0.5556，texture OA 0.7014 / Kappa 0.6019（耕地 F1 0.349→0.507）；2021 两组均为 OA 0.9722 / Kappa 0.9630。两组 95% CI 重叠，公共点 McNemar p=1.0，不支持“显著提升”。
+
+**验证**：`pytest tests -q` → 222 passed, 4 skipped（20.12 s）；4 组产物齐全；v1 `git status` 无改动。
+
+**产物**：`docs/experiment/N2空间纹理采样对照实验报告_成员B_2026-12-03.md`、`result/experiment/texture_sampling/`、`log/N2-texsample/`。
+
+**未做**：N3 树模型对照（成员A 职责）、v2 多 seed 稳健性（结论不显著，按需追加）、v2 作为 N3/N4 标准输入需 A 验收。
+
+**数据管理（2026-12-03 补）**：v2_B 状态定为「本地留存 / 未纳入 N3、N4 当前版本 / 暂不向成员A交付」，启用条件为 N3/N4 使用 v1 效果不达预期时再评估。新增 `scripts/n2t_dataset_manifest.py` 与 `result/experiment/texture_sampling/dataset_manifest_v2_B.json`，记录版本、生成时间、存储位置、输入/输出 SHA256、固定参数、复现命令与环境版本；构建脚本重建后自动刷新清单。管理说明见 `docs/experiment/N2纹理采样数据管理说明_成员B_2026-12-03.md`。
+
+---
+
+## 2026-12-02 · N2 过程检查演示方案文档（只讲 N2 + 现场分段复测）
+
+**任务**：用户要求按「先简述流程 → 展示成果 → 用 N1 资源现场复测」的口径出演示文档。
+
+**动作**：
+- 新增 `docs/N2过程检查演示方案_成员B_2026-12-02.md`：含可复测边界、18 分钟编排、逐段讲稿、现场命令与预期输出、一致性验证、问答预案、风险替代与会前检查清单。
+- 明确 N4 未完成、不在本次范围；复测采用分段口径：S1 候选点写入 `log/demo/run1`，S4/S5 用正式判读台账复算并输出到同一演示目录。
+- 未改动任何代码，未触碰 `data/sample/` 成品。
+
+**验证**：文档 13,715 字节创建成功；命令与预期值取自 `progress/task-N2-sample.md`、`result/accuracy/jm_*.csv` 与 2026-11-30 测试记录（197 passed / 4 skipped）。
+
+
 ## 2026-11-30 · 定稿样本归档 samples/<期次>/ 并修正 N4 文档旧命名
 
 **任务**：用户要求 samples 的 shp 族也收进子目录（上一轮只整理了候选点）。

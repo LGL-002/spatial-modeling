@@ -3,6 +3,14 @@
 # 分块推理与拼接骨架
 # 功能：用滑动窗口遍历全图，逐块预测后拼接回原尺寸
 # 本模块先用假全图验证拼接形状正确
+# ------------------------------------------------------------
+# 形状记号（全文通用）：
+#   C     = 14 维特征通道
+#   H, W  = 整幅特征堆栈的高、宽；stack 形状 (C, H, W)
+#   p     = 邻域块边长（PATCH_SIZE=9）
+#   n     = 一个推理批次里的块数（相当于模型里的 B）
+#   N     = 类别数 4
+#   一个块 (C,p,p) → 堆成一批 (n,C,p,p) → logits (n,N) → 取 argmax → (n,) 类别序号
 # ============================================================
 from __future__ import annotations
 
@@ -63,21 +71,27 @@ def sliding_infer(
     batch_size = 32
     n_total = len(patch_corners)
 
-    with torch.no_grad():
+    with torch.no_grad():   # 推理不需要梯度：不建计算图，省显存也更快
         for start in range(0, n_total, batch_size):
             end = min(start + batch_size, n_total)
             corners = patch_corners[start:end]
 
-            # 截取 batch 内所有 patch
+            # 截取 batch 内所有 patch：每个是 (C,p,p)，列表长度 n
             batch_patches = []
             for cy, cx in corners:
                 patch = extract_patch(stack, cy, cx, patch_size)
                 batch_patches.append(patch)
 
+            # np.stack：把 n 个 (C,p,p) 堆成 numpy (n, C, p, p)
+            # torch.from_numpy：numpy → torch 张量，共享内存、不拷贝
+            # .to(device)：搬到与模型相同的设备（CPU/GPU）
             batch_tensor = torch.from_numpy(np.stack(batch_patches)).to(device)
             # batch_tensor shape: (n, C, patch_size, patch_size)
 
+            # 前向：(n,14,9,9) → logits (n,4)
             logits = model(batch_tensor)
+            # argmax(dim=1)：沿类别维（长度 4）取最大值的下标 → (n,)
+            #   得到的是 0-based 序号 0..3；.cpu() 搬回内存，.numpy() 转回数组
             preds = logits.argmax(dim=1).cpu().numpy()  # 0-based class index
 
             # 写入预测图（有重叠时后写覆盖前写）
@@ -142,7 +156,7 @@ def sliding_infer_center(
     center_list = [(cy, cx) for cy in centers_y for cx in centers_x]
     n_total = len(center_list)
 
-    with torch.no_grad():
+    with torch.no_grad():   # 推理不建计算图
         for start in range(0, n_total, batch_size):
             end = min(start + batch_size, n_total)
             centers_batch = center_list[start:end]
@@ -152,8 +166,10 @@ def sliding_infer_center(
                 patch = extract_patch(stack, cy, cx, patch_size)
                 batch_patches.append(patch)
 
+            # numpy (n,C,p,p) → torch (n,C,p,p)，并搬到模型所在设备
             batch_tensor = torch.from_numpy(np.stack(batch_patches)).to(device)
-            logits = model(batch_tensor)
+            logits = model(batch_tensor)                 # (n, 4)
+            # 沿类别维取最大值下标 → (n,)，0-based
             preds = logits.argmax(dim=1).cpu().numpy()  # 0-based
 
             for (cy, cx), pred in zip(centers_batch, preds):
@@ -162,13 +178,16 @@ def sliding_infer_center(
                 pred_map[cy, cx] = class_code
 
     # 对未覆盖的像元做邻近填充（简单最近邻）
-    uncovered = pred_map == 0
+    uncovered = pred_map == 0      # 布尔掩膜，shape (H,W)，True 表示还没被写过
     if uncovered.any():
         from scipy.ndimage import distance_transform_edt
-        # 找到每个未覆盖像元最近的已覆盖像元
+        # distance_transform_edt(掩膜, return_indices=True)：
+        #   对每个 True 像元，找出离它最近的 False 像元（已覆盖像元）
+        #   distance：(H,W) 距离值；indices：(2,H,W) 最近已覆盖像元的 (行, 列) 坐标
         distance, indices = distance_transform_edt(
             uncovered, return_indices=True
         )
+        # tuple(indices[:, uncovered])：把 (2, k) 转成 (行数组, 列数组)，批量取最近值
         pred_map[uncovered] = pred_map[tuple(indices[:, uncovered])]
 
     return pred_map

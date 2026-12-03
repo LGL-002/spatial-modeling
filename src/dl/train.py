@@ -2,6 +2,13 @@
 # ============================================================
 # 训练 / 验证 / 早停 骨架
 # 功能：用假数据跑通完整训练循环（loss 可计算、梯度可回传、早停可触发）
+# ------------------------------------------------------------
+# 形状记号（全文通用）：
+#   B     = batch，一个批次里的样本数（= batch_size）
+#   C     = 14 维特征通道
+#   H, W  = 邻域块高宽（9×9）
+#   N     = 类别数 4
+#   单个样本 (C,H,W) → 一批 x (B,C,H,W) → 模型输出 logits (B,N) → 标签 y (B,)
 # ============================================================
 from __future__ import annotations
 
@@ -36,19 +43,25 @@ class FakePatchDataset(Dataset):
 
     def __init__(self, n_samples: int = 100, seed: int = RANDOM_STATE):
         self.rng = np.random.RandomState(seed)
-        # 预生成所有数据
+        # 预生成所有数据（一次性生成，训练时只做索引，不再随机）
+        # patches: (n_samples, C, H, W) = (n, 14, 9, 9)，浮点取值 [0,1) 模拟归一化后的特征
         self.patches = self.rng.rand(
             n_samples, N_CHANNELS, PATCH_SIZE, PATCH_SIZE
         ).astype("float32")
+        # labels: (n_samples,) 整数 0..3
         self.labels = self.rng.randint(
             0, N_CLASSES, size=n_samples
         ).astype("int64")  # nn.CrossEntropyLoss 要求 0-based
 
     def __len__(self) -> int:
+        # DataLoader 靠这个知道数据集有多少个样本
         return len(self.labels)
 
     def __getitem__(self, idx: int) -> Tuple[torch.Tensor, torch.Tensor]:
+        # DataLoader 每批会反复调用这里取「第 idx 个样本」
+        # x: numpy (C,H,W)=(14,9,9) → torch (14,9,9)，dtype float32
         x = torch.from_numpy(self.patches[idx])
+        # y: 0 维标量转成 int64；CrossEntropyLoss 只接受 long 类型的类别序号
         y = torch.tensor(self.labels[idx], dtype=torch.long)
         return x, y
 
@@ -116,20 +129,29 @@ def train_one_epoch(model: nn.Module, loader: DataLoader,
     Returns:
         平均训练损失
     """
-    model.train()
+    model.train()   # 切训练模式：启用 dropout 等"只在训练时生效"的行为
     total_loss = 0.0
-    n_batches = len(loader)
+    n_batches = len(loader)   # 一个 epoch 有多少个批
 
     for batch_idx, (x, y) in enumerate(loader):
+        # DataLoader 已把 B 个单样本堆成一批：
+        #   x: (B, C, H, W) = (batch_size, 14, 9, 9)  float32
+        #   y: (B,)                                    int64，每个样本的类别序号
         x = x.to(device)
         y = y.to(device)
 
+        # ① 清空上一步残留的梯度：PyTorch 的 p.grad 是累加的，不清会让梯度越叠越大
         optimizer.zero_grad()
+        # ② 前向：(B,14,9,9) → 模型 → logits (B,N)=(B,4)
         logits = model(x)
+        # ③ 算损失：logits (B,4) 与 y (B,) 逐样本比对，输出 1 个标量
         loss = loss_fn(logits, y)
+        # ④ 反向传播：从 loss 出发，对每个可训练参数求偏导，结果写进 p.grad
         loss.backward()
+        # ⑤ 更新参数：按优化器规则（Adam）用 p.grad 修正权重
         optimizer.step()
 
+        # .item() 把这个 0 维 Tensor 取出成 Python float（不保留计算图，不计入显存）
         total_loss += loss.item()
 
         if log_interval > 0 and (batch_idx + 1) % log_interval == 0:
@@ -142,25 +164,30 @@ def train_one_epoch(model: nn.Module, loader: DataLoader,
 # ============================================================
 # 验证
 # ============================================================
-@torch.no_grad()
+@torch.no_grad()   # 装饰器：本函数内不构建计算图，省内存，也不会意外累积梯度
 def validate(model: nn.Module, loader: DataLoader,
              loss_fn: nn.Module,
              device: torch.device) -> float:
     """
-    验证集评估。
+    验证集评估：只前向、不反向。
+
+    与 train_one_epoch 的区别：
+    - model.eval()：关闭 dropout，推理结果确定，同一样本每次输出一致
+    - @torch.no_grad()：不记录计算图，显存占用大幅下降
+    - 不调 optimizer.step()：验证不更新参数
 
     Returns:
-        平均验证损失
+        平均验证损失（标量）
     """
     model.eval()
     total_loss = 0.0
     n_batches = len(loader)
 
-    for x, y in loader:
+    for x, y in loader:      # x: (B,14,9,9)，y: (B,)
         x = x.to(device)
         y = y.to(device)
-        logits = model(x)
-        loss = loss_fn(logits, y)
+        logits = model(x)               # (B,4)
+        loss = loss_fn(logits, y)       # 标量
         total_loss += loss.item()
 
     return total_loss / max(n_batches, 1)
@@ -195,33 +222,47 @@ def train_model(
     Returns:
         训练记录 dict: {"train_loss": [...], "val_loss": [...], "stopped_at": int}
     """
-    # 固定随机种子（可复现）
+    # 固定随机种子，保证同 seed 可复现
+    #   torch.manual_seed：PyTorch 随机源（权重初始化、dropout 掩码、DataLoader shuffle）
     torch.manual_seed(random_state)
+    #   np.random.seed：numpy 随机源（FakePatchDataset 内部用 np.random.RandomState(seed) 造假数据）
     np.random.seed(random_state)
 
-    # 设备检测
+    # 设备检测："cuda" 表示搬上显卡，"cpu" 表示留在内存
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     logger.info("训练设备: %s", device)
+    # .to(device)：把模型所有参数搬到该设备上（推理时输入张量也要搬，否则设备不一致报错）
     model = model.to(device)
 
     # 数据集 + 划分
     full_ds = FakePatchDataset(n_samples=n_samples, seed=random_state)
+    # 7:3 划分：val 数 = floor(n×0.3)，train 数 = n - val（保证两者相加正好等于 n）
     n_val = int(n_samples * val_ratio)
     n_train = n_samples - n_val
+    # generator：划分用的随机源，固定种子后每次切到完全相同的那批样本
     generator = torch.Generator().manual_seed(random_state)
+    # random_split：按长度列表 [n_train, n_val] 把数据集切成互不重叠的两份
     train_ds, val_ds = random_split(full_ds, [n_train, n_val], generator=generator)
 
+    # DataLoader 负责「取样本 → 堆成批 → 可选打乱」
+    #   batch_size  ：每批样本数，即 B；最后不足一批也保留（drop_last 默认 False）
+    #   shuffle=True：每个 epoch 重新打乱顺序，避免模型记住样本出现次序
+    #   shuffle=False：验证集不打乱，保证不同轮次之间可比
+    #   产出：x (B, 14, 9, 9) float32，y (B,) int64
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
     val_loader = DataLoader(val_ds, batch_size=batch_size, shuffle=False)
 
     # 优化器 & 损失
+    #   optim.Adam(model.parameters(), lr=lr)：收集模型全部可训练参数，按 Adam 规则更新
+    #   CrossEntropyLoss：输入 logits (B,4) + 标签 y (B,)，内部先 softmax 再取负对数似然
+    #                     注意它自带 softmax，所以模型输出不能再套 softmax
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     loss_fn = nn.CrossEntropyLoss()
 
     # 早停
     early_stop = EarlyStopping(patience=patience)
 
-    # 训练历史
+    # 训练历史：每轮追加一条 loss，stopped_at 记录实际训练到第几轮
     history = {"train_loss": [], "val_loss": [], "stopped_at": epochs}
 
     logger.info("开始训练: %d train / %d val / %d max epochs",

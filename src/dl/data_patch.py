@@ -168,38 +168,37 @@ def load_feature_stack(period: str) -> np.ndarray:
     if period not in path_map:
         raise ValueError(f"period must be '1992' or '2021', got '{period}'")
 
+    import rasterio
+
     tif_path = path_map[period]
     if not tif_path.exists():
-        raise NotImplementedError(
-            f"真实数据未交付：{tif_path}\n"
-            "请改用 make_fake_feature_stack() 生成假数据，或等待 A 交付。"
+        raise FileNotFoundError(
+            f"真实特征堆栈不存在：{tif_path}"
         )
 
-    # --- 以下为真实数据加载逻辑，待 A 交付后启用 ---
-    # import rasterio
-    # with rasterio.open(tif_path) as src:
-    #     stack = src.read().astype("float32")  # (C, H, W)
-    # return stack
-    raise NotImplementedError("真实数据加载待 A 交付后实现")
+    with rasterio.open(tif_path) as src:
+        stack = src.read().astype("float32")  # (C, H, W)
+    return stack
 
 
-def load_samples(period: str) -> Tuple[np.ndarray, np.ndarray]:
+def load_samples(period: str, samples_version: str = "v1_B") -> Tuple[np.ndarray, np.ndarray]:
     """
     加载 N2 定稿样本集（成员B 交付，2026-11-22 接口对齐）。
 
     路径（约定 v3 §7 命名，要素在前；按样本根分目录）：
-        data/sample/samples/{period}/samples_{period}_v1_B.csv
+        data/sample/samples/{period}/samples_{period}_{samples_version}.csv
+    默认 samples_version="v1_B"；对照实验的 v2_B 由 texture_sampling 生成。
+
     字段（约定 r5 §6 + N2 附加字段）：
         point_id, class_code, class_name, period, split,
         pixel_row, pixel_col, x_32648, y_32648
         - class_code  整型 1..4（GPU 训练前需减 1 转 0-based）
-        - class_name  类别英文名，与 constants.CLASS_MAP 对应
-                      （成员B 决策用英文，指导 F-1 中文表述待 A 确认）
         - period      整型 1992/2021，需与传入 period 一致
-        - split       "train"/"valid"（约定 §6），已按 7:3 分层、seed=42 每期独立划分
+        - split       "train"/"valid"，7:3 分层、seed=42 每期独立划分
 
     Args:
         period: "1992" 或 "2021"
+        samples_version: 如 "v1_B" / "v2_B"
 
     Returns:
         coords: ndarray int64, shape (N, 2) — [pixel_row, pixel_col] 即 [cy, cx]
@@ -207,21 +206,24 @@ def load_samples(period: str) -> Tuple[np.ndarray, np.ndarray]:
 
     Raises:
         ValueError: period 非法，或文件内 split 取值不是 train/valid
-        NotImplementedError: 真实样本未交付时调用
+        FileNotFoundError: 指定版本样本文件不存在
     """
     if period not in ("1992", "2021"):
         raise ValueError(f"period must be '1992' or '2021', got '{period}'")
 
-    csv_path = Path(f"data/sample/samples/{period}/samples_{period}_v1_B.csv")
+    csv_path = Path(f"data/sample/samples/{period}/samples_{period}_{samples_version}.csv")
     if not csv_path.exists():
-        raise NotImplementedError(
-            f"真实样本未交付：{csv_path}\n"
-            "请改用 make_fake_samples() 生成假样本，或等待 N2 样本集定稿。"
+        raise FileNotFoundError(
+            f"指定版本样本不存在：{csv_path}\n"
+            f"当前目录下的样本版本：" + ", ".join(
+                p.stem.replace(f"samples_{period}_", "")
+                for p in Path(f"data/sample/samples/{period}").glob("samples_*.csv")
+            )
         )
 
     import pandas as pd
 
-    df = pd.read_csv(csv_path)
+    df = pd.read_csv(csv_path, encoding="utf-8-sig")
     df = df[df["period"] == int(period)]                  # 期次校验（整型口径）
     if df.empty:
         raise ValueError(f"样本集 {csv_path} 中无 period={period} 的记录")
@@ -232,6 +234,28 @@ def load_samples(period: str) -> Tuple[np.ndarray, np.ndarray]:
     coords = df[["pixel_row", "pixel_col"]].to_numpy().astype("int64")
     labels = df["class_code"].to_numpy().astype("int64")  # 1..4，训练时转 0-based
     return coords, labels
+
+
+def load_samples_full(period: str, samples_version: str = "v1_B"):
+    """
+    加载样本 CSV 返回完整 DataFrame（含 split / point_id），供 runner 做 train/valid 分组。
+
+    与 load_samples 的区别：保留 split 字段并返回完整 DataFrame，不丢弃任何列。
+    """
+    if period not in ("1992", "2021"):
+        raise ValueError(f"period must be '1992' or '2021', got '{period}'")
+
+    import pandas as pd
+
+    csv_path = Path(f"data/sample/samples/{period}/samples_{period}_{samples_version}.csv")
+    if not csv_path.exists():
+        raise FileNotFoundError(f"样本不存在：{csv_path}")
+
+    df = pd.read_csv(csv_path, encoding="utf-8-sig")
+    df = df[df["period"] == int(period)].reset_index(drop=True)
+    if df.empty:
+        raise ValueError(f"样本集 {csv_path} 中无 period={period} 的记录")
+    return df
 
 
 # ============================================================
