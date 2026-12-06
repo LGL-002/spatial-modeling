@@ -1,0 +1,30 @@
+2026-12-05 16:07:32,403 | INFO | XGBoost 2021 最优参数: {'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 300, 'subsample': 0.8}
+2026-12-05 16:07:32,403 | INFO | XGBoost 2021 训练集 5 折 CV f1_macro: 0.991174
+2026-12-05 16:07:32,405 | INFO | XGBoost 2021 CV 结果:
+                                                                        params  mean_test_score  std_test_score  rank_test_score
+{'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 300, 'subsample': 0.8}         0.991174        0.011766                1
+{'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 300, 'subsample': 1.0}         0.991174        0.011766                1
+{'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 500, 'subsample': 0.8}         0.991174        0.011766                1
+{'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 500, 'subsample': 1.0}         0.991174        0.011766                1
+{'learning_rate': 0.05, 'max_depth': 6, 'n_estimators': 300, 'subsample': 0.8}         0.991174        0.011766                1
+{'learning_rate': 0.05, 'max_depth': 6, 'n_estimators': 300, 'subsample': 1.0}         0.991174        0.011766                1
+{'learning_rate': 0.05, 'max_depth': 6, 'n_estimators': 500, 'subsample': 0.8}         0.991174        0.011766                1
+{'learning_rate': 0.05, 'max_depth': 6, 'n_estimators': 500, 'subsample': 1.0}         0.991174        0.011766                1
+ {'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 300, 'subsample': 0.8}         0.991174        0.011766                1
+ {'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 300, 'subsample': 1.0}         0.991174        0.011766                1
+ {'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 500, 'subsample': 0.8}         0.991174        0.011766                1
+ {'learning_rate': 0.1, 'max_depth': 3, 'n_estimators': 500, 'subsample': 1.0}         0.991174        0.011766                1
+ {'learning_rate': 0.1, 'max_depth': 6, 'n_estimators': 300, 'subsample': 0.8}         0.991174        0.011766                1
+ {'learning_rate': 0.1, 'max_depth': 6, 'n_estimators': 300, 'subsample': 1.0}         0.991174        0.011766                1
+ {'learning_rate': 0.1, 'max_depth': 6, 'n_estimators': 500, 'subsample': 0.8}         0.991174        0.011766                1
+ {'learning_rate': 0.1, 'max_depth': 6, 'n_estimators': 500, 'subsample': 1.0}         0.991174        0.011766                1
+2026-12-05 16:07:32,419 | INFO | XGBoost 2021 验证集: OA=1.0000, Kappa=1.0000, F1_macro=1.0000
+2026-12-05 16:07:32,425 | INFO | XGBoost 2021 混淆矩阵:
+           0   1   2   3   4  total
+true\pred                          
+0          0   0   0   0   0      0
+1          0  36   0   0   0     36
+2          0   0  36   0   0     36
+3          0   0   0  36   0     36
+4          0   0   0   0  36     36
+total      0  36  36  36  36    144

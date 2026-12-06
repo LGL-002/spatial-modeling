@@ -1,0 +1,31 @@
+2026-12-05 16:17:23,654 | INFO | 1992 rf 复核通过: OA=0.819444, Kappa=0.759259, F1_macro=0.819483
+2026-12-05 16:17:23,827 | INFO | 2021 rf 复核通过: OA=1.000000, Kappa=1.000000, F1_macro=1.000000
+2026-12-05 16:17:23,890 | INFO | 2021 xgb 复核通过: OA=1.000000, Kappa=1.000000, F1_macro=1.000000
+2026-12-05 16:17:24,158 | INFO | 2021 stack 复核通过: OA=1.000000, Kappa=1.000000, F1_macro=1.000000
+2026-12-05 16:17:24,167 | INFO | 重要性表 featureImportance_1992_rf_v1_A.csv 行数 14，符合预期
+2026-12-05 16:17:24,176 | INFO | 重要性表 featureImportance_2021_rf_v1_A.csv 行数 14，符合预期
+2026-12-05 16:17:24,185 | INFO | 重要性表 featureImportance_2021_xgb_v1_A.csv 行数 14，符合预期
+2026-12-05 16:17:24,194 | INFO | 重要性表 featureImportance_2021_stack_v1_A.csv 行数 14，符合预期
+2026-12-05 16:17:24,203 | INFO | 重要性表 featureImportance_2021_stack_base_v1_A.csv 行数 28，符合预期
+2026-12-05 16:17:24,213 | INFO | 重要性表 featureImportance_1992_2021_v1_A.csv 行数 84，符合预期
+2026-12-05 16:17:24,222 | INFO | 精度汇总表 4 行，OA 均在 [0,1]
+2026-12-05 16:17:24,235 | INFO | MD5 4cae953d0b110a0ab3dd7d3fd7fe15b8  result\classify\model_rf_1992_v1_A.joblib  2839073 bytes
+2026-12-05 16:17:24,243 | INFO | MD5 dab30a942e89ac03dfd321dbcd85e12d  result\classify\model_rf_2021_v1_A.joblib  423920 bytes
+2026-12-05 16:17:24,253 | INFO | MD5 7e09b8096328e636f241c253e368c00f  result\classify\model_xgb_2021_v1_A.joblib  895087 bytes
+2026-12-05 16:17:24,264 | INFO | MD5 416716dd233d856f593f9034b892558c  result\classify\model_stack_2021_v1_A.joblib  1343122 bytes
+2026-12-05 16:17:24,272 | INFO | MD5 e2f8bf62409e62717cf2040c6e54d371  result\classify\readme_s4_v1_A.txt  12504 bytes
+2026-12-05 16:17:24,283 | INFO | MD5 5a9f1dcb3aa18ade1b8f3e405c40bfb7  result\accuracy\accuracyReport_1992_2021_v1_A.csv  680 bytes
+2026-12-05 16:17:24,290 | INFO | MD5 c1ebed6633a1bba9a73f7ce2d9f443e4  result\accuracy\accuracyReport_1992_rf_v1_A.csv  421 bytes
+2026-12-05 16:17:24,296 | INFO | MD5 bbaccb1730d3e6dbfba9dfadbf2e3191  result\accuracy\accuracyReport_2021_rf_v1_A.csv  225 bytes
+2026-12-05 16:17:24,304 | INFO | MD5 639d474e4a085b7c8e9bb4090f252a46  result\accuracy\accuracyReport_2021_xgb_v1_A.csv  226 bytes
+2026-12-05 16:17:24,310 | INFO | MD5 64d1e628bfc8f5bad3d7fff5bece2100  result\accuracy\accuracyReport_2021_stack_v1_A.csv  228 bytes
+2026-12-05 16:17:24,317 | INFO | MD5 d640bf6e340f29c88166bd1af5843638  result\accuracy\confusionMatrix_1992_rf_v1_A.csv  135 bytes
+2026-12-05 16:17:24,325 | INFO | MD5 e07550f7898b8b6df3a3f36cb3b576c4  result\accuracy\confusionMatrix_2021_rf_v1_A.csv  135 bytes
+2026-12-05 16:17:24,333 | INFO | MD5 e07550f7898b8b6df3a3f36cb3b576c4  result\accuracy\confusionMatrix_2021_xgb_v1_A.csv  135 bytes
+2026-12-05 16:17:24,341 | INFO | MD5 e07550f7898b8b6df3a3f36cb3b576c4  result\accuracy\confusionMatrix_2021_stack_v1_A.csv  135 bytes
+2026-12-05 16:17:24,348 | INFO | MD5 7bf9b3e0f4079a5da3ab8d0f74aedf3f  result\accuracy\featureImportance_1992_rf_v1_A.csv  537 bytes
+2026-12-05 16:17:24,355 | INFO | MD5 1c5c6897489c2b05fa489785a860c69e  result\accuracy\featureImportance_2021_rf_v1_A.csv  545 bytes
+2026-12-05 16:17:24,361 | INFO | MD5 2b7159998c4a81d0c28ad7020968a911  result\accuracy\featureImportance_2021_xgb_v1_A.csv  348 bytes
+2026-12-05 16:17:24,368 | INFO | MD5 7d76db855e69a042826c529cd0806d47  result\accuracy\featureImportance_2021_stack_v1_A.csv  603 bytes
+2026-12-05 16:17:24,376 | INFO | MD5 ebc53066a8e0d1cf8269f6c0a31b9c1b  result\accuracy\featureImportance_2021_stack_base_v1_A.csv  1082 bytes
+2026-12-05 16:17:24,384 | INFO | MD5 cf23b5289a7ed588be13239257e5d424  result\accuracy\featureImportance_1992_2021_v1_A.csv  4300 bytes

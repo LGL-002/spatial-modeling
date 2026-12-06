@@ -1,5 +1,36 @@
 # 执行历史（按时间倒序）
 
+## 2026-12-06　N3 签收（成员B 有条件接收）
+
+- 成员B 出具 `docs/N3-签收_成员B_唐磊_2026-12-06.md`：6 个复核文件 MD5 与两份 ReadMe 一致；N3 按 A-S4 v1 有条件接收；双方电子签署日期 2026-12-06。
+- 签收结论：1992 城镇 UA=0.714286 属 30 m Landsat 5 在村镇—农田过渡带的类间光谱重叠，非批量标签错误；不补点、不发 samples v2；该 UA 作为已知限制写入精度报告与 N5 模型对比说明。
+- 12 个城镇—耕地错分点 `final_label` 与 `prelabel` 全部一致，无人工改判；4 点 `prob_margin<0.2`；`1992_0360` 为 AI 辅助标签（`AI_auto_cropland:rebalance`），列入 A-S5 优先复核清单。验证集 12 点不改标签、不针对验证集重训或调参。
+- 后续：A-S5 按类分层抽 50—100 点，与 N2 480 点保持 ≥100 m 间距，不复用原 144 验证点；单独抽城镇概率 0.4—0.7 或 `prob_margin<0.2` 的过渡带像元，输出城镇 UA/PA 与 Wilson 95% 置信区间，与 71.4% 并列报告。
+- N6：B 用 RF v1 分类图与“最小斑块/邻域众数滤波”后处理图分别统计 1992→2021 扩张量，报告区间与差异来源。
+- samples v2 触发条件：独立核查后城镇 UA 的 95% 置信区间上限仍显著低于 75%，且误差集中于过渡带碎斑；v2 须在训练集侧补纯净点并重新独立划分验证集，由 A 重跑 S4-4 发 v2，不覆盖 v1。
+- A 侧记录：`progress/task-A-S4.md` 勾选按 2026-12-06 确认结果代填；`progress/history.md` 追加本记录。
+- 未执行 git commit、push 或 N3 tag；第 6 次纪要待双方确认后固化“不补点 + 限制记录”裁决。
+
+## 2026-12-05　A-S4 执行（N3）
+
+- 依据 `progress/guidance/A-S4-guidance.md` 完成 S4-1 至 S4-9：参数表、数据装载与校验、特征诊断、RF 两期、XGBoost 2021、Stacking 2021、测试与冒烟、ReadMe 与 MD5。
+- 数据核对：两期各 480 点，train 336/valid 144，每类 84/36；抽样点 NoData=0；像元中心与 x/y 最大偏差 0.000000 m。
+- 最优参数：RF 1992 为 300 树、max_depth=10、min_samples_leaf=1；RF 2021 为 300 树、max_depth=None、min_samples_leaf=1；XGBoost 2021 为 300 树、learning_rate=0.05、max_depth=3、subsample=0.8；Stacking 使用上述 RF/XGB 参数，SVM 为 RBF、C=1.0，元学习器 LogisticRegression(C=1.0)。
+- 验证集结果：1992 RF OA=0.819444、Kappa=0.759259；2021 RF、XGBoost、Stacking 均为 OA=Kappa=1.000000。
+- 指标口径修正：首次运行把 `precision_recall_fscore_support` 返回的 precision/recall 顺序误当作 PA/UA，已将 PA 改为 recall、UA 改为 precision 并重跑；当前精度表与混淆矩阵一致。
+- 1992 城镇专项：PA=0.833333、UA=0.714286；8 个耕地验证点被判为城镇、4 个城镇点被判为耕地，城镇—耕地光谱混淆仍在；建议成员B 评估补点或发布 samples v2，未改动 N2 v1 原件。
+- 2021 验证集四类完全可分，三组模型均为满分；训练集 JM 接近 √2，已在 ReadMe 中作为样本可分性与泛化限制说明，不外推为全图精度。
+- 测试与复核：`pytest tests -q` 64 passed；三个模块冒烟退出码 0；`src/models/s4_verify.py` 复核通过；MD5 见 `log/A-S4_verify_v1_A.txt`。
+- 交付物：4 个 joblib 模型、15 份精度/混淆/重要性表、`result/classify/readme_s4_v1_A.txt`，均已设只读；未执行 git commit 或 push。
+- 待办：成员A 确认 `progress/task-A-S4.md` 勾选；成员B 决定 1992 城镇/耕地是否补点或发 samples v2，并完成 N3 电子签收。
+
+## 2026-12-05　A-S4 指导文件代拟
+
+- 新建 `progress/guidance/A-S4-guidance.md`，按 AGENTS v6 第六节第 5 条要求含七节：任务目标、前置依赖、资料清单、步骤拆解、验收标准、执行约束、审核记录。
+- 依据约定 v3 §4.3/§6/§7/§8、总体设计方案 r3 §4.2、分工指南 v6 §6.2 代拟；模型范围暂定 RF 两期、XGBoost/Stacking 2021，调参建议训练集 5 折 CV，Stacking 重要性建议置换重要性，均标注待 S4-1 拍板。
+- 模型文件格式按成员A 拍板采用 joblib：`model_rf_1992_v1_A.joblib` 一类。
+- 指导文件待成员A 确认后生效；本轮未创建代码、未运行训练、未改动数据。
+
 ## 2026-11-27　N2 提交与 tag
 
 - 创建提交 `abbc451`：41 个文件，新增 8,749 行、删除 6 行；覆盖 N2 交接包、验收记录、第 5 次纪要、约定 v2/v3、AGENTS v6、对接流程 v6、分工指南 v6、JM 结果与 progress。
