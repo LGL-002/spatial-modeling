@@ -23,3 +23,6 @@ data/sample/
 *.tif
 *.pt
 *.pth
+
+# N4 交付包副本（大体积，不入库）
+docs/N4启动文件/
