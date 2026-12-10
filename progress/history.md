@@ -4,6 +4,39 @@
 
 ---
 
+## 2026-12-10 · 仓库整洁化与文档口径更新（不提交、不改锁定数据）
+
+**任务**：按已确认的整治方案执行：日志停止入库、清理安全冗余、把复现/学习文档对齐 N4 v2 口径。
+
+**动作与结果**：
+- `.gitignore` 新增 `log/` 与 `.pytest_cache/`：此前只忽略 `*.log`，导致训练 CSV/JSON/PNG/MD 被判读备份、复核解包副本一起入库（82 个跟踪文件）。
+- `git rm -r --cached -- log`：82 个 `log/` 跟踪文件改为仅本地留痕，**磁盘文件全部保留**（N4_v2 预测/metrics、N2 备份、N5 复核解包均在原位）。
+- N5 独立复算证据转存 `docs/handoff/N5/independent_recheck.py` 与 `independent_results.json`，避免复核依据只存在于未跟踪的 `log/`。
+- 删除安全冗余 15 项：`log/n2_demo/`（N2 ReadMe 已标注非交付物）、`log/N2-texsample/*.log` 4 份、GEE 冒烟 tif+log、与 `191033` 字节/MD5 完全相同的重复备份 `review_1992_v1_B_20261126_190937.csv`。均已进回收站，未销毁。
+- 未删除：N1/N2 锁定数据、官方样本、v1/v2 权重与栅格、精度表、已签署交接件、N4 交付包；`docs/N4_交付包_v2_B_2026-12-09/` 与 `log/`、`result/` 的三份同源副本保留，待外部包核验后另议。
+- 文档更新：`docs/项目复现演示步骤.md` N4 段改为 `run_n4_v2.py` + `v2_B` + 内层划分；`src/dl/input_spec.md` 区分输入 -9999 与输出 0 两类 NoData；`src/dl/model_card.md` 改为 v2 精度与路径；learning README 的 patience 与 N4 产出更正；04/05/06/07 修正 PATCH_SIZE、波段顺序、行号与笔误；08/09 按 v2 内层早停与正式推理掩膜重写主体；全部 learning 与 docs 的 `file:///E:/...` 绝对链接改为仓库相对链接（剩余 0 处）。
+
+**验证**：`git status` 显示 log 为已暂存删除、磁盘文件可读；`docs/handoff/N5/` 为新增未跟踪。未执行 git commit / push / tag，未改动锁定数据与模型产物。
+
+---
+
+## 2026-12-10 · N5 v1 成员B独立复核（复核完成，待本人签署）
+
+**任务**：对成员A《N5_review_package_v1_A_2026-12-10.zip》执行字段、数值、MD5 三项检查；不修改 A 侧只读原件，不代签，不执行 Git 提交。
+
+**动作与结果**：
+- 复核包 21 个条目经路径校验后解压至 `log/review/N5_v1_A/package/`；17 个交付文件 MD5/字节数 17/17 一致，包内 20 个文件 20/20 一致；桌面两份说明与包内副本一致。压缩包实算 56,135 字节、MD5 `D40D1EB9894F4952B83144E318C95417`，因未收到外部对照值，仅登记实算值。
+- `modelCompare` 为 8 行 22 列、顺序与 6 位小数正确，`n_valid=144`，`standard` 为 target 6 / fail 2；N5 报告为 11 个编号章节。
+- 新建 `log/review/N5_v1_A/independent_recheck.py`，不调用 A 的 N5 指标函数，直接从 B 侧 N4 v2 预测和官方 valid 独立复算。四模型均与来源精度表、混淆矩阵、metrics.json 和 N4 v2 字段一致，最大舍入差 4.815e-07，混淆矩阵差均为 0；17 个 B 输入与 A 接收日志 MD5 一致。结果落盘 `independent_results.json`。
+- 1992 RF 由 N3 已签收 ReadMe 矩阵复算，与 N5 对比表一致；2021 三个 A 模型与 36×36 单位矩阵满分口径一致。A 侧模型重推理、原始矩阵及 A-S5 数值未在 B 侧独立复跑，已在复核记录明确限制。
+- B 侧原测试命令因缺少 `s4_dataset` / `s4_models` 在收集阶段停止；仅对缺失依赖设置导入桩后，4 个模块 32 个合成用例全部通过。未把该结果写成完整八模型管线复现成功；`src/n5` 未发现 print 验证或绝对路径硬编码。
+
+**待修正**：(1) ReadMe §一实际 16 行，未把 ReadMe 自身列为第 17 个交付文件；(2) 报告 §九.3 仍称 ReadMe/交付包留待 N5-7，与已交付状态不一致。建议 A 发新版本并重新登记变更文件 MD5，B 只复核变更文件。
+
+**产物**：`docs/handoff/N5/N5-复核_成员B_唐磊_2026-12-10.md`、`log/review/N5_v1_A/independent_recheck.py`、`log/review/N5_v1_A/independent_results.json`。状态为 AI 辅助复核完成、待唐磊本人决定是否签署；未改 A 原件、未代签、未执行 git commit/push/tag。
+
+---
+
 ## 2026-12-09 · N4 v2.1 文档口径修正（按成员A 评审 5 项反馈，不重训）
 
 **触发**：成员A v2 评审提出 5 项文档/口径问题。原则：只改文档与生成器，不重训、不覆盖 v2 模型产物。

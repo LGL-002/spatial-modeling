@@ -44,6 +44,14 @@ progress/env_check*.log
 *.log
 *.bak
 
+# === 运行日志与训练记录（本地留痕，不入库；AGENTS §四 log/）===
+# 训练 CSV/JSON/PNG/MD 与 N2 判读备份、N5 复核解包副本都落在 log/ 下，
+# 仅忽略 *.log 无法覆盖，必须整目录忽略。
+log/
+
+# === 测试缓存 ===
+.pytest_cache/
+
 # IDE与系统
 .idea/
 .vscode/
