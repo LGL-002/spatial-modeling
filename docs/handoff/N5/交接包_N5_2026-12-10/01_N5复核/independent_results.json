@@ -1,0 +1,109 @@
+{
+  "status": "PASS_WITH_LIMITATIONS",
+  "warnings": [
+    "报告§九.3仍写‘ReadMe、交付包与签署留待N5-7’，与本次已交付ReadMe和复核包的状态不一致。",
+    "ReadMe§一文件清单实际为16行，未将ReadMe自身列为第17个交付文件。"
+  ],
+  "limitations": [
+    "压缩包MD5未随上传消息提供，本次只核验包内17/17与20/20清单，未宣称压缩包外部MD5通过。",
+    "B侧未收到A侧4个joblib、4份原始混淆矩阵、2021逐点预测及s4_dataset/s4_models依赖，不能独立重跑完整八模型管线。",
+    "1992 RF矩阵来自N3已签收ReadMe；2021三个A模型仅验证满分指标与36×单位矩阵逻辑一致，未核对原始CSV。",
+    "A-S5正式报告未在B侧工作区或本复核包中，A-S5数值仅做文档口径检查，未独立复算。"
+  ],
+  "delivery_manifest": {
+    "checked": 17,
+    "mismatch": 0
+  },
+  "package_manifest": {
+    "checked": 20,
+    "mismatch": 0
+  },
+  "compare": {
+    "rows": 8,
+    "columns": 22,
+    "target": 6,
+    "threshold": 0,
+    "fail": 2
+  },
+  "b_models": {
+    "1992_cnn": {
+      "n_valid": 144,
+      "OA": 0.6666666666666666,
+      "Kappa": 0.5555555555555555,
+      "F1_macro": 0.6483814186629364,
+      "max_source_diff": 4.4444444458058285e-07,
+      "confusion_diff": 0,
+      "official_valid_match": true,
+      "n4_v2_fields_match": true
+    },
+    "1992_vit": {
+      "n_valid": 144,
+      "OA": 0.6736111111111112,
+      "Kappa": 0.5648148148148149,
+      "F1_macro": 0.6766849018561347,
+      "max_source_diff": 4.675324675740278e-07,
+      "confusion_diff": 0,
+      "official_valid_match": true,
+      "n4_v2_fields_match": true
+    },
+    "2021_cnn": {
+      "n_valid": 144,
+      "OA": 0.9513888888888888,
+      "Kappa": 0.9351851851851851,
+      "F1_macro": 0.9511741682974559,
+      "max_source_diff": 4.705882352684654e-07,
+      "confusion_diff": 0,
+      "official_valid_match": true,
+      "n4_v2_fields_match": true
+    },
+    "2021_vit": {
+      "n_valid": 144,
+      "OA": 0.9861111111111112,
+      "Kappa": 0.9814814814814815,
+      "F1_macro": 0.9861003861003861,
+      "max_source_diff": 4.814814814624313e-07,
+      "confusion_diff": 0,
+      "official_valid_match": true,
+      "n4_v2_fields_match": true
+    }
+  },
+  "b_input_md5_against_a_intake": {
+    "checked": 17,
+    "mismatch": 0
+  },
+  "a_1992_rf_from_signed_n3_readme": {
+    "matrix": [
+      [
+        30,
+        2,
+        4,
+        0
+      ],
+      [
+        3,
+        29,
+        4,
+        0
+      ],
+      [
+        8,
+        4,
+        24,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        35
+      ]
+    ],
+    "OA": 0.8194444444444444,
+    "Kappa": 0.7592592592592592,
+    "F1_macro": 0.8194825058950992,
+    "compare_match": true
+  },
+  "a_2021_perfect_metric_consistency": true,
+  "report_numbered_sections": 11,
+  "readme_table_entries": 16
+}
