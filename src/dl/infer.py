@@ -14,16 +14,25 @@
 # ============================================================
 from __future__ import annotations
 
+import logging
+from pathlib import Path
+from typing import Optional
+
 import numpy as np
 import torch
 import torch.nn as nn
-from typing import Optional
 
 from src.dl.constants import (
     N_CHANNELS, N_CLASSES, PATCH_SIZE,
     EPSG_CODE, CLASS_MAP,
 )
 from src.dl.data_patch import extract_patch
+
+logger = logging.getLogger(__name__)
+
+N4_CLASSIFY_DIR = Path("result/classify")
+NORM_STATS_DIR = Path("result/experiment/texture_sampling")
+BOUNDARY_PATH = Path("data/raw/longquanyi_boundary_v1.shp")
 
 
 def sliding_infer(
@@ -234,23 +243,339 @@ def align_to_reference(
 
 
 # ============================================================
+# N4 整图推理：逐像元滑窗（向量化）→ 边界裁剪 → GeoTIFF
+# ============================================================
+def normalize_stack(stack: np.ndarray, norm_stats: dict) -> np.ndarray:
+    """
+    对整幅特征堆栈做与 PatchDataset 完全一致的预处理：
+    无效值（-9999 / NaN）先填 vmin，再逐波段 Min-Max 到 [0,1]。
+
+    Args:
+        stack: 原始特征堆栈 (C, H, W)
+        norm_stats: 含 vmin / vmax 的归一化统计
+
+    Returns:
+        norm_stack: float32 (C, H, W)，取值 [0,1]
+    """
+    if stack.ndim != 3:
+        raise ValueError(f"stack must be 3D (C,H,W), got shape {stack.shape}")
+
+    from src.dl.dataset import apply_minmax
+
+    vmin = np.asarray(norm_stats["vmin"], dtype=np.float32)
+    vmax = np.asarray(norm_stats["vmax"], dtype=np.float32)
+    arr = stack.astype(np.float32, copy=True)
+    invalid = (~np.isfinite(arr)) | (arr <= -9000)
+    if invalid.any():
+        arr = np.where(invalid, vmin.reshape(-1, 1, 1), arr)
+    return apply_minmax(arr, vmin, vmax)
+
+
+def predict_array(
+    model: nn.Module,
+    norm_stack: np.ndarray,
+    patch_size: int = PATCH_SIZE,
+    batch_size: int = 256,
+    device: Optional[torch.device] = None,
+) -> np.ndarray:
+    """
+    对已归一化的整幅特征堆栈逐像元预测，返回 1-based 类别图。
+
+    用 np.lib.stride_tricks.sliding_window_view 生成邻域窗口视图，
+    按批做 fancy indexing 取块，避免一次性物化 (H*W, C, p, p) 的巨大数组。
+
+    Args:
+        model: 训练好的模型
+        norm_stack: 归一化后的特征堆栈 (C, H, W)
+        patch_size: 邻域块边长（奇数）
+        batch_size: 一次前向的 patch 数
+        device: 计算设备，默认自动检测
+
+    Returns:
+        pred_map: int64 (H, W)，取值 1..N_CLASSES
+    """
+    if norm_stack.ndim != 3:
+        raise ValueError(f"norm_stack must be 3D (C,H,W), got shape {norm_stack.shape}")
+    if patch_size <= 0 or patch_size % 2 == 0:
+        raise ValueError(f"patch_size must be a positive odd int, got {patch_size}")
+
+    from numpy.lib.stride_tricks import sliding_window_view
+
+    if device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model.eval()
+    model = model.to(device)
+
+    C, H, W = norm_stack.shape
+    half = patch_size // 2
+    # 归一化后 vmin→0，用 0 补边等价于“无信息”
+    padded = np.pad(norm_stack, ((0, 0), (half, half), (half, half)),
+                    mode="constant", constant_values=0.0)
+    windows = sliding_window_view(padded, (patch_size, patch_size), axis=(1, 2))
+    # windows: (C, H, W, p, p)，是 padded 的只读视图，不额外占内存
+
+    pred_map = np.empty((H, W), dtype="int64")
+    total = H * W
+    with torch.no_grad():
+        for start in range(0, total, batch_size):
+            end = min(start + batch_size, total)
+            flat = np.arange(start, end)
+            rows, cols = np.divmod(flat, W)
+            # (C, H, W, p, p)[:, rows, cols] → (C, n, p, p)，仅拷贝当前批
+            batch = windows[:, rows, cols].transpose(1, 0, 2, 3)
+            tensor = torch.from_numpy(np.ascontiguousarray(batch)).to(device)
+            preds = model(tensor).argmax(dim=1).cpu().numpy()
+            pred_map[rows, cols] = preds + 1
+
+    return pred_map
+
+
+def predict_probability_array(
+    model: nn.Module,
+    norm_stack: np.ndarray,
+    patch_size: int = PATCH_SIZE,
+    batch_size: int = 256,
+    device: Optional[torch.device] = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """逐像元推理，返回 softmax 概率面 / 置信间隔 / 1-based 预测图。
+
+    与 predict_array 共用同一套滑窗与归一化口径，保证概率与硬分类同源。
+
+    Returns:
+        prob_map: float32 (N_CLASSES, H, W)，softmax 概率，沿 axis=0 和为 1。
+        margin_map: float32 (H, W)，top1−top2 概率间隔（越小越不确定）。
+        pred_map: int64 (H, W)，1-based 类别码 1..N_CLASSES。
+    """
+    import torch.nn.functional as F
+
+    if norm_stack.ndim != 3:
+        raise ValueError(f"norm_stack must be 3D (C,H,W), got shape {norm_stack.shape}")
+    if patch_size <= 0 or patch_size % 2 == 0:
+        raise ValueError(f"patch_size must be a positive odd int, got {patch_size}")
+
+    from numpy.lib.stride_tricks import sliding_window_view
+
+    if device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model.eval()
+    model = model.to(device)
+
+    C, H, W = norm_stack.shape
+    half = patch_size // 2
+    padded = np.pad(norm_stack, ((0, 0), (half, half), (half, half)),
+                    mode="constant", constant_values=0.0)
+    windows = sliding_window_view(padded, (patch_size, patch_size), axis=(1, 2))
+
+    prob_map = np.zeros((N_CLASSES, H, W), dtype="float32")
+    total = H * W
+    with torch.no_grad():
+        for start in range(0, total, batch_size):
+            end = min(start + batch_size, total)
+            flat = np.arange(start, end)
+            rows, cols = np.divmod(flat, W)
+            batch = windows[:, rows, cols].transpose(1, 0, 2, 3)
+            tensor = torch.from_numpy(np.ascontiguousarray(batch)).to(device)
+            probs = F.softmax(model(tensor), dim=1).cpu().numpy()  # (n, N)
+            prob_map[:, rows, cols] = probs.T
+
+    pred_map = prob_map.argmax(axis=0).astype("int64") + 1
+    sorted_p = np.sort(prob_map, axis=0)               # 沿类别维升序
+    margin_map = (sorted_p[-1] - sorted_p[-2]).astype("float32")
+    return prob_map, margin_map, pred_map
+
+
+def apply_boundary_mask(
+    pred_map: np.ndarray,
+    reference_tif: str | Path,
+    boundary_path: str | Path = BOUNDARY_PATH,
+) -> np.ndarray:
+    """用行政边界裁剪分类图，边界外置 0（NoData / 未分类）。"""
+    import geopandas as gpd
+    import rasterio
+    import rasterio.features
+
+    boundary_path = Path(boundary_path)
+    if not boundary_path.exists():
+        logger.warning("边界文件不存在，跳过裁剪：%s", boundary_path)
+        return pred_map
+
+    with rasterio.open(reference_tif) as src:
+        transform, crs = src.transform, src.crs
+
+    gdf = gpd.read_file(boundary_path)
+    if gdf.crs is None:
+        raise ValueError(f"边界文件缺少 CRS：{boundary_path}")
+    gdf = gdf.to_crs(crs)
+
+    inside = rasterio.features.geometry_mask(
+        gdf.geometry, out_shape=pred_map.shape,
+        transform=transform, invert=True, all_touched=False,
+    )
+    out = pred_map.copy()
+    out[~inside] = 0
+    return out
+
+
+def apply_feature_nodata_mask(
+    pred_map: np.ndarray,
+    stack: np.ndarray,
+    nodata_value: float = -9000.0,
+) -> np.ndarray:
+    """掩膜特征堆栈中含 NoData 的像元：任一波段 <= nodata_value 或非有限 → 输出置 0。
+
+    与 apply_boundary_mask 叠加使用，修复 v1 中边界内特征缺失像元（特征堆栈
+    写 -9999）被 normalize 填充后仍参与分类的问题。stack 必须是归一化前的原始堆栈。
+    """
+    if stack.ndim != 3:
+        raise ValueError(f"stack 必须是 3 维 (C,H,W)，收到 {stack.ndim} 维")
+    if pred_map.shape != stack.shape[1:]:
+        raise ValueError(
+            f"pred_map 形状 {pred_map.shape} 与 stack 空间维 {stack.shape[1:]} 不一致")
+    finite = np.isfinite(stack).all(axis=0)
+    below = (stack <= nodata_value).any(axis=0)
+    invalid = below | ~finite
+    out = pred_map.copy()
+    out[invalid] = 0
+    return out
+
+
+def write_prediction_raster(
+    pred_map: np.ndarray,
+    reference_tif: str | Path,
+    out_path: str | Path,
+) -> Path:
+    """按参考 TIFF 的 transform / CRS 写出 uint8 单波段分类栅格（nodata=0）。"""
+    import rasterio
+
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with rasterio.open(reference_tif) as src:
+        profile = src.profile.copy()
+
+    profile.update(
+        driver="GTiff", count=1, dtype="uint8", nodata=0, compress="lzw",
+    )
+    with rasterio.open(out_path, "w", **profile) as dst:
+        dst.write(pred_map.astype("uint8"), 1)
+    return out_path
+
+
+def predict_raster(
+    period: str,
+    model_name: str,
+    samples_version: str = "v1_B",
+    weights_path: Optional[str | Path] = None,
+    out_path: Optional[str | Path] = None,
+    batch_size: int = 256,
+    apply_boundary: bool = True,
+    mask_feature_nodata: bool = True,
+    device: Optional[torch.device] = None,
+) -> Path:
+    """
+    加载权重 → 整幅推理 → 边界裁剪 → 特征 NoData 掩膜 → 写 GeoTIFF。
+
+    默认产物：result/classify/classify_{period}_{model}_{version}.tif
+    （model 规范名 cnn / vit；transformer 为别名，内部归一化为 vit）
+    """
+    from src.dl.data_patch import load_feature_stack
+    from src.dl.dataset import load_norm_stats
+    from src.dl.runner import build_model, normalize_model_name
+
+    period = str(period)
+    model = normalize_model_name(model_name)
+    feature_tif = Path(f"data/feature/{period}_featureStack_v1_A.tif")
+    weights_path = Path(weights_path) if weights_path else (
+        N4_CLASSIFY_DIR / f"model_{model}_{period}_{samples_version}.pt"
+    )
+    if not feature_tif.exists():
+        raise FileNotFoundError(f"特征堆栈不存在：{feature_tif}")
+    if not weights_path.exists():
+        raise FileNotFoundError(f"模型权重不存在：{weights_path}")
+
+    if out_path is None:
+        out_path = N4_CLASSIFY_DIR / (
+            f"classify_{period}_{model}_{samples_version}.tif"
+        )
+    out_path = Path(out_path)
+
+    logger.info("读取特征堆栈 %s", feature_tif)
+    stack = load_feature_stack(period)
+    norm_stats = load_norm_stats(
+        NORM_STATS_DIR / f"norm_stats_{period}.json", period, NORM_STATS_DIR,
+    )
+    norm_stack = normalize_stack(stack, norm_stats)
+
+    model = build_model(model_name)
+    state = torch.load(weights_path, map_location="cpu")
+    model.load_state_dict(state)
+
+    logger.info("整图推理：%s，形状 %s", model_name, norm_stack.shape)
+    pred_map = predict_array(model, norm_stack, batch_size=batch_size, device=device)
+
+    if apply_boundary:
+        pred_map = apply_boundary_mask(pred_map, feature_tif)
+
+    if mask_feature_nodata:
+        n_before = int((pred_map > 0).sum())
+        pred_map = apply_feature_nodata_mask(pred_map, stack)
+        n_after = int((pred_map > 0).sum())
+        logger.info("特征 NoData 掩膜：有效像元 %d → %d（剔除 %d）",
+                    n_before, n_after, n_before - n_after)
+
+    write_prediction_raster(pred_map, feature_tif, out_path)
+    valid = pred_map > 0
+    logger.info(
+        "写出 %s：有效像元 %d，类别分布 %s",
+        out_path, int(valid.sum()),
+        {int(k): int(v) for k, v in zip(*np.unique(pred_map[valid], return_counts=True))},
+    )
+    return out_path
+
+
+# ============================================================
 # 冒烟自检（纯断言、无输出；完整用例见 tests/test_infer.py）
+# 无参数直接运行 = 冒烟；带 --period/--model = 正式推理
 # ============================================================
 if __name__ == "__main__":
-    from src.dl.models.cnn import SimpleCNN
-    from src.dl.data_patch import make_fake_feature_stack
+    import argparse
 
-    # 假全图：故意不被 patch_size 整除，测试边界补齐
-    H, W = 60, 80
-    stack = make_fake_feature_stack(height=H, width=W)
-    model = SimpleCNN()
-    model.eval()
+    parser = argparse.ArgumentParser(description="N4 整图推理")
+    parser.add_argument("--period", choices=["1992", "2021"])
+    parser.add_argument("--model", choices=["cnn", "vit", "transformer"])
+    parser.add_argument("--samples-version", default="v1_B")
+    parser.add_argument("--batch-size", type=int, default=256)
+    parser.add_argument("--no-boundary", action="store_true")
+    parser.add_argument("--out", default=None)
+    args = parser.parse_args()
 
-    pred = sliding_infer(model, stack, patch_size=PATCH_SIZE, stride=PATCH_SIZE)
-    assert pred.shape == (H, W), f"shape 不对: {pred.shape} != ({H}, {W})"
-    assert pred.min() >= 1 and pred.max() <= N_CLASSES, "预测值越界"
+    if args.period or args.model:
+        if not (args.period and args.model):
+            parser.error("必须同时提供 --period 和 --model")
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+        predict_raster(
+            args.period, args.model, args.samples_version,
+            out_path=args.out, batch_size=args.batch_size,
+            apply_boundary=not args.no_boundary,
+        )
+    else:
+        from src.dl.data_patch import make_fake_feature_stack
+        from src.dl.models.cnn import SimpleCNN
 
-    pred2 = sliding_infer_center(model, stack, patch_size=PATCH_SIZE,
-                                 stride=PATCH_SIZE // 2)
-    assert pred2.shape == (H, W)
-    assert (pred2 > 0).all(), "中心点模式应填充全部像元"
+        # 假全图：故意不被 patch_size 整除，测试边界补齐
+        H, W = 60, 80
+        stack = make_fake_feature_stack(height=H, width=W)
+        model = SimpleCNN()
+        model.eval()
+
+        pred = sliding_infer(model, stack, patch_size=PATCH_SIZE, stride=PATCH_SIZE)
+        assert pred.shape == (H, W), f"shape 不对: {pred.shape} != ({H}, {W})"
+        assert pred.min() >= 1 and pred.max() <= N_CLASSES, "预测值越界"
+
+        pred2 = sliding_infer_center(model, stack, patch_size=PATCH_SIZE,
+                                     stride=PATCH_SIZE // 2)
+        assert pred2.shape == (H, W)
+        assert (pred2 > 0).all(), "中心点模式应填充全部像元"
+
+        pred3 = predict_array(model, stack, batch_size=64, device=torch.device("cpu"))
+        assert pred3.shape == (H, W)
+        assert pred3.min() >= 1 and pred3.max() <= N_CLASSES

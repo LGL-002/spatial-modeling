@@ -13,8 +13,16 @@ import pytest
 import torch
 
 from src.dl.constants import N_CHANNELS, N_CLASSES, PATCH_SIZE
-from src.dl.data_patch import make_fake_feature_stack
-from src.dl.infer import align_to_reference, sliding_infer, sliding_infer_center
+from src.dl.data_patch import extract_patch, make_fake_feature_stack
+from src.dl.infer import (
+    align_to_reference,
+    apply_feature_nodata_mask,
+    normalize_stack,
+    predict_array,
+    sliding_infer,
+    sliding_infer_center,
+    write_prediction_raster,
+)
 from src.dl.models.cnn import SimpleCNN
 
 CPU = torch.device("cpu")
@@ -111,6 +119,109 @@ def test_align_to_reference_keeps_shape():
 
     assert out.shape == pred.shape
     np.testing.assert_array_equal(out, pred)
+
+
+# ------------------------------------------------------------
+# N4 整图推理
+# ------------------------------------------------------------
+@pytest.mark.parametrize("height,width", [(13, 17), (9, 9)])
+def test_predict_array_shape_and_center_match(model, height, width):
+    stack = make_fake_feature_stack(height=height, width=width)
+    pred = predict_array(model, stack, batch_size=64, device=CPU)
+
+    assert pred.shape == (height, width)
+    assert pred.dtype == np.int64
+    assert pred.min() >= 1 and pred.max() <= N_CLASSES
+
+    cy, cx = height // 2, width // 2
+    patch = extract_patch(stack, cy, cx)
+    with torch.no_grad():
+        expected = int(model(torch.from_numpy(patch[None])).argmax(1).item()) + 1
+    assert pred[cy, cx] == expected
+
+
+def test_normalize_stack_fills_invalid_values():
+    stack = np.zeros((N_CHANNELS, 5, 5), dtype="float32")
+    stack[:, 0, 0] = -9999.0
+    stack[:, 1, 1] = np.nan
+    stats = {"vmin": [0.0] * N_CHANNELS, "vmax": [1.0] * N_CHANNELS}
+
+    out = normalize_stack(stack, stats)
+
+    assert np.isfinite(out).all()
+    assert out.min() >= 0.0 and out.max() <= 1.0
+    assert float(out[:, 0, 0].sum()) == pytest.approx(0.0)
+
+
+def test_write_prediction_raster_roundtrip(tmp_path):
+    rasterio = pytest.importorskip("rasterio")
+    from rasterio.transform import from_origin
+
+    ref = tmp_path / "ref.tif"
+    # 不显式写 crs：本机 PROJ 数据库与 rasterio 存在版本冲突，
+    # 新建 EPSG 码会触发 proj.db 查找；CRS 复制逻辑由真实推理跑覆盖。
+    profile = {
+        "driver": "GTiff", "height": 6, "width": 7, "count": N_CHANNELS,
+        "dtype": "float32", "transform": from_origin(0, 1000, 10, 10),
+        "nodata": -9999.0,
+    }
+    with rasterio.open(ref, "w", **profile) as dst:
+        dst.write(np.zeros((N_CHANNELS, 6, 7), dtype="float32"))
+
+    pred = (np.arange(42).reshape(6, 7) % N_CLASSES + 1).astype("int64")
+    out = write_prediction_raster(pred, ref, tmp_path / "pred.tif")
+
+    with rasterio.open(out) as src:
+        assert src.count == 1
+        assert src.dtypes[0] == "uint8"
+        assert src.nodata == 0
+        np.testing.assert_array_equal(src.read(1), pred.astype("uint8"))
+
+
+# ---------- apply_feature_nodata_mask ----------
+def test_apply_feature_nodata_mask_masks_nodata_and_nan():
+    stack = np.ones((3, 2, 2), dtype="float32")
+    stack[0, 0, 0] = -9999.0       # 任一波段 <= -9000 → 无效
+    stack[1, 0, 1] = np.nan        # 非有限 → 无效
+    pred = np.array([[1, 2], [3, 4]], dtype="int64")
+    out = apply_feature_nodata_mask(pred, stack)
+    assert out[0, 0] == 0 and out[0, 1] == 0
+    assert out[1, 0] == 3 and out[1, 1] == 4  # 有效像元不变
+    assert out.dtype == pred.dtype
+
+
+def test_apply_feature_nodata_mask_all_valid_unchanged():
+    stack = np.full((2, 3, 3), 0.5, dtype="float32")
+    pred = np.ones((3, 3), dtype="int64")
+    out = apply_feature_nodata_mask(pred, stack)
+    np.testing.assert_array_equal(out, pred)
+    # 原 pred 不被修改
+    assert (pred == 1).all()
+
+
+def test_apply_feature_nodata_mask_custom_threshold():
+    stack = np.full((1, 1, 2), -5000.0, dtype="float32")
+    pred = np.array([[7, 8]], dtype="int64")
+    # 默认阈值 -9000：-5000 有效
+    out = apply_feature_nodata_mask(pred, stack)
+    assert out[0, 0] == 7 and out[0, 1] == 8
+    # 自定义阈值 -4000：-5000 无效
+    out2 = apply_feature_nodata_mask(pred, stack, nodata_value=-4000.0)
+    assert out2[0, 0] == 0 and out2[0, 1] == 0
+
+
+def test_apply_feature_nodata_mask_shape_mismatch_raises():
+    stack = np.ones((3, 2, 2), dtype="float32")
+    pred = np.ones((3, 3), dtype="int64")
+    with pytest.raises(ValueError, match="不一致"):
+        apply_feature_nodata_mask(pred, stack)
+
+
+def test_apply_feature_nodata_mask_non_3d_stack_raises():
+    stack = np.ones((2, 2), dtype="float32")
+    pred = np.ones((2, 2), dtype="int64")
+    with pytest.raises(ValueError, match="3 维"):
+        apply_feature_nodata_mask(pred, stack)
 
 
 if __name__ == "__main__":

@@ -4,6 +4,122 @@
 
 ---
 
+## 2026-12-09 · N4 v2.1 文档口径修正（按成员A 评审 5 项反馈，不重训）
+
+**触发**：成员A v2 评审提出 5 项文档/口径问题。原则：只改文档与生成器，不重训、不覆盖 v2 模型产物。
+
+**逐条落实**：
+1. 8 份 `run_config.json`（workspace `log/N4_v2/` + 包内 `train_log/`）的 `inner_split` 由 `E:\...` 绝对路径 → 相对路径 `inner_split/inner_split_{period}_v1_B.csv`。
+2. 8 份 `model_card.md` 的「样本版本 v2_B」→ 区分「样本版本（加载）v1_B」与「产物标注版本 v2_B」；同步修正 `runner.py` 生成器（`_write_model_card` 增 `sample_version` 参数、`run_config.inner_split` 写相对路径），重跑不复现。
+3. `ReadMe_N4_v2_B.txt` §一 明确《交付清单_MD5.txt》为官方文件清单；`docs/handoff/N4/readme_n4_v2_B.txt` 为同源副本。
+4. ReadMe 补写 v1 取代说明：v1 为验证集早停选最佳 epoch 口径，已被 v2 官方单次评价取代，v1 仅作历史记录，N5 以 v2 为准。
+5. 统一签署表述（ReadMe §七 与 交付说明 §七 均为「B 已签署、A 待签、B 不代签 A 栏」）与训练记录路径（工作区 `log/N4_v2/` ↔ 包内 `train_log/`）。
+
+**结果**：4 权重 + 4 栅格 + 9 精度 CSV 共 17 个模型产物 MD5 与 v2 完全一致（逐文件核验）；仅 8 run_config + 8 model_card + 3 文档文本变更。《交付清单_MD5.txt》已重算为 v2.1（63 登记 + 清单 = 64，计数=实际）。桌面新增修正版文件夹 `C:\Users\MR\Desktop\N4_交付包_v2.1_B_2026-12-09\`（原 v2 文件夹保持不动，未覆盖；模型产物字节不变）。全量 pytest 进行中（生成器改动需确认不破坏既有用例）。留痕：`progress/task-N4-v2.md` v2.1 小节。未代签、未 git commit/push。
+
+---
+
+## 2026-12-09 · N4 v2 整改重跑（CNN / ViT，内层划分 + 2021 NoData 修复）
+
+**任务**：按成员A《N4收尾任务清单 v1》重做 N4 v2 交付：官方 train 336 点分层 8:2 → inner_train/inner_val（seed=42），inner_val 仅早停、官方 valid 144 点只评一次；修复 v1 2021 分类栅格边界内 ~10,794 个特征 -9999 像元被错误分类的问题；全部 v2_B 命名不覆盖 v1；ReadMe + MD5 清单文件数与实际一致。
+
+**动作**：
+- 新建 `src/dl/inner_split.py`（纯函数，分层划分 + 零交集断言）+ `tests/test_inner_split.py`（20 用例）。
+- 改造 `runner._run_core`：v2 路径 inner_train 训练、inner_val 早停，新增独立 `official_loader` 专供最终评价；解耦 `sample_version`（加载）/ `samples_version`（标注）。
+- `infer.py` 新增 `apply_feature_nodata_mask`（任一波段 ≤ -9000 或非有限 → 0），`predict_raster` 加 `mask_feature_nodata`，在边界掩膜后叠加；`tests/test_infer.py` 补 5 用例。
+- 新建 `scripts/run_n4_v2.py` 一键编排：生成 inner_split → 4 组训练 → 4 幅推理 → modelCompare → 复算断言。
+- 修复首跑失败：`samples_*_v2_B.csv` 是 texture_sampling 对照变体，与官方 v1_B 点集完全不相交（overlap=0），原用 v2_B 加载导致 inner_split 掩膜为空 → 改为加载 v1_B、标注 v2_B。
+
+**结果**（已发生，可核验）：
+- 官方 valid（n=144，仅评一次）：1992 CNN OA=0.6667/K=0.5556；1992 ViT OA=0.6736/K=0.5648；2021 CNN OA=0.9514/K=0.9352；2021 ViT OA=0.9861/K=0.9815。1992 如实报告未达标，2021 达目标线。
+- NoData 修复：1992 v1=v2=621,849（差 0）；2021 v1 2,487,385 → v2 2,476,591（差 10,794，与 A 指出数量吻合）。
+- 独立复算：predictions.csv ↔ accuracyReport ↔ metrics.json official_valid_* 三方逐点一致；`pytest tests -q` → 292 passed / 4 skipped（既有 267 未破坏）。
+
+**产物**：`docs/N4_交付包_v2_B_2026-12-09/`（64 文件：model 4 + classify 4 + accuracy 9 + train_log 40 + norm_stats 2 + inner_split 2 + 3 份文档），MD5 清单脚本遍历生成、计数=实际；工作区 `docs/handoff/N4/readme_n4_v2_B.txt`。留痕：`progress/task-N4-v2.md`。v1 原件未触碰；未代签、未 git commit/push。
+
+---
+
+## 2026-12-07 · A-S5 1992 过渡带独立核查抽样框生成（执行完成，待 A 判读）
+
+**任务**：按方案 A 启动 1992 精度不足的独立核查，先生成过渡带抽样框，再打包到桌面交成员 A 人工判读。不改动 N1—N4 任何锁定产物与标签。
+
+**动作**：
+- `infer.py` 新增 `predict_probability_array`，返回 softmax prob_map / margin_map / pred_map，与硬分类同源。
+- 新建纯函数模块 `src/dl/as5_frame.py`（numpy only）：过渡带掩膜、分歧掩膜、候选池构建、stratum 分配、近点排除、最小间距分层抽样。
+- 新建 `tests/test_as5_frame.py`（28 用例，正常/边界/异常，seed=42）。
+- 新建编排脚本 `scripts/build_as5_sampling_frame.py`：CNN+ViT 对 1992 特征堆栈推理 softmax → 候选池（prob_urban∈[0.4,0.7] 且 margin<0.2，或两模型分歧；排除高置信水域）→ 剔除距 480 样本 <100 m（cKDTree + cdist 双校验）→ 分层抽样 urban30/cropland30/other20，层内 200 m、跨层 100 m 下限 → 写栅格/CSV/速览图/ReadMe → 复制桌面。
+- 修复两个 bug：(1) cKDTree keep 取反（`~np.isinf` 应为 `np.isinf`），首跑候选排除后为 0；加不一致即抛错的硬校验。(2) 跨层两点 94.87 m，加跨层 100 m 全局间距下限。
+
+**结果**（已发生，可核验）：候选池 272,740 → 排除后 264,264 → 选中 80（urban 30 / cropland 30 / other 20）；全局最近邻 268.3 m，距 480 样本最近 127.3 m；栅格 CRS=UTM 48N、30 m、nodata=0。`pytest tests -q` → 267 passed / 4 skipped。
+
+**产物**：工作区 `result/as5/A-S5_sampling_frame_v1_B/` 与桌面 `C:\Users\MR\Desktop\A-S5_sampling_frame_v1_B\`（逐文件一致）：`as5_sampling_frame_1992_v1_B.csv`（80 点主交付物）、`as5_candidate_pool_1992_v1_B.csv`（264,264 行候选全量）、`as5_summary_1992_v1_B.json`、4 张概率/间隔栅格、`transition_mask_1992.tif`、`quicklook_1992.png`、`README.txt`。留痕：`progress/task-A-S5.md`。
+
+**未做**：未执行 git commit/push；未改动锁定数据；未用验证集调参；未编造 A 的判读结果与置信区间（由 A 人工完成后回填）。
+
+---
+
+## 2026-12-07 · N4 最终重跑：命名更正 + 数据增强 + 类别加权（执行完成）
+
+**任务**：依据 N4 启动口径与 N3→N4 交接 ReadMe 权威命名，彻底完成 N4，得到最终结果。
+
+**动作**：
+- 命名裁定：交付物统一规范名为 cnn / vit（transformer 仅作代码内别名），分类栅格改为 `classify_{period}_{model}_v1_B.tif`（去掉 `_model_` 中缀）；清理全部旧命名产物后重生成。
+- `runner.py` 增加 `normalize_model_name` / `augment_batch`（随机水平/垂直翻转 + 90° 旋转，仅训练集）/ `compute_class_weights`（逆频率）；`run_n4` 启用增强与类别加权，配置落盘 `run_config.json`。
+- `infer.py` 与 `scripts/run_n4_models.py` 支持 vit 别名与规范命名；`--model` 可选 cnn / vit / transformer。
+- 同步更新测试：新增 vit 别名、增强可复现性、类别加权、规范命名契约用例。
+
+**结果**（v1_B valid n=144，seed=42，验证集仅评一次）：
+- 1992 CNN OA=0.701389 / Kappa=0.601852；1992 ViT OA=0.729167 / Kappa=0.638889（未达达标线，受 30 m 较粗分辨率限制，误差集中于城镇—耕地混淆）。
+- 2021 CNN OA=0.958333 / Kappa=0.944444；2021 ViT OA=0.979167 / Kappa=0.972222（均达目标线）。
+
+**验证**：`pytest tests -q` → 239 passed / 4 skipped；4 份栅格 CRS=UTM zone 48N、分辨率 1992=30 m / 2021=15 m、nodata=0、类别仅 1—4、有效像元 621,849 / 2,487,385，与行政边界面积一致。
+
+**产物**：`result/classify/model_{cnn|vit}_{period}_v1_B.pt`、`result/classify/classify_{period}_{cnn|vit}_v1_B.tif`、`result/accuracy/{accuracyReport,confusionMatrix}_{period}_{cnn|vit}_v1_B.csv` + `modelCompare_N4_v1_B.csv`、`log/N4/{cnn|vit}_{period}/`，以及更新后的 `progress/task-N4-dl-models.md` / `docs/handoff/N4/readme_n4_v1_B.txt` / `src/dl/model_card.md`。
+
+**未做**：未执行 git commit/push/tag；未改动 N1/N2 锁定数据；未用验证集调参；1992 城镇限制转 A-S5；五模型对比与 N4 签收留待 N5 / 双方确认。
+
+---
+
+## 2026-12-06 · N4 CNN / Transformer 正式训练与整图推理（首次，已被 12-07 重跑取代）
+
+**任务**：按 N4 节点要求，以 N1 特征堆栈 + N2 样本 v1_B 完成 CNN 与 Transformer 两期训练、验证与整图推理。
+
+**动作**：
+- `runner.py` 增加 `build_model` 与 `run_n4`：统一 CNN/TinyViT 训练入口，权重 → `result/classify/`、精度 → `result/accuracy/`、训练记录 → `log/N4/`。
+- `infer.py` 增加 `predict_array`（逐像元向量化滑窗）、`apply_boundary_mask`（按行政边界裁剪）与 `write_prediction_raster`（EPSG:32648 GeoTIFF）。
+- 新增 `scripts/run_n4_models.py` 训练驱动；`python -m src.dl.infer --period/--model` 支持正式推理。
+- 同步补充 `test_runner.py` / `test_infer.py` 用例，修复混淆矩阵 CSV 的 class 0 行列错位（改为 A 侧 0—4 + 合计口径）。
+
+**结果**（v1_B valid n=144，seed=42）：
+- 1992 CNN OA=0.666667 / Kappa=0.555556；1992 Transformer OA=0.673611 / Kappa=0.564815（均未达达标线，主要误差为城镇—耕地混淆）。
+- 2021 CNN OA=0.972222 / Kappa=0.962963；2021 Transformer OA=0.986111 / Kappa=0.981481（均达目标线）。
+
+**验证**：`pytest tests -q` → 231 passed / 4 skipped；4 份推理栅格 CRS、transform、行列数与参考 TIFF 一致，nodata=0；有效像元数与行政边界面积（559.66 km²）一致。
+
+**产物**：`result/classify/model_{cnn|transformer}_{period}_v1_B.pt`、`result/classify/classify_{period}_model_{cnn|transformer}_v1_B.tif`、`result/accuracy/{accuracyReport,confusionMatrix}_{period}_{model}_v1_B.csv`、`result/accuracy/modelCompare_N4_v1_B.csv`、`log/N4/`、`progress/task-N4-dl-models.md`、`docs/handoff/N4/readme_n4_v1_B.txt`。
+
+**未做**：未执行 `git commit/push/tag`；未改动 N1 特征堆栈与 N2 样本原件；五模型对比与 N4 交接签收留待 N5/双方确认。
+
+---
+
+## 2026-12-06 · N3 签收与 1992 城镇类限制留痕（B 侧）
+
+**任务**：依据 A-S4 v1 与 1992 复核辅助包，完成 N3 树模型签收、12 个城镇—耕地混淆点判读与已知限制记录。
+
+**动作**：
+- 对判读包 6 个 ReadMe 列名文件实算 MD5，全部一致（accuracyReport / confusionMatrix / featureImportance / validationPredictions / misclassified / errorSummary）。
+- 按 B 评估路径连接 `review_1992_v1_B.csv`，核对 `final_label`、特征签名与 30 m 影像切片，完成 12 点判读；结论为村镇—农田过渡带混合像元/光谱重叠，非批量标签错误。
+- 归档两份 ReadMe 至 `docs/handoff/N3/` 并完成 B 侧电子签署；新建 `N3-签收_成员B_唐磊_2026-12-06.md`。
+- 处理决定：不补点、不发 samples v2；不修改 valid 标签、不针对验证集调参；1992 城镇 UA=71.4% 记为已知限制，限制转 A-S5 独立核查。
+
+**结果**：N3 签收结论“有条件接收”；1992 RF OA=0.819444、Kappa=0.759259 达目标线，城镇 UA=0.714286 低于 75% 类级门槛。
+
+**待办（A 侧）**：确认签收记录并在 A 侧 `task-A-S4.md` 勾选；确认后打 N3 tag；按 A-S5 独立核查方案执行；第 6 次纪要由双方确认后固化。
+
+**未做**：未执行 `git commit/push/tag`；未改动 N2 v1 样本与 A-S4 v1 原件。
+
+---
+
 ## 2026-12-03 · N2-texsample 采样层空间纹理对照实验（执行完成）
 
 **任务**：按 `N2-texsample-guidance.md` 与执行计划，回应老师「采样层未使用空间纹理」的意见，完成控制变量对照实验、v2 数据集与报告。

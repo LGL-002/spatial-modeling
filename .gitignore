@@ -7,6 +7,10 @@ result/
 *.dbf
 *.prj
 
+# 深度学习权重（AGENTS §三 规则5：.pt 不进 Git，按命名交付到 result/classify/）
+*.pt
+*.pth
+
 # Python
 __pycache__/
 *.pyc
