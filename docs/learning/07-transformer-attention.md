@@ -2,13 +2,14 @@
 
 > CNN 只看**局部**（3×3 窗口），堆很多层才能"看到"远处。
 > Transformer 让块内**任意两个位置直接对话**，一次就拿到全局关系。
-> 对应代码：[models/transformer.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py)
+> 对应代码：[models/transformer.py](../../src/dl/models/transformer.py)
 
 ---
 
 ## 1. 为什么要它：CNN 的盲区
 
-建成区常常是**条带状**（沿道路延伸）或**大片连续**（整个街区）。3×3 卷积一次只能看 3 米级范围，要靠堆深才能覆盖，容易"只见树木不见森林"。
+建成区常常是**条带状**（沿道路延伸）或**大片连续**（整个街区）。3×3 卷积一次只看 3 个像元，
+按分辨率换算约 90 m（1992 期 30 m）或 45 m（2021 期 15 m），要靠堆深才能覆盖，容易"只见树木不见森林"。
 
 自注意力的做法：9×9 块里，让每个位置去"打量"块内所有其他位置，学出"我和谁关系密切"。于是"整条街都是建成区"这种长程模式能一次被捕捉。这正是方案 2.2.2 说的"深度学习进阶模型检验传统模型上限"。
 
@@ -16,7 +17,7 @@
 
 ## 2. 第一步：把图像切成 token（patch embedding）
 
-**对应代码**：[transformer.py#L52-L54#L52-L54#L52-L54#L52-L54](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L52-L54)（`self.proj = nn.Conv2d(in_channels, dim, kernel_size=patch_size, stride=patch_size)`）
+**对应代码**：[transformer.py#L52-L54](../../src/dl/models/transformer.py#L81-L83)（`self.proj = nn.Conv2d(in_channels, dim, kernel_size=patch_size, stride=patch_size)`）
 
 ```python
 self.proj = nn.Conv2d(in_channels, dim, kernel_size=patch_size, stride=patch_size)
@@ -38,7 +39,7 @@ self.proj = nn.Conv2d(in_channels, dim, kernel_size=patch_size, stride=patch_siz
 
 ## 3. 第二步：CLS token + 位置编码
 
-**对应代码**：[transformer.py#L58-L67#L58-L67#L58-L67#L58-L67](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L58-L67)（`pos_embed` 在 L58、`cls_token` 在 L64、`trunc_normal_` 初始化在 L66-L67）
+**对应代码**：[transformer.py#L92-L106](../../src/dl/models/transformer.py#L92-L106)（`pos_embed` 在 L92-L98、`cls_token` 在 L105-L106、`trunc_normal_` 初始化在 L98/L106）
 
 ```python
 self.pos_embed = nn.Parameter(torch.zeros(1, n_tokens + 1, dim))   # 10 个位置
@@ -60,7 +61,7 @@ self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))              # 1 个汇总
 
 ## 4. 第三步：自注意力到底在算什么
 
-`nn.TransformerEncoderLayer`（[transformer.py#L68-L74#L68-L74#L68-L74#L68-L74](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L68-L74)）内部的核心是：
+`nn.TransformerEncoderLayer`（[transformer.py#L118-L127](../../src/dl/models/transformer.py#L118-L127)）内部的核心是：
 
 ```
 每个 token 生成三个向量：Query(我在找什么) / Key(我是什么) / Value(我能提供什么)
@@ -82,7 +83,7 @@ self.cls_token = nn.Parameter(torch.zeros(1, 1, dim))              # 1 个汇总
 
 ## 5. 第四步：Encoder 堆叠 + 分类头
 
-**对应代码**：[transformer.py#L68-L79#L68-L79#L68-L79#L68-L79](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L68-L79)（`encoder_layer` 在 L68、`blocks` 在 L75、`head` 在 L79）
+**对应代码**：[transformer.py#L118-L136](../../src/dl/models/transformer.py#L118-L136)（`encoder_layer` 在 L118、`blocks` 在 L127、`head` 在 L136）
 
 ```python
 encoder_layer = nn.TransformerEncoderLayer(
@@ -98,7 +99,7 @@ self.head = nn.Linear(dim, n_classes)
 
 **多头（nhead=4）**：相当于 4 个人分别从不同角度开会——有人关注"纹理相似"，有人关注"亮度相似"——最后合并。比单头更丰富，参数几乎不增加。
 
-**最后只取 `tokens[:, 0]`**（[transformer.py#L109#L109#L109#L109](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L109)）：0 号就是 CLS token，它已经汇总了全局信息，经过 `Linear(64→4)` 得到 4 个类别分数。位置编码的加法在 [L102](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/transformer.py#L102)（`t = t + self.pos_embed`）。
+**最后只取 `tokens[:, 0]`**（[transformer.py#L182](../../src/dl/models/transformer.py#L182)）：0 号就是 CLS token，它已经汇总了全局信息，经过 `Linear(64→4)` 得到 4 个类别分数。位置编码的加法在 [L175](../../src/dl/models/transformer.py#L175)（`tokens = tokens + self.pos_embed`）。
 
 完整数据流：
 

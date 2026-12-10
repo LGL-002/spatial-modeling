@@ -1,146 +1,139 @@
-# 09 · 推理与拼接：把一块块预测拼回一张图
+# 09 · 推理与拼接：把模型变成一张分类图
 
-> 模型只认 9×9 的小块（约定 r5），但你要的是一整幅龙泉驿区的分类图。
-> 本篇讲**滑窗推理 → 拼接 → 栅格对齐**这条链路。
-> 对应代码：[infer.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py)
+> 模型只认 9×9 的小块，但你要的是一整幅龙泉驿区的分类图。
+> 本篇讲正式链路：**逐像元滑窗推理 → 边界掩膜 → 特征 NoData 掩膜 → 写出 GeoTIFF**。
+> 对应代码：[infer.py](../../src/dl/infer.py)。
 
 ---
 
-## 1. 整体思路
+## 1. 整体链路
 
 ```
 特征堆栈 (14, H, W)
-   ↓ 以每个位置为中心切 9×9 块
-一批批喂给模型 → 每块得到 1 个类别
-   ↓ 写回对应位置
+   ↓ 逐期 Min-Max 归一化（-9999/NaN 先填 vmin）
+归一化堆栈 (14, H, W)
+   ↓ 以每个像元为中心切 9×9，分批前向
+每像元 4 个概率 → argmax → +1
 预测图 (H, W)，取值 1/2/3/4
-   ↓ 加坐标系、裁剪到行政边界（待 A 数据）
-GeoTIFF（EPSG:32648）
+   ↓ 行政边界掩膜（边界外置 0）
+   ↓ 特征 NoData 掩膜（任一波段无效则置 0）
+GeoTIFF（EPSG:32648，uint8，nodata=0）
 ```
 
 核心矛盾：模型要"块"，地图要"整幅"。滑窗就是连接两者的桥。
 
+**正式入口**：[infer.py#L463-L532](../../src/dl/infer.py#L463-L532)（`predict_raster`）
+负责把上面五步串起来，默认产物 `result/classify/classify_{period}_{model}_{version}.tif`。
+
 ---
 
-## 2. 滑窗：`stride` 决定重叠
+## 2. 逐像元推理：`sliding_window_view` 而不是双层循环
 
-**对应代码**：[infer.py#L21-L89](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py#L21-L89)（`sliding_infer`，滑窗循环在 [L55-L57](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py#L55-L57)）
+**对应代码**：[infer.py#L274-L330](../../src/dl/infer.py#L274-L330)（`predict_array`）
 
 ```python
-for y in range(0, H, stride):
-    for x in range(0, W, stride):
-        patch_corners.append((y, x))
+padded = np.pad(norm_stack, ((0, 0), (half, half), (half, half)),
+                mode="constant", constant_values=0.0)
+windows = sliding_window_view(padded, (patch_size, patch_size), axis=(1, 2))
+...
+batch = windows[:, rows, cols].transpose(1, 0, 2, 3)
+preds = model(tensor).argmax(dim=1).cpu().numpy()
+pred_map[rows, cols] = preds + 1
 ```
 
-| 参数 | 含义 | 例子（H=W=100，patch=9） |
-|---|---|---|
-| `patch_size` | 每块多大 | 9 |
-| `stride` | 每次移动多远 | 9 → 不重叠，约 12×12=144 块 |
-| | | 4 → 重叠 5 个像元，块数变 4 倍多 |
+三个要点：
 
-**为什么可以重叠**：重叠区的像元会被多个块预测，取"后写覆盖"（或投票）。重叠能减少"块边界处的割裂感"——因为块边缘的预测往往不如中心可靠（中心像元有完整邻域，边缘像元有一半是 padding）。
+1. **先补边**（half=4），保证最边上的像元也能取到完整 9×9 窗口；
+   归一化后 `vmin → 0`，所以补 0 等价于"无信息"。
+2. `sliding_window_view` 只生成**视图**，不物化 `(H*W, 14, 9, 9)` 的巨大数组；
+   每批再用 fancy indexing 取 `(C, n, p, p)` 并转置成 `(n, C, p, p)`。
+3. `argmax(dim=1) + 1` 把 0~3 转回业务编码 1~4。**忘了 +1，整幅图会整体错一位。**
 
-**为什么默认不重叠**：速度快、实现简单，骨架阶段够用。真实出图时建议改成 `stride = patch_size // 2`（本项目已提供 `sliding_infer_center` 支持这种模式）。
+> 为什么不用双层循环逐块写回？早期骨架 `sliding_infer` 是"按块写回、后写覆盖"，
+> 块边界处预测不一致。正式口径改为**每个像元独立取中心块**，不存在重叠覆盖问题。
 
 ---
 
-## 3. 批量推理：为什么要凑一批
+## 3. 概率面与置信间隔（可选）
 
-**对应代码**：[infer.py#L59-L78](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py#L59-L78)（批量循环，`np.stack` 在 L74、`argmax` 在 L78）
+**对应代码**：[infer.py#L333-L384](../../src/dl/infer.py#L333-L384)（`predict_probability_array`）
 
 ```python
-batch_size = 32
-for start in range(0, n_total, batch_size):
-    corners = patch_corners[start:start + batch_size]
-    batch_patches = [extract_patch(stack, cy, cx, patch_size) for cy, cx in corners]
-    batch_tensor = torch.from_numpy(np.stack(batch_patches)).to(device)
-    logits = model(batch_tensor)                       # (n, 4)
-    preds = logits.argmax(dim=1).cpu().numpy()         # (n,) 0-based
+probs = F.softmax(model(tensor), dim=1)
+pred_map = prob_map.argmax(axis=0) + 1
+sorted_p = np.sort(prob_map, axis=0)
+margin_map = sorted_p[-1] - sorted_p[-2]      # top1 - top2
 ```
 
-三个细节：
-
-1. **`np.stack`** 把 32 个 `(14,9,9)` 叠成 `(32,14,9,9)`，一次前向算 32 块，GPU 利用率高。
-2. **`.cpu().numpy()`**：GPU 上的张量不能直接转 numpy，必须先搬回 CPU。
-3. **`argmax(dim=1)`**：在"类别"这一维取最大值的下标，得到 0~3。
-
-整幅 200×200 大约 23×23=529 块，只需 17 个批次（batch=32）。
+`margin` 越小说明模型越犹豫，可用于挑"可疑图斑"做人工复核，也用于 A-S5 的抽样框
+（`result/as5/`）。它与 `predict_array` 共用同一套滑窗与归一化，保证概率与硬分类同源。
 
 ---
 
-## 4. 写回：`pred + 1` 与边界裁剪
+## 4. 两层掩膜：边界与特征 NoData
 
-**对应代码**：[infer.py#L82-L87](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py#L82-L87)
+### 4.1 行政边界掩膜
+
+**对应代码**：[infer.py#L387-L416](../../src/dl/infer.py#L387-L416)（`apply_boundary_mask`）
 
 ```python
-class_code = pred + 1                     # 0-based → 业务编码 1~4
-y_end = min(cy + patch_size, H)           # 防止写越界
-x_end = min(cx + patch_size, W)
-pred_map[cy:y_end, cx:x_end] = class_code
+inside = rasterio.features.geometry_mask(
+    gdf.geometry, out_shape=pred_map.shape,
+    transform=transform, invert=True, all_touched=False)
+out[~inside] = 0
 ```
 
-- **`pred + 1`** 是最容易漏的一步。模型输出 `0,1,2,3`，而项目约定 `1 城镇 / 2 植被 / 3 耕地 / 4 水域`。忘了加 1，整幅图会整体错一位。
-- **`min(..., H)`**：最后一块可能超出图边界（比如 H=60，从 54 开始切 9 会到 63，已经越界）。裁剪后只写图内 6 行，其余在推理时由 padding 补 0 参与计算。
+边界外不是"别的地物"，而是"不研究"，所以置 0（未分类/NoData），不能当成某个类别统计。
 
----
+### 4.2 特征 NoData 掩膜（v2 的关键修复）
 
-## 5. 中心点模式与"空洞填充"
-
-**对应代码**：[infer.py#L92-L162](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py#L92-L162)（`sliding_infer_center`；空洞填充 `distance_transform_edt` 在 [L155-L160](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py#L155-L160)）
-
-以中心点为单位时，只往 `pred_map[cy, cx]` 写一个像元，于是**大部分像元没被写过（值为 0）**。解决办法：
+**对应代码**：[infer.py#L419-L439](../../src/dl/infer.py#L419-L439)（`apply_feature_nodata_mask`）
 
 ```python
-uncovered = pred_map == 0
-distance, indices = distance_transform_edt(uncovered, return_indices=True)
-pred_map[uncovered] = pred_map[tuple(indices[:, uncovered])]
+finite = np.isfinite(stack).all(axis=0)
+below = (stack <= nodata_value).any(axis=0)     # 默认 -9000
+out[below | ~finite] = 0
 ```
 
-`distance_transform_edt` 计算"每个空洞到最近的有值像元的距离和下标"，然后把最近的值复制过来（最近邻插值）。效果：图上不会出现大片 0，视觉和统计上都合理。
+为什么必须加这一层：v1 中 2021 期边界内约 **10,794 个**特征堆栈 -9999 像元，
+归一化时被填成 `vmin`（即 0），模型仍会给它们一个"看起来正常"的类别。
+v2 在预测后把这些像元明确置 0，避免"无数据被当成有数据"。
+1992 期没有这个问题。
 
-> 注意：`0` 在本项目语义里是"未分类/NoData"，所以"填充前先判断哪些是空洞"是必要的，不能直接把 0 当类别。
+> 顺序不能反：先边界、后特征，最后一起写盘。掩膜只改输出值，不重新推理。
 
 ---
 
-## 6. 栅格对齐：从数组到 GeoTIFF
+## 5. 栅格对齐：从数组到 GeoTIFF
 
-**对应代码**：[infer.py#L168-L202](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py#L168-L202)（当前是 TODO 骨架）
+**对应代码**：[infer.py#L442-L460](../../src/dl/infer.py#L442-L460)（`write_prediction_raster`）
 
-一个 numpy 数组 `(H, W)` 只是数字，**不含任何地理信息**。要变成能和行政边界叠合的图，必须补三样：
+```python
+with rasterio.open(reference_tif) as src:
+    profile = src.profile.copy()
+profile.update(driver="GTiff", count=1, dtype="uint8", nodata=0, compress="lzw")
+with rasterio.open(out_path, "w", **profile) as dst:
+    dst.write(pred_map.astype("uint8"), 1)
+```
+
+一个 numpy 数组只是数字，**不含任何地理信息**。要能和行政边界叠合，必须继承三样：
 
 | 要素 | 作用 | 从哪来 |
 |---|---|---|
-| `transform`（仿射变换） | 定义"第 (0,0) 个像元的左上角在地球上的坐标"和像元大小 | A 交付的特征堆栈 TIFF |
-| `crs` | 坐标系，本项目锁定 **EPSG:32648**（UTM 48N） | 同上 |
-| `nodata` | 无效值，本项目约定 0 | 项目约定 |
+| `transform`（仿射变换） | 定义第 (0,0) 像元左上角的地理坐标与像元大小 | 参考特征堆栈 TIFF |
+| `crs` | 坐标系，本项目锁定 **EPSG:32648** | 同上 |
+| `nodata` | 无效值，本项目输出约定 **0** | 项目约定 |
 
-标准写法（待数据到位后启用）：
+**易错点**：数组第 0 行对应图像最上面（北），而地理 y 轴向上为正，所以 `transform.e` 是负数。
 
-```python
-with rasterio.open(ref_tif) as src:
-    profile = src.profile.copy()
-    profile.update(dtype="uint8", count=1, compress="lzw")
-    with rasterio.open(out_tif, "w", **profile) as dst:
-        dst.write(pred_map.astype("uint8"), 1)
-```
-
-然后按行政边界裁剪：
-
-```python
-boundary = gpd.read_file("data/raw/longquanyi_boundary_v1.shp")
-with rasterio.open(out_tif) as src:
-    clipped, clipped_transform = rasterio.mask.mask(src, boundary.geometry, crop=True)
-```
-
-**为什么必须对齐**：GIS 里两张图能不能叠合，取决于坐标原点和像元大小是否一致。1992 期 30m、2021 期 15m，两期**分辨率不同**，做变化检测前必须先重采样到同一网格。
-
-**易错点**：数组的第 0 行对应**图像最上面**（北），而地理坐标 y 轴向上为正。`transform` 里的 `e`（y 方向像元大小）通常是**负数**，就是这个原因。
+**两期分辨率不同**：1992 期 30 m、2021 期 15 m。做变化检测前必须先重采样到同一网格，
+不能直接把两张不同分辨率的图逐像元相减。
 
 ---
 
-## 7. 精度指标：拼完之后怎么评
+## 6. 精度指标：拼完之后怎么评
 
-拼接完成后，用 A 的样本标签和预测值算混淆矩阵：
+拼接完成不等于可信，必须用官方 valid 的 144 个点算混淆矩阵：
 
 | 指标 | 含义 | 本项目线 |
 |---|---|---|
@@ -149,7 +142,29 @@ with rasterio.open(out_tif) as src:
 | PA / UA | 每类的生产者/用户精度 | 分档看 |
 | F1 | PA 与 UA 的调和平均 | 分档看 |
 
-这一步属于 N5 任务，本篇只交代"预测图出来后要干什么"。
+指标计算在 [metrics.py](../../src/dl/metrics.py)，五模型对比属于 N5；
+本轮 N5 v1 复核已完成数值与 MD5 检查，签署状态以 `docs/handoff/N5/` 记录为准。
+
+---
+
+## 7. 怎么跑、怎么验
+
+```powershell
+# 冒烟：假图 60×80，验证形状、值域、全覆盖（不打印，只断言）
+python -m src.dl.infer
+
+# 正式单组推理（v2 权重）
+python -m src.dl.infer --period 2021 --model vit --samples-version v2_B
+
+# 用例：形状、取值、掩膜、GeoTIFF 往返
+pytest tests/test_infer.py -v
+```
+
+写出后建议核对三件事：
+
+1. `CRS = EPSG:32648`、与街道边界叠合无偏移；
+2. 类别码只出现 1/2/3/4 与 0；
+3. 2021 v2 有效像元比 v1 少约 10,794（`scripts/run_n4_v2.py::compare_effective_pixels` 会打印）。
 
 ---
 
@@ -158,51 +173,28 @@ with rasterio.open(out_tif) as src:
 | 坑 | 症状 | 解法 |
 |---|---|---|
 | 忘 `pred + 1` | 类别整体偏一位，城镇变植被 | 写回时统一加 1 |
-| GPU 张量直接 `.numpy()` | `Can't call numpy() on Tensor that requires grad` | 先 `.cpu()` 再 `.detach().numpy()` |
-| 写回越界 | `IndexError` 或尾部被覆盖 | `min(y+size, H)` 裁剪 |
+| GPU 张量直接 `.numpy()` | `Can't call numpy() on Tensor that requires grad` | 先 `.cpu()`（并在 `no_grad` 下） |
 | 把 0 当类别统计 | 精度虚低 | 先识别空洞/NoData |
 | 忘 `model.eval()` | 结果带随机性 | 推理前切 eval 模式 |
-| 直接输出数组不带 transform | QGIS 打开位置错乱 | 必须写 GeoTIFF 并继承参考 transform |
+| 不叠特征 NoData 掩膜 | 2021 有效像元虚高约 1 万 | 用 `mask_feature_nodata=True` |
+| 只输出数组不带 transform | QGIS 打开位置错乱 | 继承参考 TIFF 的 profile |
 | 两期分辨率不一致就做变化检测 | 像元对不上 | 先重采样到同一网格 |
-
----
-
-## 动手练习
-
-1. 跑冒烟块与用例：
-
-```powershell
-python -m src.dl.infer         # 纯断言、无输出
-pytest tests/test_infer.py -v  # 覆盖形状、取值范围、全图无空洞、非法输入
-```
-
-预期：`(14, 60, 80)` → 预测图 `(60, 80)`，全部像元都有类别（1..4），两种滑窗模式都通过。
-
-2. 观察重叠带来的差异：把 `sliding_infer` 的 `stride` 从 9 改成 4，看块数变化（打印 `n_total` 即可）。
-
-3. 验证 `argmax` 与 `+1`：
-
-```python
-import torch
-logits = torch.tensor([[0.1, 0.2, 0.7, 0.0]])   # 第 2 号（0-based）分数最高
-print(logits.argmax(1).item() + 1)              # 3 → 耕地
-```
-
-4. 思考题：如果 `H=12`、`patch=9`，从 `y=9` 开始的那一块只有 3 行在图内，模型看到的是"3 行真实 + 6 行补 0"。这样预测可靠吗？可以怎么改？（提示：滑窗起点不要超过 `H - patch_size`，或改用中心点模式）
 
 ---
 
 ## 全流程回顾
 
-至此六篇串起来就是完整链路：
+把 04—09 串起来就是完整链路：
 
 ```
-01 Python 写法 → 02 邻域块 (C,H,W) → 03 CNN / 04 ViT → 05 训练早停 → 06 推理拼接
+04 Python 写法 → 05 邻域块 (C,H,W) → 06 CNN → 07 ViT
+   → 08 训练/内层早停 → 09 推理/掩膜/出图
 ```
 
-数据到位后你只需改两处：
+数据与模型都已就位，真正需要改的只有两类东西：
 
-1. [data_patch.py#L130](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L130) 的 `load_feature_stack` 与 [data_patch.py#L170](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L170) 的 `load_samples`（替换假数据源）；
-2. 训练时的数据划分换成 `stratify` 分层。
+1. 换期次或换模型：改 `--period` / `--model`，不要改代码；
+2. 换样本版本做对照实验：用 `--samples-version v2_B`（纹理采样对照），
+   但**不能与官方 v1 样本混训**，二者点集不相交。
 
-其余代码（模型、训练循环、推理拼接）**不需要改动**——这就是"骨架先跑通"的意义。
+其余代码（模型、训练循环、推理与掩膜）不需要动——这就是"骨架先跑通、再逐步填实"的意义。

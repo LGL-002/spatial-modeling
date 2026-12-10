@@ -45,6 +45,9 @@ E:\MiniForge\envs\spatial-modeling\python.exe -m pytest tests/test_sampling.py t
 
 > 规范：`src/` 内不用 `print` 打印中间结果验证，验证一律用 `assert`；核心函数必须在 `tests/test_{模块名}.py` 有对应用例。
 
+> 说明：上面 `src.dl.train` 的冒烟块走**假数据**，只用于验证训练循环本身；
+> 正式两期训练入口是 `scripts/run_n4_v2.py`（内层划分 + 官方 valid 单次评价），见 08 篇。
+
 ---
 
 ## 二、阶段与篇目映射（先看这张表）
@@ -54,7 +57,7 @@ E:\MiniForge\envs\spatial-modeling\python.exe -m pytest tests/test_sampling.py t
 | N1     | 影像预处理、Brovey 融合、14 维特征堆栈 | 成员A  | `data/processed/`、`data/feature/`        | 无（GEE 侧，含 `src/gee/gee_init.py`） |
 | N2     | 样本工程：采样 → 标注 → 检验 → 定稿 | 成员B  | `data/sample/samples/{期}/samples_*_v1_B.*` | **01—03**                         |
 | N3     | RF / XGBoost / Stacking                | 成员A  | `result/classify/`、`result/accuracy/`    | 无（A 侧）                               |
-| N4     | CNN / Transformer 训练与推理           | 成员B  | 模型权重、两期分类栅格                        | **04—09**                         |
+| N4     | CNN / Transformer 训练与推理           | 成员B  | 模型权重、两期分类栅格、inner_split 清单      | **04—09**                         |
 | N5—N7 | 精度对比、统计、专题图、报告           | 双方   | `result/`、报告                             | 09 后半（拼接与叠合）                    |
 
 > 完整可执行的操作顺序（含"哪一步要等 A 交接"）见 [项目复现演示步骤](../项目复现演示步骤.md)。
@@ -79,7 +82,7 @@ E:\MiniForge\envs\spatial-modeling\python.exe -m pytest tests/test_sampling.py t
 | [05](05-numpy-tensor.md)          | **NumPy 数组与张量**        | `(14, 9, 9)` 到底怎么读？邻域块是怎么切出来的               | `src/dl/data_patch.py`         | ⭐⭐     |
 | [06](06-pytorch-cnn.md)           | **PyTorch 机制 + 卷积网络** | 卷积、池化、全连接是什么？`nn.Module` 怎么组织              | `src/dl/models/cnn.py`         | ⭐⭐⭐   |
 | [07](07-transformer-attention.md) | **Transformer 与自注意力**  | 不用卷积的网络怎么"看"图？token 是什么                        | `src/dl/models/transformer.py` | ⭐⭐⭐⭐ |
-| [08](08-training-earlystop.md)    | **训练 / 验证 / 早停**      | 模型怎么"学"？为什么要验证集和早停                            | `src/dl/train.py`              | ⭐⭐⭐   |
+| [08](08-training-earlystop.md)    | **训练 / 验证 / 早停**      | 模型怎么"学"？为什么要内层验证集和早停                        | `src/dl/runner.py`、`src/dl/inner_split.py` | ⭐⭐⭐   |
 | [09](09-inference-mosaic.md)      | **推理与拼接**              | 一块块预测完，怎么拼回整张图并和坐标系对齐                    | `src/dl/infer.py`              | ⭐⭐⭐   |
 
 ### 分类逻辑
@@ -190,7 +193,7 @@ E:\MiniForge\envs\spatial-modeling\python.exe -m pytest tests/test_sampling.py t
 8. 9×9 经过两层 2×2 池化，特征图变成几乘几？为什么全连接层写死 `64*2*2`？
 9. 模型输出 4 个数，怎样变成 1/2/3/4 的类别编码？
 10. 训练里那五行 `zero_grad → forward → loss → backward → step` 各干什么？
-11. 早停的 `patience=3` 意味着什么？
+11. 早停的 `patience=10` 意味着什么？inner_val 与官方 valid 在 v2 口径里各承担什么角色？
 12. 拼接时为什么 `stride` 小于 `patch_size` 就会有重叠？重叠区谁覆盖谁？
 
 答不上来就回到对应篇章，别急着往后看。

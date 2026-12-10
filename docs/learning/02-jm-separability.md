@@ -17,13 +17,13 @@
 - 距离小 → 两类重叠严重，要在答辩和报告里提前解释原因（比如 1992 期 30 m 分辨率下植被与耕地）。
 
 本项目选的是 Jeffries–Matusita（JM）距离，它在遥感分类文献里是类间可分性的常规指标，
-实现只有一个文件：[jm.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py)。
+实现只有一个文件：[jm.py](../../src/sample/jm.py)。
 
 ---
 
 ## 2. 直觉：把每类想象成一朵"高维云"
 
-**对应代码**：[jm.py#L30-L49](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L30-L49)
+**对应代码**：[jm.py#L30-L49](../../src/sample/jm.py#L30-L49)
 
 每个样本点是 14 维空间中的一个点，同一类的一群点聚成一朵云。云有两个统计特征：
 
@@ -42,7 +42,7 @@ JM 的前身 Bhattacharyya 距离（简称 B）正是把这两件事各写成一
 
 ## 3. Bhattacharyya 距离：公式两项逐行拆
 
-**对应代码**：[jm.py#L59-L83](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L59-L83)
+**对应代码**：[jm.py#L59-L83](../../src/sample/jm.py#L59-L83)
 
 公式（两类各自服从多元正态分布的假设下）：
 
@@ -82,7 +82,7 @@ term2 = 0.5 * float(logdet_sp - 0.5 * (logdet_s1 + logdet_s2))
 
 ## 4. 两个数值稳定处理：ridge 与 slogdet
 
-**对应代码**：[jm.py#L62-L67](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L62-L67)
+**对应代码**：[jm.py#L62-L67](../../src/sample/jm.py#L62-L67)
 
 ```python
 s1 = np.atleast_2d(np.cov(X1, rowvar=False))
@@ -98,13 +98,13 @@ s1 = s1 + ridge
 
 这是工程上的标准做法，叫 ridge / Tikhonov 正则。面试或答辩被问"协方差奇异怎么办"，
 答"对角加边 + slogdet 防下溢"就是满分。另外整个计算包在 `try/except LinAlgError` 里，
-真的数值崩了回退 0 而不是让整个流程挂掉（[jm.py#L70-L82](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L70-L82)）。
+真的数值崩了回退 0 而不是让整个流程挂掉（[jm.py#L70-L82](../../src/sample/jm.py#L70-L82)）。
 
 ---
 
 ## 5. 从 B 到 JM：为什么还要再做一次变换
 
-**对应代码**：[jm.py#L86-L94](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L86-L94)
+**对应代码**：[jm.py#L86-L94](../../src/sample/jm.py#L86-L94)
 
 ```python
 def jm_distance(X1, X2, reg=1e-6):
@@ -123,26 +123,26 @@ B 没有上界，而分类问题更关心"可分性的边际收益"：当两类�
 
 > 记忆点：JM 是"封顶的 Bhattacharyya"。值域恒为 `[0, √2]`，所以跨项目、跨期次都能横向比较。
 > 冒烟块用两组合成数据验证两端：均值差 5σ 的两类 JM>1.4，同分布两类 JM<0.5，
-> 见 [jm.py#L184-L197](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L184-L197)。
+> 见 [jm.py#L184-L197](../../src/sample/jm.py#L184-L197)。
 
 ---
 
 ## 6. 多类矩阵：4 类为什么是 6 个类对
 
-**对应代码**：[jm.py#L100-L140](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L100-L140)
+**对应代码**：[jm.py#L100-L140](../../src/sample/jm.py#L100-L140)
 
 四个类别两两组合数是 C(4,2) = 4×3/2 = **6**。`jm_matrix` 先按标签把样本分组，
 再双重循环只算 `i < j` 的类对，结果存进字典 `{(1,2): 值, (1,3): 值, ...}`，
 同时返回每类样本数 `counts`。
 
 防御逻辑：任一类样本少于 2 个直接 `ValueError`——一个点连协方差都无法估计。
-驱动脚本 [n2_jm_test.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/scripts/n2_jm_test.py)
+驱动脚本 [n2_jm_test.py](../../scripts/n2_jm_test.py)
 把字典落成两份 CSV：
 
 - `jm_pairs_*.csv`：6 行类对明细，含 `jm` 原值与 `jm_over_sqrt2`（除以 √2 的归一化值，方便比较）；
 - `jm_matrix_*.csv`：4×4 对称矩阵，对角线 0，贴报告直接用。
 
-**本项目的关键口径：只报告、不判定**（[jm.py#L9-L11](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L9-L11)）。
+**本项目的关键口径：只报告、不判定**（[jm.py#L9-L11](../../src/sample/jm.py#L9-L11)）。
 项目没有定义 JM 通过阈值，所以不套用文献里"≥1.9 为优"这类经验线（那是变换前 TD 距离的口径，
 混用会出错）。实测 1992 期植被-耕地 JM=0.918、2021 期升到 1.409，陈述事实与物理原因
 （30 m 混合像元、物候相近），不擅自下"合格/不合格"结论。
@@ -151,7 +151,7 @@ B 没有上界，而分类问题更关心"可分性的边际收益"：当两类�
 
 ## 7. 特征从哪来：`rasterio.sample` 按点取值
 
-**对应代码**：[jm.py#L146-L178](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/sample/jm.py#L146-L178)
+**对应代码**：[jm.py#L146-L178](../../src/sample/jm.py#L146-L178)
 
 JM 的输入 `(N, 14)` 特征矩阵不是现成文件，而是拿定稿点的投影坐标回特征堆栈上"采"出来的：
 
@@ -164,17 +164,17 @@ with rasterio.open(tif_path) as src:
 
 1. 单点时返回一维，代码里 `reshape(1, -1)` 统一成二维；
 2. 取完立刻校验波段数等于 `len(BAND_ORDER)`（14），不符直接报错，防止特征堆栈版本错配。
-   这个异常有专门测试 [test_extract_features_band_count_mismatch](file:///e:/develop/engineering_pratice/program/spatial-modeling/tests/test_jm.py#L71-L83)，
+   这个异常有专门测试 [test_extract_features_band_count_mismatch](../../tests/test_jm.py#L71-L83)，
    用临时 3 波段 tif 构造出错场景，不依赖真实数据。
 
-驱动脚本还会把含 -9999/NaN 的点剔掉再算（[n2_jm_test.py#L95-L99](file:///e:/develop/engineering_pratice/program/spatial-modeling/scripts/n2_jm_test.py#L95-L99)），
+驱动脚本还会把含 -9999/NaN 的点剔掉再算（[n2_jm_test.py#L95-L99](../../scripts/n2_jm_test.py#L95-L99)），
 属于第二道防御——理论上 07 篇的掩膜已经排除了它们。
 
 ---
 
 ## 8. 测试怎么证明公式实现对了
 
-**对应代码**：[test_jm.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/tests/test_jm.py)
+**对应代码**：[test_jm.py](../../tests/test_jm.py)
 
 数学函数没法用一个"标准答案"测，这里用**性质测试**代替数值核对：
 

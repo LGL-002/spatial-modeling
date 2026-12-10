@@ -7,7 +7,7 @@
 
 ## 1. 模块与包：`from src.dl.constants import ...`
 
-**对应代码**：[__init__.py#L7-L28](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/__init__.py#L7-L28)（统一导出）、[constants.py#L11-L46](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/constants.py#L11-L46)（全部常量）
+**对应代码**：[__init__.py#L7-L28](../../src/dl/__init__.py#L7-L28)（统一导出）、[constants.py#L11-L46](../../src/dl/constants.py#L11-L46)（全部常量）
 
 Python 里一个 `.py` 文件就是一个**模块**，一个带 `__init__.py` 的文件夹就是一个**包**。
 
@@ -21,7 +21,7 @@ src/
       cnn.py
 ```
 
-`constants.py` 里定义 `PATCH_SIZE = 15` 之后，别的文件这样用它：
+`constants.py` 里定义 `PATCH_SIZE = 9` 之后，别的文件这样用它：
 
 ```python
 from src.dl.constants import PATCH_SIZE   # 只拿一个
@@ -35,7 +35,7 @@ from src.dl.constants import PATCH_SIZE   # 只拿一个
 
 ## 2. 类型标注：`def f(x: int = 3) -> int`
 
-**对应代码**：[data_patch.py#L24-L41](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L24-L41)（`make_fake_feature_stack` 的函数签名）
+**对应代码**：[data_patch.py#L24-L41](../../src/dl/data_patch.py#L24-L41)（`make_fake_feature_stack` 的函数签名）
 
 ```python
 def make_fake_feature_stack(height: int = 200, width: int = 200,
@@ -65,7 +65,7 @@ def make_fake_feature_stack(height: int = 200, width: int = 200,
 ## 3. 默认参数与关键字调用
 
 ```python
-extract_patch(stack, cy, cx)                 # 用默认 size=PATCH_SIZE(15)
+extract_patch(stack, cy, cx)                 # 用默认 size=PATCH_SIZE(9)
 extract_patch(stack, cy, cx, size=21)        # 显式指定 21
 ```
 
@@ -75,7 +75,7 @@ extract_patch(stack, cy, cx, size=21)        # 显式指定 21
 
 ## 4. `assert`：跑不通就立刻停
 
-**对应代码**：[data_patch.py#L223](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L223)（自测块里的断言）
+**对应代码**：[data_patch.py#L264-L280](../../src/dl/data_patch.py#L264-L280)（自测块里的断言）
 
 ```python
 assert stack.shape == (N_CHANNELS, 200, 200), "假数据 shape 不对"
@@ -87,13 +87,13 @@ assert stack.shape == (N_CHANNELS, 200, 200), "假数据 shape 不对"
 
 ---
 
-## 5. `raise`：明确告诉调用者"这里还没做/这里不能用"
+## 5. `raise`：明确告诉调用者"这里不能用"
 
-**对应代码**：[data_patch.py#L130-L167](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L130-L167)（`load_feature_stack` 里的 `ValueError` 与 `NotImplementedError`）
+**对应代码**：[data_patch.py#L146-L181](../../src/dl/data_patch.py#L146-L181)（`load_feature_stack` 里的 `ValueError` 与 `FileNotFoundError`）
 
 ```python
 raise ValueError(f"period must be '1992' or '2021', got '{period}'")
-raise NotImplementedError("真实数据加载待 A 交付后实现")
+raise FileNotFoundError(f"真实特征堆栈不存在：{tif_path}")
 ```
 
 两种异常的区别：
@@ -101,15 +101,15 @@ raise NotImplementedError("真实数据加载待 A 交付后实现")
 | 异常                    | 什么时候用                                             |
 | ----------------------- | ------------------------------------------------------ |
 | `ValueError`          | 调用者传了非法值（比如 period 写成 `"1990"`）        |
-| `NotImplementedError` | 功能还没写，**故意**占位。真实数据一行注释待启用 |
+| `FileNotFoundError`   | 路径约定正确，但数据文件没就位                         |
 
-这就是"预留接口"的实现方式：函数签名先立起来、调用方代码不用改，等 A 交付数据后再补几行。
+这就是"边界校验"的实现方式：函数签名先立起来，参数与文件在入口处校验，错误在离原因最近的地方爆出来。
 
 ---
 
 ## 6. `if __name__ == "__main__":`：文件既能被 import，也能单独运行
 
-**对应代码**：[cnn.py#L77-L96](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L77-L96)（`__main__` 自测块）
+**对应代码**：[cnn.py#L128-L137](../../src/dl/models/cnn.py#L128-L137)（`__main__` 自测块）
 
 ```python
 if __name__ == "__main__":
@@ -142,7 +142,7 @@ print(f"Epoch {epoch:3d}/{epochs}")    # :3d 占 3 字符宽，右对齐
 
 ## 8. `pathlib`：路径不要用字符串拼
 
-**对应代码**：[data_patch.py#L148-L152](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L148-L152)
+**对应代码**：[data_patch.py#L164-L181](../../src/dl/data_patch.py#L164-L181)
 
 ```python
 path_map = {
@@ -177,11 +177,11 @@ class_code = pred + 1
 
 ## 10. `from __future__ import annotations` 与 `Optional`
 
-**对应代码**：[train.py#L9](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/train.py#L9)（typing 导入）、[train.py#L169](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/train.py#L169)（`device` 参数声明）
+**对应代码**：[dataset.py#L11-L19](../../src/dl/dataset.py#L11-L19)（typing 导入 `Optional`，用于 `PatchDataset` 的可选参数）
 
 ```python
-from typing import Tuple, List, Optional
-device: Optional[torch.device] = None   # 可能是 torch.device，也可能是 None
+from typing import Optional
+norm_stats: Optional[dict] = None   # 可能是 dict，也可能是 None
 ```
 
 `Optional[X]` 就是 `X 或 None`。看到它就知道"这个参数可以不传"。
@@ -190,7 +190,7 @@ device: Optional[torch.device] = None   # 可能是 torch.device，也可能是 
 
 ## 动手练习
 
-1. 打开 [constants.py#L13](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/constants.py#L13)，把 `PATCH_SIZE` 临时改成 11，再跑 `pytest tests/test_data_patch.py -v`。观察哪些用例仍然通过、哪些（比如"补 0 个数 32 / 56"）失败——这说明常量与用例是联动的，改常量必须同步改用例。**改完改回 9**。
+1. 打开 [constants.py#L13](../../src/dl/constants.py#L13)，把 `PATCH_SIZE` 临时改成 11，再跑 `pytest tests/test_data_patch.py -v`。观察哪些用例仍然通过、哪些（比如"补 0 个数 32 / 56"）失败——这说明常量与用例是联动的，改常量必须同步改用例。**改完改回 9**。
 2. 在 `python` 交互里执行：
 
 ```python

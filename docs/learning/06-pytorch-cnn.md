@@ -1,7 +1,7 @@
 # 06 · PyTorch 机制与卷积网络（CNN）
 
 > 本篇讲两件事：**PyTorch 是怎么组织一个模型的**，**卷积到底在算什么**。
-> 对应代码：[modelsX/cnn.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py)
+> 对应代码：[models/cnn.py](../../src/dl/models/cnn.py)
 
 ---
 
@@ -26,7 +26,7 @@ x = torch.from_numpy(patch[None])   # ndarray (14,9,9) → Tensor (1,14,9,9)
 
 ## 2. `nn.Module`：所有模型的父类
 
-**对应代码**：[cnn.py#L15-L66](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L15-L66)（`SimpleCNN` 类，含 `__init__` 与 `forward`）
+**对应代码**：[cnn.py#L26-L117](../../src/dl/models/cnn.py#L26-L117)（`SimpleCNN` 类，含 `__init__` 与 `forward`）
 
 ```python
 class SimpleCNN(nn.Module):
@@ -59,7 +59,7 @@ x = self.conv1(x); x = self.relu1(x); x = self.pool1(x) ...
 
 ## 3. 卷积：3×3 的滑动放大镜
 
-**对应代码**：[cnn.py#L34-L41](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L34-L41)（`features` 卷积块，第一个 `Conv2d` 在 L35）
+**对应代码**：[cnn.py#L46-L73](../../src/dl/models/cnn.py#L46-L73)（`features` 卷积块，第一个 `Conv2d` 在 L56）
 
 ```python
 nn.Conv2d(in_channels, 32, kernel_size=3, padding=1)
@@ -90,7 +90,7 @@ H_out = (H_in + 2*padding - kernel_size) / stride + 1
 
 ## 4. ReLU、MaxPool、Flatten、Linear
 
-**对应代码**：[cnn.py#L47-L52](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L47-L52)（`classifier` 分类头，`Linear(64*2*2, 64)` 在 L49）
+**对应代码**：[cnn.py#L78-L92](../../src/dl/models/cnn.py#L78-L92)（`classifier` 分类头，`Linear(64*2*2, 64)` 在 L86）
 
 | 层           | 代码                   | 作用                         | 一句话记忆                               |
 | ------------ | ---------------------- | ---------------------------- | ---------------------------------------- |
@@ -118,7 +118,7 @@ Linear(64→4)    → (4,)            4 个类别分数 = logits
 
 ## 5. 输出 4 个数字怎么变成类别
 
-**对应代码**：[cnn.py#L54-L66](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L54-L66)（`forward` 返回 4 维 logits）
+**对应代码**：[cnn.py#L94-L117](../../src/dl/models/cnn.py#L94-L117)（`forward` 返回 4 维 logits）
 
 `forward` 返回的是 **logits**（原始分数，可能是负数、可大可小），不是概率。
 
@@ -129,7 +129,7 @@ Linear(64→4)    → (4,)            4 个类别分数 = logits
 
 ## 6. 参数量：39,268 是怎么来的
 
-**对应代码**：[cnn.py#L69-L71](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L69-L71)
+**对应代码**：[cnn.py#L120-L122](../../src/dl/models/cnn.py#L120-L122)
 
 ```python
 def count_parameters(model):
@@ -152,7 +152,7 @@ def count_parameters(model):
 
 ## 7. 自测怎么跑
 
-**对应代码**：[cnn.py#L78-L88](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/models/cnn.py#L78-L88)（`__main__` 冒烟块）
+**对应代码**：[cnn.py#L128-L137](../../src/dl/models/cnn.py#L128-L137)（`__main__` 冒烟块）
 
 ```powershell
 python -m src.dl.models.cnn      # 纯断言，通过即退出码 0、无输出

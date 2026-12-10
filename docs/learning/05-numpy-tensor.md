@@ -1,7 +1,7 @@
 # 05 · NumPy 数组与张量：先把 `(14, 9, 9)` 读明白
 
 > 深度学习的输入永远是"一堆数排成多维表格"。读懂 shape（形状），就懂了一半。
-> 本篇对应文件：[data_patch.py](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py)
+> 本篇对应文件：[data_patch.py](../../src/dl/data_patch.py)
 
 ---
 
@@ -17,13 +17,15 @@
 
 **本项目铁律：通道在前 `(C, H, W)`**，不是 `(H, W, C)`。这来自 PyTorch 的约定（后面 03 会讲）。两期数据必须一致，否则模型无法复用。
 
-**为什么是 14 个通道**（[constants.py#L15-L28](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/constants.py#L15-L28)：`N_CHANNELS` 与 `BAND_ORDER`）：
+**为什么是 14 个通道**（[constants.py#L13-L35](../../src/dl/constants.py#L13-L35)：`N_CHANNELS` 与 `BAND_ORDER`）：
 
 | 通道区间      | 内容                           | 为什么需要                                           |
 | ------------- | ------------------------------ | ---------------------------------------------------- |
 | 0~5（6 个）   | blue/green/red/nir/swir1/swir2 | 不同地物对不同波段的反射率不同，这是最基础的光谱信息 |
-| 6~9（4 个）   | NDVI / NDWI / MNDWI / NDBI     | 把波段算成"指数"，放大植被/水体/建成区的差异         |
+| 6~9（4 个）   | NDVI / NDWI / NDBI / MNDWI     | 把波段算成"指数"，放大植被/水体/建成区的差异         |
 | 10~13（4 个） | GLCM 对比度/熵/同质性/方差     | 纹理，刻画"这块地是规则的还是破碎的"                 |
+
+> 索引 8 是 NDBI、索引 9 是 MNDWI（A 交付 tif 的 `descriptions` 实测顺序，已由 `tests/test_constants.py` 防回归）。
 
 > 一个像元有 14 个数，一个 9×9 邻域块就有 14×9×9 = 1134 个数。这就是深度模型的输入量。
 
@@ -31,7 +33,7 @@
 
 ## 2. 生成假数据：`np.random` + 固定种子
 
-**对应代码**：[data_patch.py#L24-L41](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L24-L41)（`make_fake_feature_stack`）
+**对应代码**：[data_patch.py#L24-L41](../../src/dl/data_patch.py#L24-L41)（`make_fake_feature_stack`）
 
 ```python
 def make_fake_feature_stack(height=200, width=200, n_channels=N_CHANNELS, seed=RANDOM_STATE):
@@ -70,14 +72,14 @@ patch[:, i, j] = stack[:, y, x]
 
 ## 4. 邻域块截取：为什么要双循环 + padding
 
-**对应代码**：[data_patch.py#L73-L88](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L73-L88)（`extract_patch`）
+**对应代码**：[data_patch.py#L73-L88](../../src/dl/data_patch.py#L73-L88)（`extract_patch`）
 
 ```python
 def extract_patch(stack, cy, cx, size=PATCH_SIZE):
     _, H, W = stack.shape          # 下划线 = 不要通道数，只取高宽
-    half = size // 2               # 15 // 2 = 7（整除，向下取整）
+    half = size // 2               # 9 // 2 = 4（整除，向下取整）
     patch = np.zeros((stack.shape[0], size, size), dtype="float32")   # 先全填 0
-    for i, dy in enumerate(range(-half, half + 1)):      # -7..+7 共 15 个
+    for i, dy in enumerate(range(-half, half + 1)):      # -4..+4 共 9 个
         for j, dx in enumerate(range(-half, half + 1)):
             y, x = cy + dy, cx + dx
             if 0 <= y < H and 0 <= x < W:                # 只在图内才取值
@@ -88,11 +90,15 @@ def extract_patch(stack, cy, cx, size=PATCH_SIZE):
 分四步理解：
 
 1. **`half = size // 2 = 4`**：中心点左右各取 4 个，加上自己 = 9 个。
-2. **先建一个全 0 的 9×9 画布**（`np.zeros`）。0 在这里表示"没有数据"（NoData）。
+2. **先建一个全 0 的 9×9 画布**（`np.zeros`）。在这条工具函数里 0 表示"没有数据"。
 3. **双循环遍历 9×9 个相对位置**：`dy, dx` 是相对中心的偏移，`i, j` 是在 patch 里的位置。
 4. **`if 0 <= y < H and 0 <= x < W`**：越界的像元不写，保持 0。这就是 **padding（补边）**。
 
 **为什么必须 padding**：样本点可能落在图的最边上（比如 `cy=2`），周围 4 圈有一部分在图外。若不 padding 就得丢弃这些样本，样本本来就少，丢不起。实测 `(2, 2)` 补 448 个 0，`(0, 0)` 补 784 个，图中央则补 0。
+
+> 注意区分两套实现：`data_patch.extract_patch` 用 0 补边（纯工具函数、便于单测）；
+> 正式训练的 `dataset.PatchDataset` 用 NaN 补边，再与 -9999 一起填 `vmin`——
+> 因为 0 是真实的反射率下限，无法与"无效"区分。
 
 > 直觉：就像给一张纸镶白边，保证"以任意一点为中心的 9×9 窗口"都能取到。
 
@@ -100,7 +106,7 @@ def extract_patch(stack, cy, cx, size=PATCH_SIZE):
 
 ## 5. 批量截取：`np.stack` 把 N 个块叠成 N 维
 
-**对应代码**：[data_patch.py#L106-L124](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L106-L124)（`extract_patches_batch`）
+**对应代码**：[data_patch.py#L106-L124](../../src/dl/data_patch.py#L106-L124)（`extract_patches_batch`）
 
 ```python
 patches = np.zeros((n, stack.shape[0], size, size), dtype="float32")
@@ -117,7 +123,7 @@ for idx in range(n):
 
 ## 6. 坐标与标签：`np.column_stack` 和 1-based 编码
 
-**对应代码**：[data_patch.py#L44-L67](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/data_patch.py#L44-L67)（`make_fake_samples`）
+**对应代码**：[data_patch.py#L44-L67](../../src/dl/data_patch.py#L44-L67)（`make_fake_samples`）
 
 ```python
 coords = np.column_stack([rng.randint(0, height, n), rng.randint(0, width, n)])   # (N,2)
@@ -126,7 +132,7 @@ labels = rng.randint(1, n_classes + 1, n).astype("int64")                       
 
 - `np.column_stack` 把两个一维数组按列拼成 `(N, 2)`，每行 `[cy, cx]`。
 - `rng.randint(1, 5, n)` 的**上界不含**：取 1、2、3、4，正好对应 `CLASS_MAP` 的 1 城镇 / 2 植被 / 3 耕地 / 4 水域。
-- ⚠️ 注意这里标签是 **1 起**（业务编码），而 PyTorch 的交叉熵损失要求 **0 起**。中间转换发生在 [train.py#L39-L41](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/train.py#L39-L41)（假数据 `self.labels = self.rng.randint(0, N_CLASSES, n)` 直接生成 0-based）和 [infer.py#L83](file:///e:/develop/engineering_pratice/program/spatial-modeling/src/dl/infer.py#L83)（`pred + 1` 转回业务编码）。这是本项目最容易搞混的一处，务必记住。
+- ⚠️ 注意这里标签是 **1 起**（业务编码），而 PyTorch 的交叉熵损失要求 **0 起**。中间转换发生在 [dataset.py#L137-L138](../../src/dl/dataset.py#L137-L138)（`labels_0based = labels_raw - 1`）和 [infer.py#L328](../../src/dl/infer.py#L328)（`preds + 1` 转回业务编码）。这是本项目最容易搞混的一处，务必记住。
 
 ---
 
