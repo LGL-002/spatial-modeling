@@ -1,0 +1,87 @@
+{
+  "manifest": {
+    "matched": 8,
+    "mismatches": []
+  },
+  "periods": {
+    "1992": {
+      "period": "1992",
+      "raster_check": {
+        "crs_wkt_head": "PROJCS[\"WGS 84 / UTM zone 48N\",GEOGCS[\"WGS 84\",DATUM[\"World ",
+        "epsg_resolved": null,
+        "crs_semantic_utm48n": true,
+        "crs_equals_stack": true,
+        "width": 1005,
+        "height": 955,
+        "count": 1,
+        "dtype": "uint8",
+        "nodata": 0.0,
+        "transform_matches_stack": true
+      },
+      "class_codes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "valid_pixels": 621849,
+      "counts": [
+        337926,
+        157334,
+        234599,
+        213323,
+        16593
+      ],
+      "feature_nodata_pixels": 335102,
+      "feature_nodata_leak": 0,
+      "boundary_outside_nonzero": 0,
+      "inside_valid_pixels": 621849,
+      "point_check": {
+        "n": 144,
+        "matches": 144,
+        "mismatches": 0
+      }
+    },
+    "2021": {
+      "period": "2021",
+      "raster_check": {
+        "crs_wkt_head": "PROJCS[\"WGS 84 / UTM zone 48N\",GEOGCS[\"WGS 84\",DATUM[\"World ",
+        "epsg_resolved": null,
+        "crs_semantic_utm48n": true,
+        "crs_equals_stack": true,
+        "width": 2010,
+        "height": 1909,
+        "count": 1,
+        "dtype": "uint8",
+        "nodata": 0.0,
+        "transform_matches_stack": true
+      },
+      "class_codes": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "valid_pixels": 2476591,
+      "counts": [
+        1360499,
+        833126,
+        1018639,
+        562195,
+        62631
+      ],
+      "feature_nodata_pixels": 1355022,
+      "feature_nodata_leak": 0,
+      "boundary_outside_nonzero": 0,
+      "inside_valid_pixels": 2476591,
+      "point_check": {
+        "n": 144,
+        "matches": 144,
+        "mismatches": 0
+      }
+    }
+  },
+  "conclusion": "三项检查全部通过"
+}
