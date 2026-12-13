@@ -1,5 +1,205 @@
 # 执行历史（按时间倒序）
 
+## 2026-12-13　N6 v1.1 复核并签收
+
+- 收到成员B `交接包_N6_v1.1_B_2026-12-13`：28 文件、885,631 字节；27 个交付件 MD5 27/27 与清单一致。
+- 三项检查：CVA 栅格 GeoKey 3072 = 32648、1005×955、30 m、tiepoint 与 1992 堆栈一致；单波段 uint8 取值 {0,1,255}、nodata=255；0+1 = 556,826+61,836 = 618,662 与分类交集精确闭合，交集外 341,113 px 全为 255。
+- 交叉复算：沿用 (1,1) 偏移降采样复现 618,662 / 157,214 / 208,113；CVA 变化 61,836 全部落在交集内（交集外 0），占交集 9.9951%、占全图 6.4428%，与 ReadMe v1.1 §四 一致。
+- 三表 MD5 与 v1_B 完全相同（未改动），此前已全量复算通过。
+- 补交验收：`code/src/analysis` 6 模块无绝对路径、无 print；6 个测试文件；`pytest_output.txt` 333 passed, 4 skipped；`smoke_output.txt` 6/6；`n6_check_output.txt` ALL CHECKS PASSED。A 侧 lqy_rs 当前不可用（conda 不在 PATH），未复跑 pytest 与冒烟，已在签收件中声明限制。
+- 归档 `docs/交接包归档_2026-12-13/01_节点交接/交接包_N6_v1.1_B_2026-12-13/`；新建 `N6-签收_成员A_贺靖洋_2026-12-13.md`（A 电子签署），更新索引。
+- 固化：`transitionMatrix`、`cvaChange` 自本记录起为正式要素词；N7 引用 v1.1 数值；AGENTS §五 节点状态待下一版更新。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-13　N6 v1_B 接收复核（未签收）
+
+- 收到成员B 的 `交接包_N6_v1_B_2026-12-13`：11 文件、807,452 字节；10 个交付件 MD5 与清单 10/10 一致；4 张 PNG 均有效（1400×1300 三张、1600×1400 一张）。
+- 环境无 rasterio/GDAL，自写 GeoTIFF 解析器 `log/n6_review_A_2026-12-13/n6_probe_A.py`（只读，支持分块/deflate）读取 CVA 与两期 RF 栅格。
+- 交叉复算：2021 取 (1,1) 偏移降采样、缺行补 0，复现交集 618,662、1992 城镇 157,214、2021 城镇 208,113，与转移矩阵、街道统计逐位一致；转移矩阵 16 格和 = 总计、行列闭合；streetStats 十行和 = ALL；expansionIndex 强度按 ΔA/(面积×29) 逐街道复算一致，smooth 合计 53.748、share 合计 ≈1。
+- 查出 3 项必改：① CVA 栅格 GeoKey 3072 = 32767（A 侧为 32648）；② ReadMe §四「占交集 6.47%」实为占全图，占交集应为 10.03%；③ 62,056 个变化像元中 220 px 落在有效交集外（交集内 61,836，占 9.9951%），与 ReadMe「自然排除」不符。
+- 另 2 建议（`nodata=0` 与未变化同值；`transitionMatrix`/`cvaChange` 新要素词待固化）、1 补交（`src/analysis`、`tests`、`log/n6_check.py` 与 pytest/冒烟输出）。
+- 归档 `docs/交接包归档_2026-12-13/01_节点交接/交接包_N6_v1_B_2026-12-13/`；新建 `N6-复核意见_成员A_贺靖洋_2026-12-13.md`（A 电子签署为复核人，v1_B 暂不签收），更新索引。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-13　AGENTS v9 草案确认并生效
+
+- 收到成员B 的 `AGENTS_v9草案_2026-12-13`（`AGENTS.md` 14,703 字节、MD5 `990E25E2E8019101CBB1175A1E75BBF4`，与清单一致；`清单_MD5.txt` 276 字节）。
+- 与 v8 逐行比对：10 处新增或替换，无删除性丢失；第 8 次纪要 §九 六项固化项逐项落入，D-01/D-03/D-05/D-07/D-08 无遗漏。
+- 核验出两处与 A 仓库不符：§三.7 称 `log/` 已入 `.gitignore` 并 `git rm --cached`（提交 `0bcfa66`），实测 `.gitignore` 无 `log` 条目、`git ls-files log` 仍跟踪 26 个文件、`0bcfa66` 不存在；§五 称 tag `N5` 已打，实测 `git tag -l` 仅 N0—N3、`57dcd16` 不存在。
+- 处理：v8 复制留档 `docs/交接包归档_2026-12-13/03_历史版本/AGENTS_v8_2026-12-09.md`（MD5 `8609446AC07B73A20CF3B8090249C482`）；v9 草案 2 文件归档 `01_节点交接/AGENTS_v9草案_成员B_2026-12-13/`；工作区 `AGENTS.md` 替换为 v9，并校正 §三.7、§五 两处为“B 本地已落实、未推送，A 侧待办”。
+- 新建 `docs/交接包归档_2026-12-13/01_节点交接/AGENTS_v9确认_成员A_贺靖洋_2026-12-13.md`（A 电子签署），并更新索引。
+- v9 于 2026-12-13 生效；待办：A 侧 `.gitignore` 补 `log/` 与 `git rm -r --cached log`、D-09 push 另议。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-13　接收 B 的 A-N6-0 回执与第 8 次纪要并出 A 侧确认
+
+- 收到成员B 两个包：`N6前置三项检查回执_2026-12-13`（3 文件）与 `第8次纪要_待确认_2026-12-13(1)`（1 文件 + 清单）。
+- MD5 复算：`check_n6_infer_by_B.json` `F0FFCFCA631C53F9C893165BDC323D01`、回执 MD `F2F50EB082097208B1B825B9C39CAB90`、纪要 MD `C96305136BE4E5965CE5ECDA64F26E99`，3/3 与清单一致。
+- 交叉核验：归档包内两期 RF 栅格 MD5 `971C4092…`、`04151D39…` 与回执登记逐值相同，证明 B 检查对象即 A 交付原件。
+- 归档：回执 3 文件复制到 `docs/交接包归档_2026-12-13/01_节点交接/N6-前置三项检查_成员B_唐磊_2026-12-13/`；纪要复制到 `docs/meetings/第8次小组讨论纪要_N5签收与后续节点_2026-12-13.md`（B 签署版，不覆盖）。
+- 新建 `docs/交接包归档_2026-12-13/01_节点交接/N6-前置三项检查确认_成员A_贺靖洋_2026-12-13.md`：接受 B 三项检查结论、A-N6-0 双签关闭；纪要 §一至§九逐项确认；提出 4 项更正（AGENTS 实为 v8 非 v6、§六标题仍写“未交付”、§十待办 4 仍写“待 B 签署”、回执清单自登记 439 字节而实物 462 字节且检查脚本与日志未随包）。
+- 更新 `docs/交接包归档_2026-12-13/00_索引/交接包归档索引_2026-12-13.md`：补两行归档项、改 §四 第 3 条纪要状态。
+- N6 启动三条件已满足（RF 检查通过、D-03 关闭为选项 A、纪要 A 侧确认），N6 可启动；D-09（push）未获指示仍不执行。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-13　docs 交接与过程文件归档（移动）
+
+- 按成员A 选择，采用“移动 + 交接+过程”范围；新建 `docs/交接包归档_2026-12-13/`，分 `00_索引`、`01_节点交接`、`02_过程文件`、`03_历史版本`。
+- 移入 `01_节点交接`：`handoff/`、`N2-交接_成员B_唐磊_2026-11-26/`、`N4_start_package_v1_A/`、`N4_交付包_v1_B_2026-12-09/`、`N4_交付包_v2.1_B_2026-12-09/`、`N4启动文件/`、`交接包_A-N6-0_RF栅格_2026-12-13/` 与 zip、`交接包_N5_2026-12-10/`、`交接包_N5_回补_2026-12-10/` 与 zip、N1—N5 交接/验收/签收文件。
+- 移入 `02_过程文件`：A-S5 抽样框与回执、第 8 次纪要待确认稿、过程检查 2/3、总体设计方案、第一次过程答辩。
+- 移入 `03_历史版本`：`数据与接口约定_v1.docx`、`v2.docx`。
+- 保留在 `docs/` 根目录：`meetings/`、`数据与接口约定_v3.docx`、`工程实践III-任务3-双成员分工与执行指南.docx`、`env_versions.txt`、`env_versions_B.txt`、课程任务说明。
+- 例外：`工程实践III-任务3-对接流程与交接节点.docx` 被 Word 占用，两次移动失败，暂留 `docs/` 根目录；`~$...` 锁文件未归档。
+- 索引：`docs/交接包归档_2026-12-13/00_索引/交接包归档索引_2026-12-13.md`；抽查 N5 回补清单 `93F6...`、A-N6-0 清单 `D581...`、N5 回补 zip `CF57...`、A-N6-0 zip `E430...`、N5 v1.1 zip `B921...`、N5 v1.1 交接 `5268...` 均未变。
+- 未改文件内容；未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-13　A-N6-0 RF 两期分类栅格交付
+
+- 读取成员B 的 `docs/第8次纪要_待确认_2026-12-13/`：纪要 §六 记录 A-N6-0 仅认领未交付；§七 提示 AGENTS v6 与 A 侧 v8 的版本差异；§十 将 RF 栅格列为待办。
+- 新增 `src/n6/infer_rf.py`（11,502 字节，MD5 `E18B40FE9A8694C876C37C2B0D90CA0A`）与 `tests/test_n6_infer.py`（6,940 字节，MD5 `108009044CE519877E3F94F332CF8118`）；11 项测试通过。
+- 生成 `result/classify/classify_1992_rf_v1_A.tif`（117,360 字节，MD5 `971C40928046581A9A30664F71B22948`，有效 621,849）与 `classify_2021_rf_v1_A.tif`（307,119 字节，MD5 `04151D397755EADB9994B485B892983D`，有效 2,476,591）；两期均 144/144 点一致，CRS EPSG:32648，uint8/nodata=0，类别码 1—4；边界掩膜与 B 的 N4 v2 有效像元数一致。
+- 生成 `readme_classify_rf_v1_A.txt`（5,687 字节，MD5 `20F44416E24479F695D0B30E8820C1E0`）、`validation_A-N6-0_v1_A.json`（1,987 字节，MD5 `38F53E6C6F3E98D05F92E993E60ACC57`）与 `log/A-N6-0_infer_v1_A.txt`（450 字节，MD5 `3EDE1E3C1CC3E55417FFAE31BE3F823D`）。
+- 新建 `docs/交接包_A-N6-0_RF栅格_2026-12-13/`：8 个文件 + 清单；清单 MD5 `D5816A38D9D6F66378F721B84D37DAA7`；压缩包 `docs/交接包_A-N6-0_RF栅格_2026-12-13.zip`，436,263 字节，MD5 `E430C7F50B3691FB8614AD2900EA0933`，9 个条目，9/9 一致。
+- 原件未移动；原件、副本与压缩包已设只读。第 8 次纪要 §六 状态待 B 三项检查后更新；D-03 仍待 B 最终确认；AGENTS 版本差异已写入交接说明。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-10　N5 回补确认包（D-05/D-07/D-08 + A-S5）
+
+- 新建 `docs/交接包_N5_回补_2026-12-10/`：`00_说明/N5回补与确认_成员A_贺靖洋_2026-12-10.md`（MD5 `05BC941066EC9296BF07F2049B54414B`）、`01_A-S5/` 10 个证据文件、`02_N5参考/` 2 个文件、`清单_MD5.txt`（13 个文件，MD5 `93F62128D1C3C0408DDD347FF23CBB43`）。
+- 打包 `docs/交接包_N5_回补_2026-12-10.zip`：14 个条目，80,972 字节，MD5 `CF57EFD788C25FB2F2C9546799482BA0`；解压核对 14/14，无反向斜杠；原文件未移动，副本与 zip 已只读。
+- 确认内容：D-05 主表 8 行只用正式版，来源/口径列放报告/附表，已签 `modelCompare` 不改；D-07 B 统稿、A 审阅，署名“贺靖洋、唐磊”；D-08 取消线下会议，第 8 次纪要改为异步书面确认，2026-12-14 前完成；RF 栅格任务 A-N6-0 只做 1992/2021 RF 两幅；A-S5 80 点结论作为 1992 限制旁证。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-10　N5-7 v1.1 补正（成员B 反馈 A-1 至 A-4）
+
+- A-1：ReadMe v1.1 §一 补为 17 行，第 17 行为 ReadMe 自身；因文件不能包含自身最终 MD5，该行写“见复核包清单”，外部清单登记真实 MD5。
+- A-2：报告 v1.1 §九.3 改为“ReadMe 与交付包已随 v1 提供，B 复核与电子签署待完成”。
+- A-3：补交 14 个文件：`src/n5/s4_dataset.py`、`src/n5/s4_models.py`（复制，原件未动）、4 个 joblib、4 份原始混淆矩阵、4 份 v1.1 逐点预测（各 144 行、四类各 36 点）。
+- A-4：生成 v1.1 ReadMe、交接记录、复核说明与复核包清单；成员B 建议的 2026-12-12 写为请求日期，不构成 A 的承诺。
+- 新建 `result/accuracy/n5_report_v1.1_A.md`（MD5 `79F008CED00A7B9A7F9A040CE3E0947C`）、`readme_n5_v1.1_A.txt`（MD5 `EA85399ADFC75F014AB4A8D95618D798`）、`docs/N5-交接_成员A_贺靖洋_2026-12-10_v1.1.md`（MD5 `52687C3AC281DB42A0153CF712E07F16`）、`docs/handoff/N5/N5复核说明_成员A_贺靖洋_2026-12-10_v1.1.md`（MD5 `57548B9D929B7388DB3F78BC2A88831D`）。
+- 生成 `docs/handoff/N5/复核包清单_MD5_N5_v1.1_A.txt`（33 个文件，MD5 `A3DCC244C9AD77FD4D27CE3AC185A3A2`）与 `docs/handoff/N5/N5_review_package_v1.1_A_2026-12-10.zip`（829,033 字节，MD5 `B921B4726D226AA15200208F11A34409`；34 个条目，34/34 MD5 一致，无反向斜杠）。
+- 门槛验证：解压包内 `pytest tests -q` 为 32 passed；门槛 2/3 只读复核退出码 0；v1.1 交付件已设只读，v1 文件保持只读归档，原文件未移动。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-10　N5-7 交付包、ReadMe 与 MD5
+
+- 新建 `result/accuracy/readme_n5_v1_A.txt`（9,554 字节，MD5 `7831D6B6892688DC7FD0E9B2FE43E6D1`）：含文件清单、输入版本、评测口径、复现命令、结果摘要、已知限制、三项检查与签署栏。
+- 新建 `docs/N5-交接_成员A_贺靖洋_2026-12-10.md`（4,489 字节，MD5 `BB07A2AC71F372209A56E949C1C26B55`）：含交接内容、三项检查、关键结论、待办与签署栏，成员B 待签。
+- 新建 `docs/handoff/N5/交付清单_MD5_N5_v1_A.txt`（MD5 `634AA67C92F737747674571BAA5EA48D`）：登记 17 个文件，逐项 MD5 校验 17/17 一致。
+- 新建 `docs/handoff/N5/N5复核说明_成员A_贺靖洋_2026-12-10.md`（5,586 字节，MD5 `DC719CFA6659597CC59A25F41DD1905A`）：含复核包内容、三项检查、重点复核项、复现命令、已知限制与签署栏。
+- 新建 `docs/handoff/N5/复核包清单_MD5_N5_v1_A.txt`（2,326 字节，MD5 `EF96235DE864C93FF90788E3FC6E10F7`）：登记 20 个文件，20/20 一致。
+- 打包 `docs/handoff/N5/N5_review_package_v1_A_2026-12-10.zip`（56,135 字节，MD5 `D40D1EB9894F4952B83144E318C95417`）：21 个条目，解压核对 21/21，条目无反向斜杠，原文件位置未动；压缩包与复核包清单已设只读。
+- 17 个交付文件与 MD5 清单已设为只读；ReadMe 与报告不得在成员B 签署前对外引用。
+- 三项检查：`modelCompare` 8 行 22 列；`n_valid=144`、8 份混淆矩阵合计 144；17 个文件 MD5 全部一致。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-10　N5-6 N5 精度与模型对比报告
+
+- 新建 `result/accuracy/n5_report_v1_A.md`：11 节，MD5 `F2513032256C5CAF14F8FE9E230F13B5`。
+- 报告写入八模型总体结果（target 6、fail 2）、2021 五模型对比、1992 三模型对比、A-S5 旁证、交叉复核、不确定性与结论；明确 2021 验证集高分不外推、1992 CNN/ViT 仅作对比、1992 RF 为主结果、A-S5 过渡带限制。
+- 报告写明 2021 A 侧三模型验证集满分与训练集完全可分有关；1992 CNN/ViT 的城镇—耕地误差与 30 m 分辨率限制；成员A 树模型 `train_time_sec` 记 `NA`、`n_params` 为节点数，不能与 Torch 参数量直接比较。
+- 报告状态为草案，待成员B 复核与 N5 签收；未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-10　N5-5 交叉复核
+
+- 新建 `src/n5/n5_verify.py`：成员A 用 joblib 重推理对 v1_A 表，成员B 用 `predictions.csv` 重算对 v2_B 表；逐项比较指标、混淆矩阵、1992 逐点预测、八模型点集与 `modelCompare`。
+- 新建 `tests/test_n5_verify.py`：覆盖指标容差、混淆矩阵比较、1992 逐点预测、`modelCompare` 字段与分档；4 passed，直接运行 4 passed；N5 四模块合计 32 passed。
+- 运行 `python src/n5/n5_verify.py` 退出码 0，日志 `log/A-N5_verify_v1_A.txt`（MD5 `06655F6462FE657FDB1AF794A76B2280`），结论 PASS；8 模型指标最大差 4.815e-07（成员B 精度表 6 位小数舍入），8 份混淆矩阵逐元素差 0、合计 144；1992 RF 144 点 `class_code` 与 `pred_code` 全一致；八模型点集均与官方 valid 144 点一致；`modelCompare` 8 行 22 列一致。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-10　N5-4 八行模型对比表
+
+- 新建 `src/n5/n5_compare.py`：复用 `n5_metrics` 八模型指标；成员A 树模型 `n_params` 按节点数计算（RF/XGB 节点和，Stacking 加 SVM 支持向量与元学习器系数），`best_epoch` 与 `train_time_sec` 因未单独计时记 `NA`；成员B 三项从 `metrics.json` 读取。
+- 新建 `tests/test_n5_compare.py`：覆盖分档边界、RF/XGB/Stacking 规模、字段与 6 位小数、B 参数读取与写出；`pytest tests/test_n5_compare.py -v` 为 7 passed，直接运行 7 passed；N5 三模块合计 28 passed。
+- 生成 `result/accuracy/modelCompare_1992_2021_v1_A.csv`：8 行、22 列（21 个必备字段 + `standard`），MD5 `E4BCB5BCB4C7D8CB10BBDE518B2FE19A`；分档 target 6、fail 2，1992 CNN/ViT 未达达标线，其余达目标线。
+- 日志 `log/A-N5_compare_v1_A.txt`，MD5 `78712F92EDE76FE53BD7C9A121E6AB89`，结论 PASS。
+- 指导文件与参数表同步为“21 个必备字段 + `standard`”；未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-10　N5-3 统一精度引擎
+
+- 新建 `src/n5/n5_metrics.py`：统一 0—3/1—4 标签编码，计算 OA、Kappa、PA、UA、F1 与 4×4 混淆矩阵；从 4 个 joblib 重生成成员A 验证预测（不重训），读取成员B 的 4 份 `predictions.csv`；新增来源精度表逐项复核与日志输出。
+- 新建 `tests/test_n5_metrics.py`：覆盖标签编码、混淆矩阵、指标取值、逐点预测读取、八模型表顺序、来源表一致性与日志端到端；`pytest tests/test_n5_metrics.py tests/test_n5_intake.py -v` 为 21 passed。
+- 运行 `python src/n5/n5_metrics.py` 退出码 0，日志 `log/A-N5_metrics_v1_A.txt`（MD5 `1B83F8B0031CC7C9C5B3182CE6E4F77A`）；八模型指标与来源精度表逐项一致：1992 RF 0.819444/0.759259、CNN 0.666667/0.555556、ViT 0.673611/0.564815；2021 RF/XGB/Stack 1.000000/1.000000、CNN 0.951389/0.935185、ViT 0.986111/0.981481；8 份混淆矩阵合计 144。
+- 重构 `src/n5/n5_intake.py` 复用 `n5_metrics` 核心函数；重跑输入接收仍为 PASS，日志 MD5 更新为 `12071DF1C29CAF0777B1AE9133304E7C`。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-10　N5-1、N5-2 启动与输入接收
+
+- 新建 `progress/guidance/A-N5-guidance.md`（七节：任务目标、前置依赖、资料清单、步骤拆解、验收标准、执行约束、审核记录）、`progress/A-N5_params_v1_A.md`、`progress/task-A-N5.md`。任务编号暂用 A-N5；N5 范围限定为精度复算、八行对比、报告与交接，不含整图分类栅格；最终编号待第 8 次纪要裁定。
+- 新建 `src/n5/n5_intake.py` 与 `tests/test_n5_intake.py`：4 个 A joblib 模型可加载，元数据与 14 维波段一致，MD5 与 `readme_s4_v1_A.txt` 登记一致；A 4 份 v1_A 表与 B 4 份 v2_B 表 n_valid=144；B 4 份 `predictions.csv` 各 144 行、36 点/类，重算 OA/Kappa/F1 与 v2_B 表逐项一致；A 1992 逐点预测 144 行与 v1_A 表一致；8 份混淆矩阵合计 144；B 对比表 4 行 21 字段；1992/2021 valid 点集一致；样本、特征与 A-S5 报告 MD5 已登记；`np.cov` 冒烟通过。
+- 测试：`pytest tests/test_n5_intake.py -v` 10 passed；`python tests/test_n5_intake.py` 10 passed；`python src/n5/n5_intake.py` 退出码 0，日志 `log/A-N5_intake_v1_A.txt`。
+- 结论：N5 输入齐全、三项检查通过，无暂停等待项；N5-3 待启动。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-09　过程检查3记录表填写
+
+- 按过程检查2反馈与 N4 签收进度，直接在模板副本 `docs/01工程实践3 过程检查3记录表-贺靖洋-2026-12-09.docx` 上填写；成稿 4 页、约 1,728 字、3 幅图。
+- 内容覆盖：过程检查2反馈（GLCM 前后对比、进度、归档）、任务清单自查表、N3/N4/A-S5 阶段结果；N4 已签收、N5 已启动。
+- 补做 GLCM 前后对比图 `result/map/glcm_compare_1992_v1_A.png`（NIR、0—31 量化、CON/ENT/HOM/VAR 六面板＋统计表）；新增 `result/map/n4_2021_classify_compare_v2_B.png`（2021 CNN/ViT 分类对比）；插入 A-S5 抽样框概览图。
+- 自查勾选：个人工作占比 >40%、进度 >80%、数据分析 >90%、算法 >80%、地图可视化 >50%、系统完成度 >70%、工具熟练度 >90%；重难点已解决，1992 城镇限制与 1992 深度模型未达标如实说明。
+- 待本人插入检查现场照片并签字；未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-09　N4 v2.1 签收、归档与 N5 启动
+
+- v2.1 包 63 个文件、MD5 63/63 一致；5 项补正全部落实；与 v2 相比仅 11 个文档/配置文件变化，模型、栅格、精度表、训练日志、norm stats、inner_split 的 MD5 完全不变。
+- 成员A 在 ReadMe §七 填写接收结论并电子签署；N4 v2.1 验收通过并关闭。
+- 归档：`docs/N4_交付包_v2.1_B_2026-12-09/`（63 文件）；`result/classify/`（4 权重 + 4 栅格 + 签署 ReadMe）；`result/accuracy/`（9 表）；`log/N4_v2/`（44 文件）；`docs/handoff/N4/`（签署 ReadMe、MD5 清单、交付说明、验收记录、v2.1 交接清单与收尾任务清单）。
+- 新建 `docs/meetings/第7次小组讨论纪要_N4签收与N5启动_2026-12-09.md`；`AGENTS.md` 升 v8，N4 状态改为已签收、N5 已启动。
+- 删除临时目录 `docs/N4_收尾处理_2026-12-09/`；`.gitignore` 改记 v2.1 包。
+- N5 启动口径：五模型同栈同划分同种子；1992 RF 主结果，CNN/ViT 仅对比；2021 CNN/ViT 用 v2 指标；本轮未执行 N5 具体计算。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-09　N4 v2.1 文档补正核验（通过，待A签署）
+
+- v2.1 包 63 个文件，MD5 与字节数 63/63 一致；与 v2 相比仅 11 个文档/配置变更（ReadMe、4 份 run_config、4 份 model_card、MD5 清单、交付说明），权重、栅格、精度表、训练日志、norm stats、inner_split 的 MD5 完全不变。
+- 5 项反馈已落实：run_config 的 inner_split 改为相对路径；model_card 样本版本改为“加载 v1_B”；官方清单明确为包内 `交付清单_MD5.txt`；ReadMe 补写 v1 指标已被 v2 取代；ReadMe 与交付说明统一为“B 已签、A 待签、B 不代签 A 栏”。
+- 数据核验沿用 v2 结论：inner_split 268/68、与官方 valid 零交集；2021 有效像元 2,476,591、特征 NoData 填充 0；4 组 144 点栅格与逐点预测 576/576 一致；2021 达目标线，1992 未达标仅作对比。
+- 结论：N4 技术验收通过、具备签收条件；尚差成员A 电子签署、v2.1 归档与第 7 次纪要，N5 不启动。工作区 `docs/handoff/N4/readme_n4_v2_B.txt` 未见同源副本，A 归档时补一份即可，不影响技术验收。
+
+## 2026-12-09　N4 v2 交付核验（未闭环）
+
+- 成员B 交付 `docs/N4_收尾处理_2026-12-09/N4_交付包_v2_B_2026-12-09/`：63 个文件，MD5 与字节数 63/63 一致；`inner_split` 336 点（inner_train 268 / inner_val 68，类内 67/17），与官方 valid 144 点零交集；`history.csv` 仅 inner_train/inner_val 损失；官方 valid 只评价一次，指标可由 `predictions.csv` 完全复算。
+- 栅格：4 幅均 EPSG:32648，尺寸与 transform 与特征堆栈一致；1992 有效像元 621,849、2021 由 v1 的 2,487,385 降至 2,476,591，特征 NoData 像元全部置 0；4 组 144 个验证点栅格与逐点预测 576/576 一致。
+- 精度：1992 CNN OA=0.666667/Kappa=0.555556、ViT 0.673611/0.564815（未达达标线，按任务仅作对比）；2021 CNN OA=0.951389/Kappa=0.935185、ViT 0.986111/0.981481（达目标线）。
+- 未闭环项（均为文档/口径，不需重训）：4 份 `run_config.json` 的 `inner_split` 写为 `E:\` 绝对路径；4 份 `model_card.md` 的“样本版本”写 v2_B（应为 v1_B）；缺 `docs/handoff/N4/readme_n4_v2_B.txt` 官方清单；ReadMe 未明确写 v1 指标已被 v2 取代；ReadMe 与交付说明的成员B 签署状态不一致。
+- 结论：N4 暂不签收，N5 不启动；待 B 交 v2.1 文档补正后 A 复验签收。
+
+## 2026-12-09　N4 收尾（路径A）任务分派
+
+- 新建临时目录 `docs/N4_收尾处理_2026-12-09/`，写入 `成员B_N4收尾任务清单_v1_2026-12-09.md`：要求 B 用训练集内部验证早停重训 4 个模型，官方 144 点验证集只评一次；重出 2021 带 NoData 的分类栅格；补交 4 份运行日志、`norm_stats_{period}.json`、官方清单；统一 MD5 计数与签署状态；交 `v2_B` 供 A 复验。
+- 路径A 裁决：N4 v1 保持“有条件接收”，A 暂不签最终验收；N5 最终五模型对比暂缓，A 侧可先准备 2021 RF/XGBoost/Stacking 与 `modelCompare` 合并口径。
+- 临时目录已加入 `.gitignore`，不作为正式交付物；N4 收尾完成后删除。
+- 本轮未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-09　N4 交付包补交与验收（有条件接收）
+
+- 成员B 按 A-S5 回执 §三.2 补交 `docs/N4_交付包_v1_B_2026-12-09/`：55 个文件（不含清单本身），逐项 MD5 与字节数 55/55 一致；含 4 个 `.pt`、4 幅分类栅格、9 份精度表、36 份训练记录、ReadMe 与交付说明。
+- 三项检查：4 幅栅格 EPSG:32648，transform/行列数与两期特征堆栈一致；单波段 uint8、nodata=0、类别码 1—4；1992 有效像元 621,849、2021 有效像元 2,487,385，与 ReadMe 一致。
+- 精度复算：由 `predictions.csv` 重算 OA/Kappa/PA/UA/F1，与 `accuracyReport`、`metrics.json` 逐项一致；144 个验证点的栅格取值与逐点预测 576/576 一致。1992 CNN OA=0.701389/Kappa=0.601852、ViT OA=0.729167/Kappa=0.638889，均未达达标线；2021 CNN OA=0.958333/Kappa=0.944444、ViT OA=0.979167/Kappa=0.972222，达目标线。
+- 结论：N4 n4_v1_B 有条件接收。2021 两模型进入 N5；1992 两模型仅作对比实验，1992 主结果仍用 RF（OA=0.819444/Kappa=0.759259）并引用 A-S5 限制。
+- 条件：早停使用官方 144 点验证集的 `val_loss` 选最佳 epoch，与 ReadMe“验证集只评一次”及 AGENTS §六.7 冲突，N5 须披露或由 B 用训练集内部验证重训后重报；2021 分类栅格有 10,794 个边界内但特征 NoData 的像元被赋类（约 0.43%），N5/N6 统计须按特征有效掩膜剔除；B 补交 4 份运行日志、`norm_stats_{period}.json`、`docs/handoff/N4/readme_n4_v1_B.txt`，并将 MD5 清单总数 54 更正为 55。
+- 归档：验收副本已复制到 `result/classify/`（4 权重 + 4 栅格 + ReadMe）、`result/accuracy/`（9 表）、`log/N4/`（36 文件）与 `docs/handoff/N4/`，MD5 与包内原件一致；新建 `docs/N4-验收_成员A_贺靖洋_2026-12-09.md` 与 `docs/handoff/N4/readme_handoff_n4_v1_A.txt`。
+- 本轮未执行 `git commit`、`git push` 或 tag；验收记录待电子签署。
+
+## 2026-12-08　A-S5 17 个 L 点人工抽检完成
+
+- 成员A 提交 `result/as5/as5_L_review_1992_v1_A.csv`：17/17 点，维持 11、存疑维持 6、改判 0；`a_label` 与 v1 标签完全一致。
+- 因无改判，不发布 labels v2，不重跑统计；A-S5 报告全部数字保持不变。
+- `as5_report_1992_v1_A.md`、`docs/A-S5-回执_成员A_贺靖洋_2026-12-07.md`、`readme_as5_v1_A.txt`、`progress/task-A-S5.md` 已补抽检记录；签署仍待电子确认。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-07　A-S5 独立核查执行（1992 过渡带 80 点）
+
+- 接收 B 的 `docs/A-S5_sampling_frame_v1_B/` 10 个文件，MD5 已登记；副本只读放入 `result/as5/input/`。三项检查通过：EPSG:32648；12 字段、80 点、30/30/20；概率与 margin ∈ [0,1]，transition_mask 为 3 波段 0/1；与 N2 480 样本最小间距 127.279 m，像元中心偏差 0.000000 m。
+- 新建 `src/as5/as5_interpret.py`：生成 81 点光谱与纹理证据表、81 张单点切片、9 张 3×3 拼图、4 张全区分幅图；判读前不读取 CNN/ViT 预测列。
+- 逐点判读 80 点 + `1992_0360`，写入 `as5_labels_1992_v1_A.csv` 与 `as5_interpretation_1992_v1_A.csv`；置信度 H 32 / M 32 / L 17，L 点清单见报告。
+- 新建 `src/as5/as5_stats.py`：按 stratum 输出 Wilson 95% CI；以 B 候选池分层规模加权，分层 bootstrap 10,000 次（seed=42）输出 OA 与城镇/耕地 UA、PA。主要结果：urban 正确率 RF 0.767 [0.591,0.882]、CNN 0.533、ViT 0.700；RF 加权 OA 0.762 [0.654,0.858]、城镇 UA 0.855 [0.688,0.990]、城镇 PA 0.757 [0.577,0.916]；CNN/ViT 加权城镇 UA 分别为 0.667/0.750。
+- `1992_0360` 复核为耕地（M）：该点在 N3 验证集中真实耕地、RF 预测城镇，属“耕地→城镇”错分；本次判读支持原 AI 辅助标签，说明错分来自 RF 混合像元光谱混淆，不触发 samples v2。
+- 新增 `tests/test_as5_interpret.py`、`tests/test_as5_stats.py`，22 passed；两个模块冒烟退出码 0。全量 `pytest tests` 在既有 `test_s4_diagnose.py::test_diagnose_normal` 处触发 0xc06d007f，最小复现为 `np.cov` 单独调用崩溃，属 numpy 2.4.6/BLAS 环境问题，已记入 ReadMe。
+- 交付：`result/as5/readme_as5_v1_A.txt`、`result/as5/as5_report_1992_v1_A.md`、`docs/A-S5-回执_成员A_贺靖洋_2026-12-07.md`、`progress/task-A-S5.md`；7 个数据/报告产物与 4 个代码/测试文件已登记 MD5。
+- N4 启动包返回件核对：`AGENTS.md`、N3 签收、第 6 次纪要、N3 交接清单 MD5 与主目录一致；未发现独立 N4 回执，也未发现 CNN/ViT 模型、2021 分类栅格、训练记录与精度表，N4 暂不签收。
+- 本轮未执行 `git commit`、`git push` 或 tag；A-S5 报告待成员A 抽检 17 个 L 点并电子签署后对外引用。
+
 ## 2026-12-07　N4 启动包副本与 zip
 
 - 新建 `docs/N4启动文件/N4_start_package_v1_A/`，按 N4 交接清单复制 45 个文件，保留项目相对路径；副本合计 198,683,271 字节。

@@ -1,9 +1,0 @@
-[0] GEE 初始化成功，项目号 gee-rs-lqy
-[1] LT05_C02_T1_L2 目录可达，云量<8% 的影像 27 景
-[1] LC08_C02_T1_L2 目录可达，云量<8% 的影像 17 景
-[2] Drive 已存在同名结果，跳过重复提交，直接进入下载
-[3] Drive 下载完成：exportCheck_v1_A.tif，2311 字节
-[4] CRS=EPSG:32648  SIZE=31x31  BANDS=3
-[4] RES=(30.0, 30.0)  DTYPE=int16  NODATA=None
-[4] 校验结论：通过
-[结论] 闭环验证通过：GEE、Drive、本地下载、rasterio 校验四段全通

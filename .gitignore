@@ -18,6 +18,7 @@ config_local.json
 data/processed/
 data/feature/
 data/sample/
+result/as5/input/
 
 # 模型权重与栅格
 *.tif
@@ -26,3 +27,8 @@ data/sample/
 
 # N4 交付包副本（大体积，不入库）
 docs/N4启动文件/
+docs/N4_交付包_v1_B_2026-12-09/
+docs/N4_交付包_v2.1_B_2026-12-09/
+
+# 运行日志与复核产物（AGENTS §三.7）
+log/
