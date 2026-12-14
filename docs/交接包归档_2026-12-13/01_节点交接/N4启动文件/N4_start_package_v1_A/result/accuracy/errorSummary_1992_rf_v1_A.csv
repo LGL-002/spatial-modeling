@@ -1,0 +1,8 @@
+class_name,pred_name,count
+cropland,urban,8
+cropland,vegetation,4
+urban,cropland,4
+vegetation,cropland,4
+vegetation,urban,3
+urban,vegetation,2
+water,urban,1

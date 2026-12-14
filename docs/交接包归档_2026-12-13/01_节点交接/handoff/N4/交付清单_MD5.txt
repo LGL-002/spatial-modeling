@@ -1,0 +1,62 @@
+﻿N4 交付包 · 文件清单与 MD5
+生成时间：2026-12-09  |  根目录：C:\Users\MR\Desktop\N4_交付包_v1_B_2026-12-09
+说明：字节数与 MD5 应与 docs/handoff/N4/readme_n4_v1_B.txt 一致
+================================================================================================
+252         1a65966732f46194c666c150496099ca  accuracy\accuracyReport_1992_cnn_v1_B.csv  [OK]
+252         3a05d773c47883616bae517eec4b2c7a  accuracy\accuracyReport_1992_vit_v1_B.csv  [OK]
+252         e51efdb90cc9bb06814533f7d45330fc  accuracy\accuracyReport_2021_cnn_v1_B.csv  [OK]
+252         03382d310cadbacb7496def7ea9ea1fb  accuracy\accuracyReport_2021_vit_v1_B.csv  [OK]
+140         f1b3c1bffd9e40286b68c29f7e8d1077  accuracy\confusionMatrix_1992_cnn_v1_B.csv  [OK]
+139         8b76b54751f9ba64298a489e8955a366  accuracy\confusionMatrix_1992_vit_v1_B.csv  [OK]
+138         fd3857668199318092b8721544120871  accuracy\confusionMatrix_2021_cnn_v1_B.csv  [OK]
+138         233078bdc7ea126bf1c8a80596dc452e  accuracy\confusionMatrix_2021_vit_v1_B.csv  [OK]
+792         01bfb6deeba6698209301de568894010  accuracy\modelCompare_N4_v1_B.csv  [OK]
+53046       860dcf3ccc8277145bec17f1a384e019  classify\classify_1992_cnn_v1_B.tif  [OK]
+58899       db0f1d5c885058b8481c4834203f650c  classify\classify_1992_vit_v1_B.tif  [OK]
+159916      d56d39421f5643bda0404c1733790411  classify\classify_2021_cnn_v1_B.tif  [OK]
+220084      54baaa4420bf60306ac56cb6f47cfa6a  classify\classify_2021_vit_v1_B.tif  [OK]
+161141      be85f1a2541d6c5da36167e15c8e8fa1  model\model_cnn_1992_v1_B.pt  [OK]
+161141      068aee6c9b1e9e90bce8b2704f4e49f3  model\model_cnn_2021_v1_B.pt  [OK]
+593507      3b918405fbba68ab3f5cdc6abbf44d2f  model\model_vit_1992_v1_B.pt  [OK]
+593507      b19676dd62a240cace3104f8e39f4de7  model\model_vit_2021_v1_B.pt  [OK]
+7970        5bc8753c9769cacfeaffc1bb57b60185  ReadMe_N4_v1_B.txt
+120         cbb550236d992b3a3b75a3c014e364c0  train_log\cnn_1992\confusion_matrix.csv
+33762       b901fce832c5d79c2249fbb9fad0d2ad  train_log\cnn_1992\confusion_matrix.png
+855         d0eeb3452286d818b8b965e558b95cf8  train_log\cnn_1992\history.csv
+45552       e5527968650234d8dca67cb509b0a0dc  train_log\cnn_1992\loss_curve.png
+999         0804a0415e11a138977e888e5c64b4e3  train_log\cnn_1992\metrics.json
+1180        af2f471a2862d42d40a9723754611cc2  train_log\cnn_1992\model_card.md
+7695        7e75ef744966168257b5c6984817d7aa  train_log\cnn_1992\predictions.csv
+939         6dfe432694c3a34c2d568f0fd5d1935a  train_log\cnn_1992\run_config.json
+275         beaaa3e7260e0e8a96cf53749eb82e9c  train_log\cnn_1992\speed.json
+118         636ec9d63f160773ad3b560ccd85a947  train_log\cnn_2021\confusion_matrix.csv
+32780       daf8499d031a4619742acb65c5a3e251  train_log\cnn_2021\confusion_matrix.png
+1579        2d7411aa3423e1d9162139e823b0eff8  train_log\cnn_2021\history.csv
+42798       e2cc8c1d5c2fb3fab97e90359f7bca0c  train_log\cnn_2021\loss_curve.png
+936         db34d0ee3d2c2a1e590c75ebeb432acd  train_log\cnn_2021\metrics.json
+1180        de86fa06a6900fca15372ddf7f73278e  train_log\cnn_2021\model_card.md
+7695        adc2ef07dbbc693b0f36b9f957979f3e  train_log\cnn_2021\predictions.csv
+939         dd8ad243f7109bd0a35572a816c01dbf  train_log\cnn_2021\run_config.json
+272         026e9009a0ba483c604b509329609d66  train_log\cnn_2021\speed.json
+119         02504b9ecf55b7f8613eff8f6dd66393  train_log\vit_1992\confusion_matrix.csv
+33383       4b06a5e35423a2eb5e026de547de11fd  train_log\vit_1992\confusion_matrix.png
+1107        0c8c5b9511884835cde9df49e42358c1  train_log\vit_1992\history.csv
+51254       ffe8e9e23f0703c981f363fc8ab2f949  train_log\vit_1992\loss_curve.png
+997         2279965d76f088d2c71692ac4200334c  train_log\vit_1992\metrics.json
+1181        6a2fd67ed8bc2a5d7c250dc8e8ff09fe  train_log\vit_1992\model_card.md
+7695        97561ac5fda6e957bead9abe14b6f11d  train_log\vit_1992\predictions.csv
+939         a317a39b6b473e8d2c11400166bb798b  train_log\vit_1992\run_config.json
+272         ec5f030fd0f9ed53116476d5849375b2  train_log\vit_1992\speed.json
+118         66ffc2fd516eea4090b34fec550f2dbc  train_log\vit_2021\confusion_matrix.csv
+32663       1a31dac38f54142653da10a6ae5605ae  train_log\vit_2021\confusion_matrix.png
+2171        2a37f5701ef423cc633f96ac63dc0f37  train_log\vit_2021\history.csv
+50872       33ed22fd6c516544b9c2e9302b424a3d  train_log\vit_2021\loss_curve.png
+937         cca6602eb354bca6aa2e42e2d810f9f3  train_log\vit_2021\metrics.json
+1181        b5b97f015a25617267eab3e2695bcdc6  train_log\vit_2021\model_card.md
+7695        063de28a70450ff9450a5c50b07ef9f2  train_log\vit_2021\predictions.csv
+939         d632dce297b7729137215cde631c8c94  train_log\vit_2021\run_config.json
+271         de32662765ccddc09e527a363e21dfaa  train_log\vit_2021\speed.json
+3320        d6e52aee29f56237f99d8795593ced10  给成员A_交付说明.txt
+================================================================================================
+文件总数（不含本清单）：54
+MD5 校验：全部通过的 17 个关键文件均与官方清单一致

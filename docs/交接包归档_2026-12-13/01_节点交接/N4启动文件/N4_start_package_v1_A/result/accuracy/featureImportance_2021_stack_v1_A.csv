@@ -1,0 +1,15 @@
+feature,importance_mean,importance_std,method
+BLUE,0.0,0.0,permutation
+GREEN,0.0010418676442214946,0.0024801410710741166,permutation
+RED,0.004862451271866674,0.0038681885474542775,permutation
+NIR,0.0,0.0,permutation
+SWIR1,0.0,0.0,permutation
+SWIR2,0.0,0.0,permutation
+NDVI,0.009352552074551889,0.006652609850720559,permutation
+NDWI,0.004514759791626477,0.0033129279617026904,permutation
+NDBI,0.0,0.0,permutation
+MNDWI,0.003459410666144225,0.005574830563816074,permutation
+GLCM_CON,0.0,0.0,permutation
+GLCM_ENT,0.0,0.0,permutation
+GLCM_HOM,0.0,0.0,permutation
+GLCM_VAR,0.0,0.0,permutation

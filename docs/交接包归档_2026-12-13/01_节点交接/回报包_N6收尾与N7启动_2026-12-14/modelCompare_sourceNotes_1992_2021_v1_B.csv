@@ -1,0 +1,18 @@
+# 五模型对比表 来源与口径附表（D-05 定稿，2026-12-14）
+# 主表 modelCompare_1992_2021_v1_A.csv（8 行 22 列，MD5 E4BCB5BCB4C7D8CB10BBDE518B2FE19A，1508 字节）已签署，不加列、不改动。
+# 本附表为独立文件，逐行给出指标来源、产物版本与口径说明；报告引用主表数值时以本附表解释来源。
+# 期次与划分：两期各 n_valid=144，官方 v1_B 样本 train 336 / valid 144，分层 7:3，random_state=42；valid 仅最终评价一次。
+model,period,source_owner,artifact_version,artifact_file,caliber,notes
+rf,1992,成员A,N3 签署 v1_A,classify_1992_model_rf_v1_A.tif + confusionMatrix_1992_model_rf_v1_A.csv,主结果（达标线判定）,1992 未达标 OA 0.8194>0.75 但 Kappa 0.7593；报告按 D-03 如实说明 30 m 与城镇-耕地混淆限制并附 A-S5 旁证；注意本行 standard=target 为 A-N3 签署口径
+cnn,1992,成员B,N4 n4_v2.1_B,model_cnn_1992_v2_B.pt + accuracyReport_1992_cnn_v2_B.csv,仅对比（不替代 RF 主结果）,OA 0.6667 未达达标线，如实报告；早停口径=inner_val，官方 valid 单次评价
+vit,1992,成员B,N4 n4_v2.1_B,model_vit_1992_v2_B.pt + accuracyReport_1992_vit_v2_B.csv,仅对比（不替代 RF 主结果）,OA 0.6736 未达达标线，如实报告；模型名对外 vit（transformer 为代码内别名）
+rf,2021,成员A,N3 签署 v1_A,classify_2021_model_rf_v1_A.tif + confusionMatrix_2021_model_rf_v1_A.csv,主结果（目标线判定）,OA 1.0000 满分；见 D-04 固定表述：仅代表 144 验证集，禁止外推至全图
+xgb,2021,成员A,N3 签署 v1_A,（A 侧训练产物） + confusionMatrix_2021_model_xgb_v1_A.csv,主结果（目标线判定）,OA 1.0000 满分；D-04 同上
+stack,2021,成员A,N3 签署 v1_A,（A 侧训练产物） + confusionMatrix_2021_model_stack_v1_A.csv,主结果（目标线判定）,OA 1.0000 满分；D-04 同上
+cnn,2021,成员B,N4 n4_v2.1_B,model_cnn_2021_v2_B.pt + accuracyReport_2021_cnn_v2_B.csv,目标线达成,OA 0.9514 达目标线；2021 NoData 修复后口径（v2）
+vit,2021,成员B,N4 n4_v2.1_B,model_vit_2021_v2_B.pt + accuracyReport_2021_vit_v2_B.csv,目标线达成,OA 0.9861 达目标线；2021 NoData 修复后口径（v2）
+# 口径注记：
+# 1. 主表 8 行只用正式版（A=N3 签署 v1_A，B=N4 v2_B）；已签 CSV 不加列（第 8 次纪要 D-05）。
+# 2. B 侧历史口径 modelCompare_N4_v1_B.csv（v1_B）只入报告附录，注明「历史口径，已被 v2_B 取代，不参与 N5/N7 结论」。
+# 3. 五组模型同栈（14 维特征）、同划分（7:3 seed=42）、同种子、同精度脚本；纹理样本对照（n4_tex_2026-12-10）已封存，只入附录（D-06）。
+# 4. 本附表要素名沿用 modelCompare（约定 §7.1），文件名按「要素_期次_版本_负责人」追加 sourceNotes 语义后缀，待约定下一版确认。

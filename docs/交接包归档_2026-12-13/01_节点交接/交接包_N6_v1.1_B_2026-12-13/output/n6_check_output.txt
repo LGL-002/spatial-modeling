@@ -1,0 +1,5 @@
+﻿[transition] total=618662px (556.80 km2) 1992_urban=157214 2021_urban=208113
+[streetStats] 10 streets, ALL delta=45.8091 km2 == transition urban net 45.8091 km2 OK
+[expansionIndex] raw_sum=45.8091 == streetStats OK; smooth_sum=53.748 (sensitivity delta +7.94 km2)
+[cva] nodata=255, CRS=32648, closed: 0+1=618662 == total 618662 | change=61836 (9.9951% of valid, 6.4428% of full)
+ALL CHECKS PASSED

@@ -1,0 +1,5 @@
+﻿true\pred,urban,vegetation,cropland,water
+urban,36,0,0,0
+vegetation,0,35,1,0
+cropland,0,2,34,0
+water,0,0,0,36

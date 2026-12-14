@@ -1,0 +1,75 @@
+致 成员A：N4 v2 重跑交付说明
+================================================
+版本：n4_v2_B（文档口径修正 v2.1，2026-12-09）   负责人：成员B（唐磊）
+对应文件：成员A《N4收尾任务清单_v1_2026-12-09.md》、成员A v2 评审 5 项反馈
+
+本说明逐条回应整改要求，所有结论均可由包内文件复现/复核。
+
+一、内层划分口径（要求：官方 train 分层 8:2，inner_val 仅早停，官方 valid 只评一次）
+  - 实现：src/dl/inner_split.py 从官方 samples_{period}_v1_B.csv 取 split=train
+    的 336 点，按 class_code 分层 8:2 → inner_train 268 / inner_val 68，seed=42。
+  - 零交集：assert_no_overlap_with_official 断言通过，inner_split 与官方 valid
+    144 点无任何重叠（包内 inner_split/ 可复算）。
+  - 训练：inner_train 训练、inner_val 早停；官方 valid 144 点仅在载入最佳权重后
+    评价一次。runner.py 中 official_loader 与早停 valid_loader 严格分离，
+    metrics.json 同时记录 inner_best_* 与 official_valid_* 两套指标。
+
+二、v1 2021 分类栅格 NoData 修复（要求：边界内 ~10,794 个特征 -9999 像元掩膜为 0）
+  - 实现：src/dl/infer.py 新增 apply_feature_nodata_mask，在边界掩膜之后叠加：
+    任一波段 ≤ -9000 或非有限 → 输出置 0。predict_raster 默认 mask_feature_nodata=True。
+  - 验证（包内 train_log/*.log 与 ReadMe §五）：
+      1992 CNN/ViT：v1=621,849 → v2=621,849，差 0（无此问题，与 v1 一致）
+      2021 CNN/ViT：v1=2,487,385 → v2=2,476,591，差 10,794（与指出数量完全吻合）
+  - 掩膜顺序保证：先行政边界裁剪，再特征 NoData 掩膜，故剔除的 10,794 个均为
+    边界内、特征缺失却被 v1 错误分类的像元。
+
+三、产物命名（要求：全部 v2_B，不覆盖 v1）
+  - 权重 model_{model}_{period}_v2_B.pt、分类栅格 classify_{period}_{model}_v2_B.tif、
+    精度 accuracyReport/confusionMatrix_{period}_{model}_v2_B.csv、
+    modelCompare_N4_v2_B.csv、训练记录：工作区 log/N4_v2/{model}_{period}/，
+    交付包内 train_log/{model}_{period}/（同源副本，路径表述已统一）。
+  - v1_B 全部原件未触碰。
+
+四、精度与复算（要求：v2 指标可由 predictions.csv 完全复算）
+  - 官方 valid（n=144，仅评一次）精度：
+      1992 CNN OA=0.6667 Kappa=0.5556；1992 ViT OA=0.6736 Kappa=0.5648
+      2021 CNN OA=0.9514 Kappa=0.9352；2021 ViT OA=0.9861 Kappa=0.9815
+  - 独立复算：从 train_log/{model}_{period}/predictions.csv 重算 OA/Kappa/macro-F1，
+    与 accuracyReport CSV、metrics.json 的 official_valid_* 三方逐点一致（断言通过）。
+  - 1992 未达达标线，如实报告，不强行达标；2021 两模型达目标线。
+
+五、ReadMe v2 + MD5 清单（要求：文件数与实际一致，不再犯 v1 54/55 的错）
+  - 包内《交付清单_MD5.txt》即本交付官方文件清单：由脚本遍历实际文件生成，
+    逐文件列相对路径 + 字节数 + MD5；清单登记的文件总数 = 包内实际文件数
+    （不含清单自身），逐一对应、可逐文件复核（ReadMe §一已明确标注）。
+  - 包内《ReadMe_N4_v2_B.txt》为完整交付说明；工作区
+    docs/handoff/N4/readme_n4_v2_B.txt 为同源副本（ReadMe 全文 + 内嵌逐文件 MD5）。
+
+六、测试与留痕
+  - 新增 src/dl/inner_split.py（20 单测：正常/边界/异常）与 infer 掩膜（5 单测）；
+    全量 pytest：292 passed, 4 skipped，既有 267 用例未破坏。
+  - 留痕：progress/task-N4-v2.md 与 progress/history.md（本轮执行后追加）。
+
+七、交接与签署（统一口径）
+  - 成员B 已电子签署：唐磊，2026-12-09（v2 整改重跑 + v2.1 文档口径修正）。
+  - 成员A 接收三项检查与电子签署：待成员A 本人完成；成员B 不代签成员A 的接收栏。
+  - 未执行 git commit / push（需用户许可）。
+
+八、v2 评审 5 项反馈逐条落实（v2.1，仅文档/口径，模型产物未变）
+  1. run_config 路径：8 份 run_config.json 的 inner_split 由 E:\ 绝对路径
+     → 相对路径 inner_split/inner_split_{period}_v1_B.csv（workspace + 包内同步）。
+  2. model_card 样本版本：8 份 model_card.md 的「样本版本 v2_B」→ 区分
+     「样本版本（加载）v1_B」与「产物标注版本 v2_B」（workspace + 包内同步）；
+     runner.py 生成器已同步修正，重跑不会复现。
+  3. 官方清单：ReadMe §一 已明确《交付清单_MD5.txt》为官方文件清单；工作区
+     docs/handoff/N4/readme_n4_v2_B.txt 为同源副本。
+  4. v1 取代说明：ReadMe 已补写「v1 指标采用验证集早停选最佳 epoch 口径，
+     已被 v2 官方单次评价取代；v1 仅作历史记录，N5 以 v2 为准」。
+  5. 签署与路径统一：ReadMe §七 与本说明 §七 均改为「B 已签署、A 待签、B 不代签
+     A 栏」的一致表述；训练记录路径统一说明（工作区 log/N4_v2/ ↔ 包内 train_log/）。
+  本次修正未重训：4 个权重、4 幅栅格、9 个精度 CSV 的 MD5 与 v2 完全一致，
+  仅 8 份 run_config.json + 8 份 model_card.md + 3 份文档文本变更，
+  《交付清单_MD5.txt》已据此重算（文件总数不变）。
+
+请成员A 按三项检查（坐标系 EPSG:32648 / 波段或字段一致 / 数值范围与 NoData 合理）
+验收，并在 ReadMe §七 与纪要中电子签署。

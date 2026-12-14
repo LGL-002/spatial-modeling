@@ -1,0 +1,9 @@
+python -m src.analysis.common  ->  exit code 0
+python -m src.analysis.transition  ->  exit code 0
+python -m src.analysis.street_stats  ->  exit code 0
+python -m src.analysis.expansion_index  ->  exit code 0
+python -m src.analysis.cva_change  ->  exit code 0
+python -m src.analysis.make_maps  ->  exit code 0
+
+规范: 冒烟块纯断言、无输出，退出码 0 即通过
+运行时间: 2026-12-13 18:15:53

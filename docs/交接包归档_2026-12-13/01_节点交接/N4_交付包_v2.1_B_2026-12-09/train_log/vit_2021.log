@@ -1,0 +1,27 @@
+2026-12-09 19:37:03,451 INFO ======== vit / 2021  v2 训练开始 ========
+2026-12-09 19:37:03,460 INFO [vit/2021] 加载数据集 samples=v1_B（产物标注版本=v2_B）
+2026-12-09 19:37:03,524 WARNING CPLE_AppDefined in PROJ: proj_create_from_database: E:\PostgreSQL\share\contrib\postgis-3.6\proj\proj.db contains DATABASE.LAYOUT.VERSION.MINOR = 2 whereas a number >= 5 is expected. It comes from another PROJ installation.
+2026-12-09 19:37:03,524 WARNING CPLE_AppDefined in The definition of projected CRS EPSG:32648 got from GeoTIFF keys is not the same as the one from the EPSG registry, which may cause issues during reprojection operations. Set GTIFF_SRS_SOURCE configuration option to EPSG to use official parameters (overriding the ones from GeoTIFF keys), or to GEOKEYS to use custom values from GeoTIFF keys and drop the EPSG code.
+2026-12-09 19:37:04,570 WARNING CPLE_AppDefined in PROJ: proj_create_from_database: E:\PostgreSQL\share\contrib\postgis-3.6\proj\proj.db contains DATABASE.LAYOUT.VERSION.MINOR = 2 whereas a number >= 5 is expected. It comes from another PROJ installation.
+2026-12-09 19:37:04,570 WARNING CPLE_AppDefined in The definition of projected CRS EPSG:32648 got from GeoTIFF keys is not the same as the one from the EPSG registry, which may cause issues during reprojection operations. Set GTIFF_SRS_SOURCE configuration option to EPSG to use official parameters (overriding the ones from GeoTIFF keys), or to GEOKEYS to use custom values from GeoTIFF keys and drop the EPSG code.
+2026-12-09 19:37:05,647 INFO [vit/2021] 类别权重 = [1.0, 1.0, 1.0, 1.0]
+2026-12-09 19:37:05,648 INFO [vit/2021] v2 开始训练：inner_train=268 / inner_val=68（早停），官方 valid=144 仅最终评价，max 80 epoch，params=143108，augment=on
+2026-12-09 19:37:05,906 INFO [vit/2021] epoch   1  train=0.9468  val=0.3629
+2026-12-09 19:37:07,709 INFO [vit/2021] epoch  10  train=0.1997  val=0.1253
+2026-12-09 19:37:09,723 INFO [vit/2021] epoch  20  train=0.1795  val=0.0321
+2026-12-09 19:37:11,781 INFO [vit/2021] epoch  30  train=0.0476  val=0.0323
+2026-12-09 19:37:13,759 INFO [vit/2021] epoch  40  train=0.1217  val=0.1774
+2026-12-09 19:37:14,942 INFO [vit/2021] 早停于 epoch 46
+2026-12-09 19:37:15,391 INFO [vit/2021] 完成：OA=0.9861 Kappa=0.9815 macroF1=0.9861 best_epoch=36
+2026-12-09 19:37:15,421 INFO ======== vit / 2021  推理分类栅格 ========
+2026-12-09 19:37:15,423 INFO 读取特征堆栈 data\feature\2021_featureStack_v1_A.tif
+2026-12-09 19:37:15,483 WARNING CPLE_AppDefined in PROJ: proj_create_from_database: E:\PostgreSQL\share\contrib\postgis-3.6\proj\proj.db contains DATABASE.LAYOUT.VERSION.MINOR = 2 whereas a number >= 5 is expected. It comes from another PROJ installation.
+2026-12-09 19:37:15,484 WARNING CPLE_AppDefined in The definition of projected CRS EPSG:32648 got from GeoTIFF keys is not the same as the one from the EPSG registry, which may cause issues during reprojection operations. Set GTIFF_SRS_SOURCE configuration option to EPSG to use official parameters (overriding the ones from GeoTIFF keys), or to GEOKEYS to use custom values from GeoTIFF keys and drop the EPSG code.
+2026-12-09 19:37:16,769 INFO 整图推理：vit，形状 (14, 1909, 2010)
+2026-12-09 19:38:51,413 WARNING CPLE_AppDefined in PROJ: proj_create_from_database: E:\PostgreSQL\share\contrib\postgis-3.6\proj\proj.db contains DATABASE.LAYOUT.VERSION.MINOR = 2 whereas a number >= 5 is expected. It comes from another PROJ installation.
+2026-12-09 19:38:51,413 WARNING CPLE_AppDefined in The definition of projected CRS EPSG:32648 got from GeoTIFF keys is not the same as the one from the EPSG registry, which may cause issues during reprojection operations. Set GTIFF_SRS_SOURCE configuration option to EPSG to use official parameters (overriding the ones from GeoTIFF keys), or to GEOKEYS to use custom values from GeoTIFF keys and drop the EPSG code.
+2026-12-09 19:38:51,510 INFO 特征 NoData 掩膜：有效像元 2487385 → 2476591（剔除 10794）
+2026-12-09 19:38:51,570 WARNING CPLE_AppDefined in PROJ: proj_create_from_database: E:\PostgreSQL\share\contrib\postgis-3.6\proj\proj.db contains DATABASE.LAYOUT.VERSION.MINOR = 2 whereas a number >= 5 is expected. It comes from another PROJ installation.
+2026-12-09 19:38:51,570 WARNING CPLE_AppDefined in The definition of projected CRS EPSG:32648 got from GeoTIFF keys is not the same as the one from the EPSG registry, which may cause issues during reprojection operations. Set GTIFF_SRS_SOURCE configuration option to EPSG to use official parameters (overriding the ones from GeoTIFF keys), or to GEOKEYS to use custom values from GeoTIFF keys and drop the EPSG code.
+2026-12-09 19:38:51,626 INFO GDAL signalled an error: err_no=1, msg='PROJ: proj_create_from_name: E:\\PostgreSQL\\share\\contrib\\postgis-3.6\\proj\\proj.db contains DATABASE.LAYOUT.VERSION.MINOR = 2 whereas a number >= 5 is expected. It comes from another PROJ installation.'
+2026-12-09 19:38:51,695 INFO 写出 result\classify\classify_2021_vit_v2_B.tif：有效像元 2476591，类别分布 {1: 798746, 2: 973419, 3: 636844, 4: 67582}

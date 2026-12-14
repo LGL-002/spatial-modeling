@@ -1,0 +1,48 @@
+N5 复核包清单（MD5）v1.1
+================================================
+版本：v1.1　　负责人：成员A 贺靖洋　　日期：2026-12-10
+节点：N5 精度与对比　　任务编号：暂用 A-N5
+对应压缩包：docs/handoff/N5/N5_review_package_v1.1_A_2026-12-10.zip
+文件数：33（不含本清单自身；压缩包共 34 个条目）
+
+MD5                              字节数   相对路径
+E4BCB5BCB4C7D8CB10BBDE518B2FE19A     1,508  result/accuracy/modelCompare_1992_2021_v1_A.csv
+79F008CED00A7B9A7F9A040CE3E0947C    15,230  result/accuracy/n5_report_v1.1_A.md
+EA85399ADFC75F014AB4A8D95618D798    12,646  result/accuracy/readme_n5_v1.1_A.txt
+12071DF1C29CAF0777B1AE9133304E7C     5,606  log/A-N5_intake_v1_A.txt
+1B83F8B0031CC7C9C5B3182CE6E4F77A     2,375  log/A-N5_metrics_v1_A.txt
+78712F92EDE76FE53BD7C9A121E6AB89     1,746  log/A-N5_compare_v1_A.txt
+06655F6462FE657FDB1AF794A76B2280     2,117  log/A-N5_verify_v1_A.txt
+32731C70C6C46B7E7E4C50BC5FB82F66    16,872  src/n5/n5_intake.py
+BD9F651B6A9EA98ADB495BF6308040D7    11,829  src/n5/n5_metrics.py
+C63B17B4E524076AB1393807625AA315     7,177  src/n5/n5_compare.py
+43F0ACADE79C68CF3EB9B0ECF203CDC2     8,346  src/n5/n5_verify.py
+880EDF361D0577A0BB22642E3675DDC5     8,161  tests/test_n5_intake.py
+8B7330BB07EF347374FBAA0EC9718093     6,746  tests/test_n5_metrics.py
+B0300C6064379D600E70A9B12767BE6A     6,729  tests/test_n5_compare.py
+A5400F28394FCDB3A6D31BD29FB23934     5,262  tests/test_n5_verify.py
+289D8AC1B176869A65702E8EB93CD2E2    11,207  progress/guidance/A-N5-guidance.md
+DAF181099EB6FD4F6F70B68617836151     6,243  progress/A-N5_params_v1_A.md
+17581209D407B386289713BAA19FA00B    11,185  src/n5/s4_dataset.py
+242E30068B60640EF75A06DDB91F28C1    11,409  src/n5/s4_models.py
+4CAE953D0B110A0AB3DD7D3FD7FE15B8 2,839,073  result/classify/model_rf_1992_v1_A.joblib
+DAB30A942E89AC03DFD321DBCD85E12D   423,920  result/classify/model_rf_2021_v1_A.joblib
+7E09B8096328E636F241C253E368C00F   895,087  result/classify/model_xgb_2021_v1_A.joblib
+416716DD233D856F593F9034B892558C 1,343,122  result/classify/model_stack_2021_v1_A.joblib
+D640BF6E340F29C88166BD1AF5843638       135  result/accuracy/confusionMatrix_1992_rf_v1_A.csv
+E07550F7898B8B6DF3A3F36CB3B576C4       135  result/accuracy/confusionMatrix_2021_rf_v1_A.csv
+E07550F7898B8B6DF3A3F36CB3B576C4       135  result/accuracy/confusionMatrix_2021_xgb_v1_A.csv
+E07550F7898B8B6DF3A3F36CB3B576C4       135  result/accuracy/confusionMatrix_2021_stack_v1_A.csv
+F7E197961CCDDFEED5F152610755580B    11,818  result/accuracy/validationPredictions_1992_rf_v1.1_A.csv
+AACA278FB8A81BCFED27CD9C03895C8F     6,536  result/accuracy/validationPredictions_2021_rf_v1.1_A.csv
+C1F2AE97296682839AFA91570685365B     9,509  result/accuracy/validationPredictions_2021_xgb_v1.1_A.csv
+A8BB189B7D65C76CB37FF4632DD5D9CD    14,313  result/accuracy/validationPredictions_2021_stack_v1.1_A.csv
+52687C3AC281DB42A0153CF712E07F16     5,432  docs/N5-交接_成员A_贺靖洋_2026-12-10_v1.1.md
+57548B9D929B7388DB3F78BC2A88831D     6,605  docs/handoff/N5/N5复核说明_成员A_贺靖洋_2026-12-10_v1.1.md
+
+说明：
+1. 本清单不包含自身；本清单与压缩包的 MD5 由成员A 在发送消息中登记。
+2. 第 3 行是本 ReadMe v1.1 的真实 MD5；ReadMe §一 第 17 行写“见本清单”，以避免文件自指 MD5。
+3. 包内 33 个文件已在本机逐项复核，33/33 一致。
+4. 压缩包条目保留项目相对路径，未移动、未修改任何原文件；v1 文件保持只读归档。
+5. 成员B 复核前请先核对本清单，再按复核说明执行四项门槛与三项检查。

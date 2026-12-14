@@ -1,0 +1,35 @@
+# N6 v1.1 交接包清单（MD5）
+生成时间: 
+2026-12-13 18:17:36
+交付: n6_v1.1_B（成员B → 成员A，处置 3 必改 + 2 建议 + 1 补交）
+
+MD5                              字节数   相对路径
+8783052BB91358FF8B3B4FBACD1BEC03     8,712  readme_n6_v1.1_B.txt
+CAC66B0F0B76BEBD75211DDD75A70418     3,202  回复_N6复核意见与v1.1交付_成员B_唐磊_2026-12-13.md
+F992C31BA74180FADDB5EC4FC9161FCE     57,740  analysis\cvaChange_1992_2021_v1_B.tif
+12463FA32D9B142696619F8A1B82D5B3     1,208  analysis\expansionIndex_1992_2021_v1_B.csv
+EE12D7E14DD31594AB215575E2CAD2AF     982  analysis\streetStats_1992_2021_v1_B.csv
+8C65F3E98A8A1CF602F2E5B4CFE8F08B     997  analysis\transitionMatrix_1992_2021_v1_B.csv
+43032C63EF24E64B4C72BDD69A81BA74     4,079  code\log\n6_check.py
+24397A3233F7EFD46BA17CC718C70833     4,932  code\src\analysis\common.py
+A8D44E43FECDB1D562BA031497CE6CA0     6,351  code\src\analysis\cva_change.py
+3687A2A143DE3FA7F3C2900AD52345AC     4,652  code\src\analysis\expansion_index.py
+3434416D73F7FD06876D16CE79FF7E10     8,097  code\src\analysis\make_maps.py
+DC9E994D181EF428747C9786035700CA     5,370  code\src\analysis\street_stats.py
+50C9AA88CAEB239A685BBFB29A6CD749     4,196  code\src\analysis\transition.py
+C83B46C8B276DEAA5574206A8BE484CF     134  code\src\analysis\__init__.py
+152011A1198339AA48B56BE8D03A36F0     1,202  code\tests\test_common.py
+E9C198C1BA91EA3D63931042958F28C9     3,022  code\tests\test_cva_change.py
+DA2840BC4E6E18586A1A696686368197     2,212  code\tests\test_expansion_index.py
+FD7588EC3A35DC6A7409E939262E24FD     2,635  code\tests\test_make_maps.py
+9BEE8AD1C34F5CC23A5F87099FC92571     2,940  code\tests\test_street_stats.py
+41677794BAFCA2BCB5E0179441A1BDA4     2,352  code\tests\test_transition.py
+0234E7137412B6AC571AC0480BD81022     272,839  map\map_classify_1992_v1_B.png
+D17593C6CFF6DABE44D8DDE7E1B0FE71     246,057  map\map_classify_2021_v1_B.png
+1919140B452725916BFEAD029911248A     138,559  map\map_cva_change_v1_B.png
+D7ECBF94F1E12A83D5C61429C55179EF     98,851  map\map_expansion_v1_B.png
+7A4D83074C245337B68BD634D183D113     405  output\n6_check_output.txt
+C06EB163BA8C3B049DC4FC67058B7553     1,147  output\pytest_output.txt
+8801C5F2977EA308BF88572011ED8823     415  output\smoke_output.txt
+
+文件总数: 27（不含本清单）

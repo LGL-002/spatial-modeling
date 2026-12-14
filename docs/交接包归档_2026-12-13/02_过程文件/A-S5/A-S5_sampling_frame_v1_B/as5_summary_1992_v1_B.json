@@ -1,0 +1,48 @@
+{
+  "period": "1992",
+  "samples_version": "v1_B",
+  "seed": 42,
+  "exclude_dist_m": 100.0,
+  "min_spacing_tiers_m": [
+    200.0,
+    150.0,
+    100.0
+  ],
+  "global_min_spacing_m": 268.32815729997475,
+  "stratum_targets": {
+    "urban": 30,
+    "cropland": 30,
+    "other": 20
+  },
+  "urban_prob_band": [
+    0.4,
+    0.7
+  ],
+  "margin_thresh": 0.2,
+  "water_conf_thresh": 0.9,
+  "valid_pixels": 621849,
+  "candidate_pixels": 272740,
+  "candidate_after_exclusion": 264264,
+  "selected_total": 80,
+  "per_stratum": {
+    "urban": {
+      "target": 30,
+      "pool": 147173,
+      "selected": 30,
+      "spacing": 200.0
+    },
+    "cropland": {
+      "target": 30,
+      "pool": 96211,
+      "selected": 30,
+      "spacing": 200.0
+    },
+    "other": {
+      "target": 20,
+      "pool": 20638,
+      "selected": 20,
+      "spacing": 200.0
+    }
+  },
+  "agreement_check_keep_consistent": true
+}

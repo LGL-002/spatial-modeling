@@ -1,0 +1,96 @@
+{
+  "1992": {
+    "period": 1992,
+    "model": "result/classify/model_rf_1992_v1_A.joblib",
+    "stack": "data/feature/1992_featureStack_v1_A.tif",
+    "raster": {
+      "output": "result/classify/classify_1992_rf_v1_A.tif",
+      "bytes": 117360,
+      "md5": "971C40928046581A9A30664F71B22948",
+      "counts": [
+        337926,
+        157334,
+        234599,
+        213323,
+        16593
+      ]
+    },
+    "raster_check": {
+      "crs": "EPSG:32648",
+      "transform": [
+        30.0,
+        0.0,
+        417600.0,
+        0.0,
+        -30.0,
+        3399060.0
+      ],
+      "width": 1005,
+      "height": 955,
+      "count": 1,
+      "dtype": "uint8",
+      "nodata": 0.0,
+      "valid_pixels": 621849,
+      "counts": [
+        337926,
+        157334,
+        234599,
+        213323,
+        16593
+      ]
+    },
+    "point_check": {
+      "n": 144,
+      "matches": 144,
+      "mismatches": [],
+      "mismatch_count": 0
+    }
+  },
+  "2021": {
+    "period": 2021,
+    "model": "result/classify/model_rf_2021_v1_A.joblib",
+    "stack": "data/feature/2021_featureStack_v1_A.tif",
+    "raster": {
+      "output": "result/classify/classify_2021_rf_v1_A.tif",
+      "bytes": 307119,
+      "md5": "04151D397755EADB9994B485B892983D",
+      "counts": [
+        1360499,
+        833126,
+        1018639,
+        562195,
+        62631
+      ]
+    },
+    "raster_check": {
+      "crs": "EPSG:32648",
+      "transform": [
+        15.0,
+        0.0,
+        417600.0,
+        0.0,
+        -15.0,
+        3399060.0
+      ],
+      "width": 2010,
+      "height": 1909,
+      "count": 1,
+      "dtype": "uint8",
+      "nodata": 0.0,
+      "valid_pixels": 2476591,
+      "counts": [
+        1360499,
+        833126,
+        1018639,
+        562195,
+        62631
+      ]
+    },
+    "point_check": {
+      "n": 144,
+      "matches": 144,
+      "mismatches": [],
+      "mismatch_count": 0
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# N7 报告 v2 交付清单（MD5，不自登记）
+生成: 
+2026-12-14 19:10:53
+内容: 报告 v2 + 图 1-5
+
+MD5                              字节数   文件名
+0234E7137412B6AC571AC0480BD81022     272,839  map_classify_1992_v1_B.png
+D17593C6CFF6DABE44D8DDE7E1B0FE71     246,057  map_classify_2021_v1_B.png
+1919140B452725916BFEAD029911248A     138,559  map_cva_change_v1_B.png
+D7ECBF94F1E12A83D5C61429C55179EF     98,851  map_expansion_v1_B.png
+A0289AEB8D0555031037FC0CF372B91F     90,546  map_model_compare_v1_B.png
+87855E62C1FF573381F7C748D589F679     18,096  N7报告_两期分类与建设用地扩张_成员B统稿_2026-12-14.md

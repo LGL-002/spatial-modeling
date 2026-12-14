@@ -1,0 +1,61 @@
+N4 交付包（补充交付）· 成员B（唐磊）→ 成员A
+================================================================
+日期：2026-12-09
+依据：成员A《A-S5 回执与 N4 启动包核对记录（2026-12-07）》§三.2「N4 交付物缺口」
+上游：N1 特征堆栈 v1_A + N2 样本 samples_{period}_v1_B
+下游：N5 五模型对比（与 A 侧 RF / XGBoost / Stacking 合并）
+
+一、本包目的
+针对回执 §三.2 列出的 4 项缺口逐项补齐：模型权重、分类栅格、训练记录、2021 精度表与预测结果。
+上一返回包缺失这些文件；本包为完整副本，请按 AGENTS §五三项检查（CRS / 字段与波段 / 数值范围与 NoData）验收。
+
+二、缺口清单 → 本包对应文件
+1) 模型权重
+   model/model_cnn_2021_v1_B.pt
+   model/model_vit_2021_v1_B.pt
+   （另附 1992 期两份，供 N5 一并对比：model_cnn_1992_v1_B.pt、model_vit_1992_v1_B.pt）
+
+2) 分类栅格
+   classify/classify_2021_cnn_v1_B.tif
+   classify/classify_2021_vit_v1_B.tif
+   （另附 1992 期两份：classify_1992_cnn_v1_B.tif、classify_1992_vit_v1_B.tif）
+
+3) 训练记录（epochs / batch size / learning rate / 随机种子）
+   train_log/{cnn,vit}_{1992,2021}/
+     run_config.json     —— seed / lr / batch / max_epoch 等全部超参
+     model_card.md       —— 模型与训练说明
+     metrics.json        —— 验证集指标
+     history.csv         —— 逐 epoch 训练/验证曲线数据
+     predictions.csv     —— 验证集逐点预测
+     confusion_matrix.csv / confusion_matrix.png / loss_curve.png
+     speed.json
+   另有 4 份运行日志：train_log/{cnn,vit}_{1992,2021}.log
+
+4) 2021 期精度表与预测结果（供 N5 modelCompare）
+   accuracy/accuracyReport_2021_cnn_v1_B.csv
+   accuracy/accuracyReport_2021_vit_v1_B.csv
+   accuracy/confusionMatrix_2021_cnn_v1_B.csv
+   accuracy/confusionMatrix_2021_vit_v1_B.csv
+   accuracy/modelCompare_N4_v1_B.csv（四组汇总）
+   2021 逐点预测见 train_log/cnn_2021/predictions.csv 与 train_log/vit_2021/predictions.csv
+
+三、完整性校验
+- 全部文件字节数与 docs/handoff/N4/readme_n4_v1_B.txt 的官方清单逐一一致；
+  MD5 见同目录 交付清单_MD5.txt（与本 ReadMe 记载一致）。
+- 2021 验证集（v1_B valid n=144，seed=42，仅评价一次）：
+    CNN OA=0.958333 / Kappa=0.944444 / macro-F1=0.958301，best_epoch=26
+    ViT OA=0.979167 / Kappa=0.972222 / macro-F1=0.979163，best_epoch=39
+  两模型均达目标线（OA≥80% 且 Kappa≥0.75）。
+- 栅格：CRS=WGS84 / UTM zone 48N（EPSG:32648）；1992 30 m、2021 15 m；nodata=0；类别码 1/2/3/4；
+  有效像元 1992=621,849、2021=2,487,385（均≈559.66 km²）。
+
+四、说明与边界
+- .pt 权重不进 Git，按 ReadMe 以文件副本方式交付。
+- 1992 两模型（CNN OA=0.701389 / ViT OA=0.729167）未达达标线，主因 30 m 较粗分辨率下的
+  城镇—耕地混淆；该限制口径已由 A-S5 独立核查承接，此处如实报告。
+- 本包不含 A-S5 的判读与统计（A 侧 v1 已在 A 处）；B 对 A-S5 结果的复核与签署另行进行，
+  本包不代签、不修改任何锁定数据。
+
+五、签署
+交付方：成员B  唐磊        （待签署）
+接收方：成员A  贺靖洋      （待三项检查验收后签署）

@@ -1,0 +1,29 @@
+# unit: km2 (cells of 30m x 30m), cells = count of 900 m2
+# grid: 1992 30m native; 2021 15m nearest-resampled to 1992 grid
+# valid: both periods > 0 (inside boundary, no NoData)
+row,col,km2,cells
+urban,urban,86.0841,95649
+urban,vegetation,14.3055,15895
+urban,cropland,37.7721,41969
+urban,water,3.3309,3701
+vegetation,urban,14.9580,16620
+vegetation,vegetation,159.6195,177355
+vegetation,cropland,33.9057,37673
+vegetation,water,1.2600,1400
+cropland,urban,82.0278,91142
+cropland,vegetation,52.4799,58311
+cropland,cropland,52.9236,58804
+cropland,water,3.8835,4315
+water,urban,4.2318,4702
+water,vegetation,2.7657,3073
+water,cropland,1.6875,1875
+water,water,5.5602,6178
+urban,ROW_TOTAL,141.4926,157214
+vegetation,ROW_TOTAL,209.7432,233048
+cropland,ROW_TOTAL,191.3148,212572
+water,ROW_TOTAL,14.2452,15828
+COL_TOTAL,urban,187.3017,208113
+COL_TOTAL,vegetation,229.1706,254634
+COL_TOTAL,cropland,126.2889,140321
+COL_TOTAL,water,14.0346,15594
+COL_TOTAL,ROW_TOTAL,556.7958,618662

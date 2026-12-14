@@ -1,0 +1,278 @@
+{
+  "period": "1992",
+  "frame": "A-S5_sampling_frame_1992_v1_B",
+  "n_points": 80,
+  "n_supplement": 1,
+  "strata": {
+    "urban": 30,
+    "cropland": 30,
+    "other": 20
+  },
+  "confidence": {
+    "H": 32,
+    "M": 31,
+    "L": 17
+  },
+  "class_counts": {
+    "1": 25,
+    "2": 12,
+    "3": 40,
+    "4": 3
+  },
+  "weights": {
+    "urban": 0.5574270325957685,
+    "cropland": 0.3644052389573596,
+    "other": 0.07816772844687185
+  },
+  "models": {
+    "rf": {
+      "pooled_oa": 0.725,
+      "pooled_oa_wilson": [
+        0.6185594135898548,
+        0.810822428119158
+      ],
+      "weighted_oa": 0.7618771668017565,
+      "weighted_oa_ci": [
+        0.6539368120838415,
+        0.8579687803794127
+      ],
+      "urban_ua_unweighted": 0.8181818181818182,
+      "urban_pa_unweighted": 0.72,
+      "cropland_ua_unweighted": 0.7111111111111111,
+      "cropland_pa_unweighted": 0.8,
+      "urban_ua_weighted": 0.8548230553307272,
+      "urban_ua_ci": [
+        0.6884128088033585,
+        0.9895727180909396
+      ],
+      "urban_pa_weighted": 0.7567535593793973,
+      "urban_pa_ci": [
+        0.5771565600313535,
+        0.9163403112714185
+      ],
+      "cropland_ua_weighted": 0.7554447371912645,
+      "cropland_ua_ci": [
+        0.6220807167537098,
+        0.8834801633818241
+      ],
+      "cropland_pa_weighted": 0.800706461213589,
+      "cropland_pa_ci": [
+        0.6618864788213367,
+        0.9228467993286548
+      ]
+    },
+    "cnn": {
+      "pooled_oa": 0.725,
+      "pooled_oa_wilson": [
+        0.6185594135898548,
+        0.810822428119158
+      ],
+      "weighted_oa": 0.7003618385336575,
+      "weighted_oa_ci": [
+        0.5957321738339988,
+        0.8015047988425207
+      ],
+      "urban_ua_unweighted": 0.6666666666666666,
+      "urban_pa_unweighted": 0.56,
+      "cropland_ua_unweighted": 0.8055555555555556,
+      "cropland_pa_unweighted": 0.725,
+      "urban_ua_weighted": 0.6666666666666665,
+      "urban_ua_ci": [
+        0.4545454545454546,
+        0.8636363636363635
+      ],
+      "urban_pa_weighted": 0.628232026258379,
+      "urban_pa_ci": [
+        0.42328615092802724,
+        0.815423617271585
+      ],
+      "cropland_ua_weighted": 0.7470485305680895,
+      "cropland_ua_ci": [
+        0.6186437745501429,
+        0.8887161521995071
+      ],
+      "cropland_pa_weighted": 0.7147761711206052,
+      "cropland_pa_ci": [
+        0.5983928015403782,
+        0.8539198989873273
+      ]
+    },
+    "vit": {
+      "pooled_oa": 0.75,
+      "pooled_oa_wilson": [
+        0.6451532538076602,
+        0.8319376814245761
+      ],
+      "weighted_oa": 0.7568258200705498,
+      "weighted_oa_ci": [
+        0.6517744733393431,
+        0.8568258200705496
+      ],
+      "urban_ua_unweighted": 0.75,
+      "urban_pa_unweighted": 0.72,
+      "cropland_ua_unweighted": 0.8285714285714286,
+      "cropland_pa_unweighted": 0.725,
+      "urban_ua_weighted": 0.7499999999999999,
+      "urban_ua_ci": [
+        0.5652173913043478,
+        0.9166666666666667
+      ],
+      "urban_pa_weighted": 0.8077268909036304,
+      "urban_pa_ci": [
+        0.6443256542943953,
+        0.9433177803287048
+      ],
+      "cropland_ua_weighted": 0.801219495926801,
+      "cropland_ua_ci": [
+        0.663216571418535,
+        0.9337398319756003
+      ],
+      "cropland_pa_weighted": 0.7273715658753334,
+      "cropland_pa_ci": [
+        0.5991372900774434,
+        0.8693393378978498
+      ]
+    }
+  },
+  "sensitivity": {
+    "strict_n": 63,
+    "strict_by_stratum": [
+      {
+        "model": "rf",
+        "stratum": "urban",
+        "n": 23,
+        "correct": 19,
+        "rate": 0.8260869565217391,
+        "wilson_low": 0.6286235235977385,
+        "wilson_high": 0.9302134643693744
+      },
+      {
+        "model": "cnn",
+        "stratum": "urban",
+        "n": 23,
+        "correct": 12,
+        "rate": 0.5217391304347826,
+        "wilson_low": 0.32962737336427406,
+        "wilson_high": 0.7076284258335335
+      },
+      {
+        "model": "vit",
+        "stratum": "urban",
+        "n": 23,
+        "correct": 19,
+        "rate": 0.8260869565217391,
+        "wilson_low": 0.6286235235977385,
+        "wilson_high": 0.9302134643693744
+      },
+      {
+        "model": "rf",
+        "stratum": "cropland",
+        "n": 26,
+        "correct": 21,
+        "rate": 0.8076923076923077,
+        "wilson_low": 0.6212374288068301,
+        "wilson_high": 0.9149293885105758
+      },
+      {
+        "model": "cnn",
+        "stratum": "cropland",
+        "n": 26,
+        "correct": 25,
+        "rate": 0.9615384615384616,
+        "wilson_low": 0.8110722109696524,
+        "wilson_high": 0.9931780150064564
+      },
+      {
+        "model": "vit",
+        "stratum": "cropland",
+        "n": 26,
+        "correct": 23,
+        "rate": 0.8846153846153846,
+        "wilson_low": 0.7102409678828635,
+        "wilson_high": 0.9599675537638938
+      },
+      {
+        "model": "rf",
+        "stratum": "other",
+        "n": 14,
+        "correct": 8,
+        "rate": 0.5714285714285714,
+        "wilson_low": 0.3259064457965074,
+        "wilson_high": 0.7861920109552588
+      },
+      {
+        "model": "cnn",
+        "stratum": "other",
+        "n": 14,
+        "correct": 12,
+        "rate": 0.8571428571428571,
+        "wilson_low": 0.6005862050302965,
+        "wilson_high": 0.9599060787285351
+      },
+      {
+        "model": "vit",
+        "stratum": "other",
+        "n": 14,
+        "correct": 12,
+        "rate": 0.8571428571428571,
+        "wilson_low": 0.6005862050302965,
+        "wilson_high": 0.9599060787285351
+      }
+    ],
+    "strict_metrics": {
+      "rf": {
+        "weighted_oa": 0.7994777826268318,
+        "urban_ua_weighted": 0.9358081317559711,
+        "cropland_ua_weighted": 0.7720004165701354
+      },
+      "cnn": {
+        "weighted_oa": 0.7082220582082912,
+        "urban_ua_weighted": 0.6875,
+        "cropland_ua_weighted": 0.7273216958138632
+      },
+      "vit": {
+        "weighted_oa": 0.8498425915534271,
+        "urban_ua_weighted": 0.8421052631578947,
+        "cropland_ua_weighted": 0.8831584668578023
+      }
+    },
+    "urban_ua_bounds": {
+      "rf": {
+        "predicted_urban": 22,
+        "low_confidence_predicted_urban": 6,
+        "point": 0.8181818181818182,
+        "lower": 0.6818181818181818,
+        "upper": 0.9545454545454546
+      },
+      "cnn": {
+        "predicted_urban": 21,
+        "low_confidence_predicted_urban": 5,
+        "point": 0.6666666666666666,
+        "lower": 0.5238095238095238,
+        "upper": 0.7619047619047619
+      },
+      "vit": {
+        "predicted_urban": 24,
+        "low_confidence_predicted_urban": 5,
+        "point": 0.75,
+        "lower": 0.6666666666666666,
+        "upper": 0.875
+      }
+    }
+  },
+  "supplement_1992_0360": {
+    "sample_id": "1992_0360",
+    "true_label": 3,
+    "true_name": "cropland",
+    "confidence": "M",
+    "rf_pred": 1,
+    "rf_prob_urban": 0.5403166967247899,
+    "note": "复核确认AI辅助耕地标签，混合像元；不改N2标签",
+    "cnn_prob_urban": 0.3800840675830841,
+    "cnn_margin": 0.12356147170066833,
+    "vit_prob_urban": 0.22181257605552673,
+    "vit_margin": 0.42564836144447327
+  },
+  "seed": 42,
+  "bootstrap": 10000
+}
