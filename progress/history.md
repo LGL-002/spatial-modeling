@@ -1,5 +1,14 @@
 # 执行历史（按时间倒序）
 
+## 2026-12-15　B 侧三项同步确认回执核验、sidecar 打包、D-09 fetch 尝试
+
+- 收 B 侧 `三项同步确认_2026-12-15`（2 文件）：确认件 `334878F34F6E328CB805C603276272B5`（3,230 B）、`清单_MD5.txt` `6994105D…`（176 B），**MD5 1/1 一致**；归档至 `docs/交接包归档_2026-12-13/01_节点交接/三项同步确认_2026-12-15/`，复制后复算一致。
+- B 回执要点：①N7 定稿 v5.1 核实通过（MD5、7 格强度、L5 条目逐项复核），确认以 v5.1 为最终版；②索要两期矢量 sidecar 包；③给远程地址 `https://github.com/LGL-002/spatial-modeling.git`（分支 main，B 推至 `4ce5090`，tag N0—N5，N5=`81f039cc`）；④回档清单差异已注明为回执 v1.1（新增 3 行版本说明，正文数值未改），附表 v1.2 已结。
+- 交叉复核 B 所述 `intensity_raw`：`expansionIndex_1992_2021_v1_B.csv` 的 7 个值与 v5.1 街道表逐项一致（0.006778 / 0.003991 / 0.003132 / 0.000340 / 0.000078 / −0.004162 / −0.000409）。
+- 打包 `result/vector/classify_vector_v1_A_2026-12-15.zip`（3,982,547 B，MD5 `14E3C9D7B2B39E1F18BD2563235EB0BA`）：两期 shp/shx/dbf/prj/cpg 10 件 + ReadMe + `清单_MD5.txt`（12 条目，不自登记）；`.gitignore` 增 `result/vector/*.zip`；供发送 B。
+- D-09 尝试：`git remote add origin` 成功，`git fetch --tags` 报 `remote: Repository not found` / `fatal: repository ... not found`，远程分支为空；A 侧本地 tag 仍为 N0—N3。**未执行 push**，待 B 确认仓库为公开或提供访问方式。
+- 未执行 `git commit`、`git push` 或 tag。
+
 ## 2026-12-15　N7 定稿 v5.1 打磨与收尾登记
 
 - 新建 `N7报告_两期分类与建设用地扩张_定稿v5.1_2026-12-15.md`（22,376 B，MD5 `6A5615ABEDF0097489987AB7747E84F4`）：§3.4 街道表“强度/年”列补齐 7 个单元格（龙泉 0.00678、西河 0.00399、洪安 0.00313、同安 0.00034、山泉 0.00008、十陵 −0.00416、洛带 −0.00041），口径 ΔA/(街道面积×29)，与 `streetStats_1992_2021_v1_B.csv`、`expansionIndex_1992_2021_v1_B.csv` 逐项复核一致；参考文献补 Landsat 5 (L5) Data Users Handbook 条目。正文结论、数值与图表未改，定稿 v5 保留只读。

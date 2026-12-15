@@ -45,3 +45,7 @@ result/vector/*.shx
 result/vector/*.dbf
 result/vector/*.prj
 result/vector/*.cpg
+result/vector/*.zip
+
+# 发送用暂存（v5.1 与矢量副本，原件在归档与 result/vector）
+docs/N7报告定稿文件/
