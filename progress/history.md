@@ -1,5 +1,39 @@
 # 执行历史（按时间倒序）
 
+## 2026-12-15　B 侧标签冲突裁决回签核验（事实全数复现）
+
+- 收 B 侧 `回B件_D09标签冲突裁决_2026-12-15`（2 文件）：回签件 `428DA4346D36FDD21027BF572474ECE1`（5,843 B）、`清单_MD5.txt` `8F9CE1CED12CB73073BE907CC850156F`（110 B，GBK 编码），清单值与实物一致；归档 `01_节点交接/回B件_D09标签冲突裁决_2026-12-15/`，复算一致。
+- 复核 B 引 A 回件值：zip `3937A706…`/3,513 B 与 zip 内 `清单_MD5.txt` `2D48B60F6C8B4140B2E4EB47EB9453A3`/174 B、确认件 `497DB62C…`/5,346 B 全部与 B 所述一致。
+- 复核 B 补充事实（经代理 `ls-remote` + `merge-base`）：远程标签现为 `N0`=`57d36de0`（lightweight）、`N1`=`94174000`→`7e172eb`、`N2`=`b94ae1a3`→`45cd137f`、`N5`=`81f039cc`→`57dcd16`；四者指向提交**均为 `origin/main` 祖先**（`merge-base --is-ancestor` 退出码全 0），B 所述“可直接推、无需整合”成立。A 侧抽检 `bbd1b0e`/`abbc451`/`1615382`/`c7d3769`/`40733f7` 五个提交，`git branch -r --contains` 全部为空，B 所述“A 链从未上远程”成立。
+- 执行 `fetch --tags`：`origin/main` 由 `4f4c38c` 前进至 `83e0002`；`N0`/`N1`/`N2` 三个标签仍被拒（`would clobber existing tag`），本地标签未变（N0 N1 N2 N3 N5）。
+- B 裁决口径：选项①对称版——远程 N0/N1/N2/N5 为准；A 本地 N0/N1/N2 改名 N0_A/N1_A/N2_A 保留；`N3` 待 A 整合 15 个本地提交（建议 merge 而非 rebase）后补推；写入第 9 次纪要。该口径与 A 回件第五节方案 1 基本一致，差异在 B 侧亦有 N0 冲突、故 A 不再补推 N0。
+- **未执行标签改名、merge、`commit`、`push`**；待用户确认是否按裁决执行第 1—2 项。索引第一节已登记该归档行。
+- 用户裁决（2026-12-15：先只改名标签、授权删除原名）后执行：`git tag N0_A N0` / `N1_A N1` / `N2_A N2`（对象哈希 `4f83c1c8` / `4cadd05` / `34a04580` 原样复制），随后 `git tag -d N0 N1 N2`（输出 `was 4f83c1c` / `4cadd05` / `34a0458`），再 `fetch --tags` → 新增远程 canonical `N0`=`57d36de0`、`N1`=`94174000`→`7e172eb`、`N2`=`b94ae1a3`→`45cd137f`，**三处 clobber 报错消失**。本地标签现为 `N0 N1 N2 N3 N5 N0_A N1_A N2_A`。
+- 未执行 merge、`commit`、`push`、`N3` 补推；B 裁决第 2 项（整合 15 个本地提交、建议 merge）与第 3 项（push main + 补推 N3 + 回执）留待下一轮授权。索引第四节第 7 条已改写为本轮执行结果。
+
+## 2026-12-15　B 侧回签件核验、D-09 fetch 打通（经本机代理）与标签冲突发现
+
+- 收 B 侧 `回B件_矢量验收回签与D09处置_2026-12-15`（2 文件）：回执 `D10F4E95103AF125E4108C928217D3BF`（4,944 B）、`清单_MD5.txt` `7EB86267ED05FE0E8174F451F40DA6D5`（113 B，GBK 编码、内容可辨但非 UTF-8），清单值与实物一致；归档至 `docs/交接包归档_2026-12-13/01_节点交接/回B件_矢量验收回签与D09处置_2026-12-15/`，复制后复算一致。
+- B 回执要点：①确认 A 回件第二节矢量验收结论，`classify_vector_v1_A` 双方闭合；②承认仓库此前仍为 `private`（`gh api` 原始输出 `"private":true`），上次 public 未生效，已执行 `gh repo edit --visibility public --accept-visibility-change-consequences`；③tag `N5` 的 `81f039cc` 为 annotated tag 对象哈希、`57dcd16` 为所指提交，不存在同名不同提交。B 引 A 回件清单 MD5 `E4B1E44B…`/174 B 与 A 侧实物一致。
+- A 侧复测可见性：`api.github.com/repos/LGL-002/spatial-modeling` 返回 **200**，`"private": false, "visibility": "public"` —— **仓库已公开，前次“Repository not found”原因确认成立**。
+- A 侧直连受限：`curl https://github.com/LGL-002/spatial-modeling` 与 `.git/info/refs?service=git-upload-pack` 均超时（000），`git fetch` 报 `Recv failure: Connection was reset`；探测到本机代理监听 `127.0.0.1:7897`，经该代理后页面与 git 端点均 **200**。
+- 执行 `git -c http.proxy=http://127.0.0.1:7897 fetch --tags`（仅本次命令生效，未写全局/仓库配置）：成功拉取 `origin/main` = `4f4c38c`、新增 tag `N5`（`81f039cc` → 提交 `57dcd16`，与本地同一对象）；`N1`、`N2` 被拒（`would clobber existing tag`）。本地 tag 现为 N0 N1 N2 N3 N5。
+- 标签与历史核对（发现三项冲突，未处置）：①`N1` 本地 `4cadd05`(→`bbd1b0e`, 2026-11-19 N1 交付) vs 远程 `94174000`(→`7e172eb`, AGENTS v5 签署等)；②`N2` 本地 `34a04580`(→`abbc451`) vs 远程 `b94ae1a3`(→`45cd137f` style 提交)；③`N0`、`N3` 仅本地存在，远程无；④历史分叉，`HEAD`(`40733f7`) 领先远程 15 个提交、落后 64 个。
+- **未执行 `git push`、未删改本地 tag、未 commit**；未出具 fetch 校验确认件——待标签冲突与分叉处置方式由双方裁决。
+- 索引第一节新增该归档行、第四节第 7 条改写为三次核查结论与三项遗留。
+- 按用户裁决（2026-12-15：先出确认件、暂不 push）新建 `D09_fetch校验确认与标签冲突_成员A_贺靖洋_2026-12-15.md`（5,346 B，MD5 `497DB62C2D4D8D1BCD749161186D22AC`）：七节——回签件核验、矢量验收闭合、可见性复测、fetch 结果、三项待裁决冲突与三种处置方式、A 侧状态、双签栏。同时打包 `回B件_D09_fetch校验确认与标签冲突_2026-12-15.zip`（3,513 B，MD5 `3937A70663327F33BB4A01F690B43E0D`，2 条目 = 确认件 + 不自登记清单）；暂存目录 `log/pack_20261215_b` 内容已清空。
+
+## 2026-12-15　B 侧矢量验收回执核验（三项检查复现通过）与 D-09 二次核查未通过
+
+- 收 B 侧 `矢量验收回执_2026-12-15`（2 文件）：回执 `E68070CC277C247CDB570EBB12682045`（3,656 B）、`清单_MD5.txt` `6F1F9856…`（171 B，不自登记），**MD5 1/1 一致**；归档至 `docs/交接包归档_2026-12-13/01_节点交接/矢量验收回执_2026-12-15/`，复制后复算一致。
+- 独立复现三项检查（`D:\Anaconda\envs\lqy_rs\python.exe`，rasterio 1.4.4）：两期 tif nodata=0、CRS=EPSG:32648、像元面积 900/225 m²。1992 类计数 157,334 / 234,599 / 213,323 / 16,593，面积 141.6006 / 211.1391 / 191.9907 / 14.9337，合计 559.6641 km²（621,849 非零像元）；2021 类计数 833,126 / 1,018,639 / 562,195 / 62,631，面积 187.453350 / 229.193775 / 126.493875 / 14.091975，合计 557.232975 km²（2,476,591 非零像元）。**与 B 回执逐项、逐位一致**。
+- 本地矢量属性表核对：两期各 4 条记录（class_code 1—4、英文 class_name），`area_km2` 与栅格计数换算值完全相同；CRS 32648；字段为 class_code/class_name/area_km2/n_patch，无 0/255。B 所述 N6 街道口径 141.4875 与本包全区口径 141.6006 的差异说明与 `result/vector/ReadMe_classify_vector_v1_A.md` 一致。
+- 结论：**`classify_vector_v1_A` 验收通过，双方可结**；B 回执第四节同时提出矢量版专题图可选支援，暂不需要。
+- **D-09 未通过**：B 回执截图称仓库已 public、`origin/main`=`a230547`、tag N0/N1/N2/N5 可 fetch；A 侧实测 `git fetch --tags` 仍报 `Repository not found`，`https://github.com/LGL-002/spatial-modeling` 与 `api.github.com/repos/LGL-002/spatial-modeling` 均 404，`api.github.com/users/LGL-002` 返回 200（用户存在），其 `repos` 列表仅 `gitfolio`、`polaris_weather`。判定为可见性变更未对匿名访问生效或仓库不在该账号下；A 侧不 push、不出 fetch 校验确认件，待 B 提供二次证据（仓库 URL 直链截图 / `gh api repos/LGL-002/spatial-modeling` 原始输出 / 或改为加协作者）。
+- 索引第四节第 7 条与第一节表已同步更新；未执行 `git commit`、`git push` 或 tag。
+- 新建回 B 件 `矢量验收确认与D09二次核查_成员A_贺靖洋_2026-12-15.md`（5,950 B，MD5 `7D5E1F28AACFF305D96F77F5C68DBCD1`）：六节——回执清单核验、三项检查 A 侧复现表（10 项类计数/面积逐位一致）、D-09 实测证据表、三项解锁条件（URL 直链证据 / 加协作者 / 更正 owner-repo）、A 侧状态、双签栏；索引第一节登记该行。
+- 打包 `回B件_矢量验收确认与D09二次核查_2026-12-15.zip`（3,712 B，MD5 `EF082886290665C2CD4D7C9DACE2455F`，2 条目 = 回 B 件 + `清单_MD5.txt`），与 `清单_MD5_回B件_2026-12-15.txt`（174 B，不自登记）同置于 `01_节点交接/`，供直发飞书；暂存目录 `log/pack_20261215_a` 内容已清空。
+
 ## 2026-12-15　B 侧三项同步确认回执核验、sidecar 打包、D-09 fetch 尝试
 
 - 收 B 侧 `三项同步确认_2026-12-15`（2 文件）：确认件 `334878F34F6E328CB805C603276272B5`（3,230 B）、`清单_MD5.txt` `6994105D…`（176 B），**MD5 1/1 一致**；归档至 `docs/交接包归档_2026-12-13/01_节点交接/三项同步确认_2026-12-15/`，复制后复算一致。
