@@ -4,6 +4,17 @@
 
 ---
 
+## 2026-12-15 · A 回B件处置：矢量验收回签 + D-09 二次核查（gh api 实证与转 public）
+
+**A 回B件**（`回B件_矢量验收确认与D09二次核查_2026-12-15.zip`，`EF082886…`/3,712 B）核验通过：清单载荷 1 条 = MD 文件 `7D5E1F28…`/5,950 B 一致，清单不自登记。处置：
+1. **第二节矢量验收**：A 侧独立复现三项检查全过（1992 合计 559.664100、2021 合计 557.232975，逐类一致），`classify_vector_v1_A` **双方闭合**，矢量专题图支援暂不需要——B 回签确认。
+2. **D-09 根因**：`gh api repos/LGL-002/spatial-modeling` 实测 `"private":true`——上次转 public 未生效，A 侧 404 判定正确。执行 `gh repo edit --visibility public --accept-visibility-change-consequences` 后复测 `"private":false,"visibility":"public"`；匿名 `api.github.com/repos/...` 与 `github.com/LGL-002/spatial-modeling` 均 **HTTP 200**（curl exit 35 为本机 TLS 噪音，改用 Invoke-WebRequest）。已请 A 侧重试 `git fetch --tags` 出确认件（A §4 选项 1 证据已附）。
+3. **tag N5 哈希核对**：`cat-file -t N5`=`tag`；`rev-parse N5`=`81f039cc…`（annotated tag 对象）、`rev-parse N5^{commit}`=`57dcd16…`（提交，A 侧所见）——同一对象两哈希，非同名异物。B 侧本地 tag：N0/N1/N2/N5。
+4. **交付**：回签件 `docs/handoff/N7/矢量验收回签与D09处置回执_成员B_唐磊_2026-12-15.md`（`D10F4E95…`/4,944 B）+ A 回件原件只读归档同目录；桌面包 `回B件_矢量验收回签与D09处置_2026-12-15.zip`（`61C2CC81…`/3,077 B，2 文件+不自登记清单）。
+5. A 侧未 commit 未 push 状态知悉；D-09 待 A 侧重试 fetch 后以 A 确认件闭环。
+
+---
+
 ## 2026-12-14 · 纪要 v1.3、附表 v1.1、D-04 抽样与回执补交（对 A 第二轮修正的处置）
 
 **A 第二轮意见（2 修正 + D-04 裁决 + 2 补报），处置**：
