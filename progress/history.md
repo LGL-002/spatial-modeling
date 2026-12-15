@@ -1,5 +1,15 @@
 # 执行历史（按时间倒序）
 
+## 2026-12-15　D-09 推送尝试：双仓无共同祖先、合并中止并修复、推送 403
+
+- 前置：本地两笔提交 `8fde652`（归档 B 三件回执与确认件）、`76800bb`（过程检查3答辩口稿 v4 与历史；v2 删除、v3 由 v4 取代由用户侧完成）。
+- 合并尝试：`git merge origin/main` 报 `fatal: refusing to merge unrelated histories`；`git rev-list --max-parents=0` 显示 A 根 `1615382`（2026-11-11，作者 MOJITO）、B 根 `f26cf8b`（2026-11-02，作者 LGL-002），`git merge-base` 为空 —— **两仓各自独立建库，不是分叉**。加 `--allow-unrelated-histories` 后出现 **13 处 add/add 冲突**（`.gitignore`、`env_versions.txt`、三份 docx、`A-S3_params`、`env.md`、`history.md`、`task-A-S5.md`、`requirements.in`、`requirements.txt`、`gee_init.py`、`tests/conftest.py`），另有约 230 个 B 侧独有文件将整体并入。
+- 中止与修复：`git merge --abort` 因 docx 被占用报 `unable to unlink ... Invalid argument` 且索引残留 230 条 AD 记录；以 `git read-tree --reset HEAD` 复位索引、删除残留 `MERGE_HEAD`/`MERGE_MODE`/`MERGE_MSG` 后恢复常态，`git fsck --connectivity-only` 无损坏，`HEAD`=`76800bb`，工作区仅余用户正在编辑的 v4 口稿（`M`）与 v3 删除（`D`）及两个 `~$` 锁文件。
+- 用户决定：不强行合并，改推远程独立分支 `a-main` 并补推 `N3`，`main` 保持 B 链。
+- 推送结果：`git push origin main:refs/heads/a-main` 与 `git push origin N3` 均返回 **403**，报文 `remote: Permission to LGL-002/spatial-modeling.git denied to JIHE817.`。A 侧 `credential.helper=manager` 中账号为 `JIHE817`，对 LGL-002 仓库无写权限；`user.name` 为 `MOJITO`。`.git` 体积 204.7 MB、提交 17 个。
+- 新建回 B 件 `D09推送403与双仓无共同祖先_成员A_贺靖洋_2026-12-15.md`（6,312 B，MD5 `BB27646D9CC8D41812A4930741F596B0`）：八节——回签件核验、B 补事实复现、裁决第一项执行结果、双仓无共同祖先证据与 13 处冲突清单、403 报文与三种解锁方式、授权后动作、A 侧状态、双签栏。打包 `回B件_D09推送403与双仓无共同祖先_2026-12-15.zip`（3,975 B，MD5 `33A834334835227BD82BB60223FB15DC`，2 条目）。
+- 未产生合并提交、未成功 push、未改动远程内容；本地标签 `N0 N1 N2 N3 N5 N0_A N1_A N2_A` 与备份标签 `backup-premerge-20261215` 保留。
+
 ## 2026-12-15　过程检查3答辩口稿 v4（指标释义 + N3 技术含量前置）
 
 - 依据 v3 重构为 v4：新增「四个精度指标」一节（OA/PA/UA/Kappa 的说法、算法与必要性，配四选一蒙分的白话比喻）；八节按「指标→N3技术→N3结果→N4→A-S5→我vsAI→代码演示→总结」排序，配 6 张表。
