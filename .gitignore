@@ -32,3 +32,16 @@ docs/N4_交付包_v2.1_B_2026-12-09/
 
 # 运行日志与复核产物（AGENTS §三.7）
 log/
+
+# 归档内大体积包与候选池（>5 MB，不入库，随网盘/ReadMe 提供）
+docs/交接包归档_2026-12-13/01_节点交接/N4启动文件/
+docs/交接包归档_2026-12-13/01_节点交接/v5前置包.zip
+docs/交接包归档_2026-12-13/01_节点交接/*.zip
+docs/交接包归档_2026-12-13/02_过程文件/A-S5/A-S5_sampling_frame_v1_B/as5_candidate_pool_1992_v1_B.csv
+
+# 两期分类矢量（可由 src/n7/classify_to_shp.py 重生成，不入库）
+result/vector/*.shp
+result/vector/*.shx
+result/vector/*.dbf
+result/vector/*.prj
+result/vector/*.cpg

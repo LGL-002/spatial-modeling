@@ -1,5 +1,67 @@
 # 执行历史（按时间倒序）
 
+## 2026-12-15　N7 定稿 v5.1 打磨与收尾登记
+
+- 新建 `N7报告_两期分类与建设用地扩张_定稿v5.1_2026-12-15.md`（22,376 B，MD5 `6A5615ABEDF0097489987AB7747E84F4`）：§3.4 街道表“强度/年”列补齐 7 个单元格（龙泉 0.00678、西河 0.00399、洪安 0.00313、同安 0.00034、山泉 0.00008、十陵 −0.00416、洛带 −0.00041），口径 ΔA/(街道面积×29)，与 `streetStats_1992_2021_v1_B.csv`、`expansionIndex_1992_2021_v1_B.csv` 逐项复核一致；参考文献补 Landsat 5 (L5) Data Users Handbook 条目。正文结论、数值与图表未改，定稿 v5 保留只读。
+- `00_索引/交接包归档索引_2026-12-13.md` 补三处：v5.1 行、`v5前置包`（B 侧 v5 前置材料，非独立交付）行、新增第六节“课程硬性交付登记（`result/vector/`）”登记两期 shp、ReadMe、脚本用例与 MD5。
+- 纪要 v1.3 待办 #1 处理：为保持 MD5 `12A314CA…` 与《纪要v1.3签署确认》一致，正文不改；状态以签署确认件为准，索引第四节第 6 条已注明。
+- 大文件处置：`N4_start_package_v1_A.zip`（约 176 MB）、`as5_candidate_pool_1992_v1_B.csv`（约 22.9 MB）、`v5前置包.zip` 与 `result/vector/*.shp`（约 28 MB）已列入 `.gitignore`，文件本体保留、不入库。
+- 本地提交 `b625eb4`（258 文件，+5,375 行），**未推送**：A 侧无 remote，D-09 记为“仅本地交付”，待补远程地址后再 fetch 校验。
+
+## 2026-12-15　课程硬性缺项补齐：两期分类栅格转矢量（v1_A）
+
+- 新建 `src/n7/classify_to_shp.py`：1—4 类掩膜 → `rasterio.features.shapes` 矢量化 → 按类 `unary_union` dissolve → ESRI Shapefile（UTF-8）；CLI 支持 `--period all|1992|2021`、`--out-dir`。
+- 新建 `tests/test_classify_to_shp.py`：9 例全过（正常两类栅格、0/255 排除、dissolve 多部件、单像元类、全 NoData 报错、缺栅格报错、非法类别集合、空几何集报错、输出目录自动创建）；模块冒烟块退出码 0。
+- 产出 `result/vector/classify_1992_rf_v1_A.shp`（9,745,376 B，MD5 `EFBAE892…`）与 `classify_2021_rf_v1_A.shp`（18,063,584 B，MD5 `0DAFA91A…`），各含 shx/dbf/prj/cpg；EPSG:32648，每期 4 个要素（MultiPolygon），几何有效性检查通过。
+- 面积复核：1992 期 621,849 px × 900 m² = 559.6641 km²，与行政边界 559.66 km² 一致；2021 期 2,476,591 px × 225 m² = 557.2330 km²，比边界少 2.4311 km²，差值源自 2021 期特征 NoData 掩膜（N4 v2 已登记口径）。
+- 口径修正记录：两期分类栅格的 `nodata` 实为 **0**（非 255），255 仅适用于 CVA 图斑；脚本对 0 与 255 一并掩膜，两者均不进入矢量。
+- 新建 `result/vector/ReadMe_classify_vector_v1_A.md`：源数据与全部输出 MD5、字段说明、面积闭合表、与 N6 交集口径（141.49/187.30）的差异说明、使用限制与复现命令。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-15　N7 报告 v5 核验、归档与定稿签署
+
+- 接收 B 侧 `N7报告v5_2026-12-15`（15 文件），**MD5 14/14 一致**（清单不自登记），归档至 `docs/交接包归档_2026-12-13/01_节点交接/N7报告v5_2026-12-15/`，复算 MD5 与原件一致。
+- 核查件与脚本无篡改：`spotcheckJudge` `6F62E950…`、`spotcheckReport` CSV `2635A0B6…` / MD `49CF0F82…`、`spotcheckStats` `5EF46CC7…`、`judge_chips.py` `62C99C7B…`、`spotcheck_stats.py` `1DD6A5DB…`，与 A 侧项目原件逐一相同。
+- 正文比对：v5 与 A 归档修订稿 243 行中 242 行一致，唯一差异为版本说明行，四处修改全部保留、无回归。
+- 新建定稿版 `N7报告_两期分类与建设用地扩张_定稿_2026-12-15.md`（21,750 B，MD5 `EF976706762C28C257A65542767FBF12`）：补“审阅定稿：成员A 贺靖洋（电子签署）2026-12-15”、标题改定稿 v5、删文末待办行、加定稿说明；v5 正文未改。
+- 归档索引补 v4、v5、定稿三行，`00_索引/交接包归档索引_2026-12-13.md` 已更新。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-15　N7 报告 v4 接收审阅与四处修订
+
+- 接收 B 侧 `N7报告v4_2026-12-15`（8 文件 + 清单），**MD5 8/8 一致**（清单不自登记），归档至 `docs/交接包归档_2026-12-13/01_节点交接/N7报告v4_2026-12-15/`，复制后复算 MD5 与原件一致。
+- 数值核验通过：五模型 8 行未变；N6 数值未变；街道表 10 行 Δ 与 `expansionIndex_1992_2021_v1_B.csv` 逐项一致、合计 45.80 与城镇净增 45.8091 闭合；§3.2 全图核查数值与 `spotcheckStats_2021_v1_A.json` 逐项一致（0.6770 / SE 0.0338 / CI 0.6098—0.7425 / Kappa 0.5086 / 13-9-8 / 17 中 13 / 4 个跨层水点）。
+- v3 遗留六项全部闭环：P2-2 引用改 A 侧两文件、街道表补同安与洪安并填西河、图路径改同级、§2.4 改“街道总面积”、学习文档统一 10 份、附表 v1.2 与 expansionIndex CSV 随包。
+- 对归档副本执行四处修订（原件包保持只读未动）：①删除 §3.2 末段的内部写作纪律整句；②§4.1 改为“已完成，见 §3.2，加权 OA 0.6770 与验证集相差 0.27—0.32”；③LeCun 标题补正为 “Backpropagation Applied to Handwritten Zip Code Recognition”；④删除 §1.2 无法核实的 B 侧 `tests/test_constants.py` 引用。
+- 修订稿 MD5 `E19BB8B6E3AB508199D6284DE2B6782C`（21,585 B）；包内 `清单_MD5.txt` 仍记原值，须由 B 出 v5 时重算。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-15　N7 200 点复核：按 A 的 p004 口径补齐全部分歧判读（判读人待人工确认）
+
+- 复核底图升级：`log/judge_big/big_01—13.png`（4×4、scale=7，切片 343 px，比原 245 px 接触表更清楚），逐点复核 200 个切片。
+- 判读口径按 A 对 p004 的裁决固化：以中心十字 ±3×3 像元为判读单元；过渡带取紧邻占比高者并记 L；判据为不透水面/连片树冠/规则田面/均质水面。
+- 判读表 `result/accuracy/spotcheckJudge_2021_v1_A.csv` 已补全 200 行：`label_class_name` 分布 vegetation 85 / urban 66 / cropland 32 / water 17；置信度 H 47 / M 146 / L 7。
+- 相对 AI 初判改动 10 个类别：#17 #19 #131 城→植、#57 #99 #170 改植被、#132 #137 城→耕、#136 植→耕、#80 水→植；另有 9 点仅置信度下调（#1 #3 #7 #11 #13 #21 #47 #48 #52）。
+- p004 行保留 A 本人判读（water / L / 贺靖洋 / 2026-12-15）未覆盖；其余 199 行 `judged_by` 记为 `AI初判(待确认)`，等待 A 逐点确认后改为本人签署。
+- 表头回溯修复：WPS 另存后表头出现反引号、编码转 GB18030，已还原为 `label_class_name` 并统一回 UTF-8 BOM。
+- 统计（`--source auto`）：逐点比例 OA 0.6350 / Kappa 0.4896；**正式口径改为按面积加权**（urban 0.3364 / vegetation 0.4113 / cropland 0.2270 / water 0.0253，Olofsson 2014 分层估计）→ **OA 0.6770（解析标准误 0.0338，正态 95% CI 0.6107—0.7433；分层 bootstrap 0.6098—0.7425）、Kappa 0.5086**；urban PA 0.6679/UA 0.6452、vegetation 0.7049/0.8095、cropland 0.6899/0.5111、water 0.3178/0.4333。两项口径均未达标。
+- 代码：`spotcheck_stats.py` 增 `class_area_weights` / `_stratum_counts` / `_weighted_metrics` / `weighted_summary`，CLI 增 `--design {weighted,simple}` 与 `--raster`；`render_markdown` 按设计分支输出权重列与 Olofsson 说明。用例由 16 例扩到 21 例，全过；模块冒烟断言通过。
+- 两项待裁决（已向 A 提出）：
+  1. `judged_by` 仍为 `AI初判(待确认)`，A 已决定先逐点确认再改本人签署，确认前不得按人工判读入报告；
+  2. water 类 PA 0.3178 偏低，源于 30 个 RF 水域点中多数中心落在库岸阴影或村舍，报告需说明这是 735 m 目视窗口的判读限制，而非直接否定分类结果。
+- 未执行 `git commit`、`git push` 或 tag。
+
+## 2026-12-14　N7 200 点全图核查：判读底图与统计链路搭建（初判已出，待人工复核）
+
+- 新建 `src/n7/judge_chips.py`：按点坐标在 `2021_L8_pan15_v1_A.tif` 上裁 49×49 px（≈735 m）窗口，逐片 2%—98% 拉伸后渲染 4×5 接触表，共 10 张，输出 `result/judge_2021_v1_A/judge_2021_v1_A_sheet01—10.png`。
+- 渲染改用 Pillow：matplotlib 3.11 + Agg 在 patches 绘制阶段抛 `0xc06d007f` 崩溃（spines/tight_layout 两处复现），Pillow 路径稳定。
+- 判读表 `result/accuracy/spotcheckJudge_2021_v1_A.csv`（200 行）：`ai_class_name/ai_confidence/note` 为 AI 初判，`label_class_name/label_confidence/judged_by/judged_at` 留空待人工复核。
+- 初判 200 点全部完成，落 `result/judge_2021_v1_A/ai_judge_2021_v1_A.csv`（置信度分布以 M 为主，L 共 6 点：#110/#173/#180/#185/#191 等水陆与裸地歧义点）。
+- 新建 `src/n7/spotcheck_stats.py`：OA、Kappa、逐类 PA/UA/F1、Wilson 与 bootstrap(10000, seed=42) 区间，输出 JSON/CSV/MD 三段；口径分 `label`（人工）与 `ai`（初判，输出显著标注“不得作为核查结论”）。
+- 新建 `tests/test_spotcheck_stats.py`：16 例全过（含 Kappa 退化 pe=1 返回 nan、Wilson 已知值、无预测点 UA=nan、口径解析异常）；两个模块 `python -m` 冒烟块均通过。
+- 临时口径（`--source ai`）结果：OA 0.6100（Wilson 95% CI 0.5409—0.6749）、Kappa 0.4553，urban PA 0.5735 / UA 0.6290，vegetation PA 0.5976 / UA 0.7778，cropland PA 0.6562 / UA 0.4667，water PA 0.7222 / UA 0.4333。**该数只验证链路，不作核查结论**。
+- 未执行 `git commit`、`git push` 或 tag。
+
 ## 2026-12-14　N7 统稿 v2 审阅（退回 v3）
 
 - 收到 `N7报告v2_2026-12-14`（7 文件，报告 18,096 B / `87855E62C1FF573381F7C748D589F679`），**交付件 MD5 6/6 一致**；归档 `01_节点交接/N7报告统稿v2_2026-12-14/`，复制后重算 MD5 与原件一致。

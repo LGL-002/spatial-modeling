@@ -1,0 +1,111 @@
+{
+  "source_used": "label",
+  "design": "stratified_area_weighted",
+  "n_points": 200,
+  "oa": 0.676978,
+  "oa_se": 0.033816,
+  "oa_normal_95ci": [
+    0.610701,
+    0.743255
+  ],
+  "oa_bootstrap_95ci": [
+    0.609842,
+    0.742489
+  ],
+  "kappa": 0.508593,
+  "meets_threshold": false,
+  "per_class": [
+    {
+      "class_name": "urban",
+      "weight": 0.3364,
+      "n_stratum": 62,
+      "n_ref": 66,
+      "tp": 40,
+      "PA": 0.66786,
+      "PA_lo": 0.573811,
+      "PA_hi": 0.771558,
+      "UA": 0.645161,
+      "UA_lo": 0.516129,
+      "UA_hi": 0.758065,
+      "F1": 0.656315
+    },
+    {
+      "class_name": "vegetation",
+      "weight": 0.411307,
+      "n_stratum": 63,
+      "n_ref": 85,
+      "tp": 51,
+      "PA": 0.704859,
+      "PA_lo": 0.636079,
+      "PA_hi": 0.779849,
+      "UA": 0.809524,
+      "UA_lo": 0.714286,
+      "UA_hi": 0.904762,
+      "F1": 0.753575
+    },
+    {
+      "class_name": "cropland",
+      "weight": 0.227004,
+      "n_stratum": 45,
+      "n_ref": 32,
+      "tp": 23,
+      "PA": 0.689942,
+      "PA_lo": 0.543133,
+      "PA_hi": 0.846856,
+      "UA": 0.511111,
+      "UA_lo": 0.355556,
+      "UA_hi": 0.666667,
+      "F1": 0.587213
+    },
+    {
+      "class_name": "water",
+      "weight": 0.025289,
+      "n_stratum": 30,
+      "n_ref": 17,
+      "tp": 13,
+      "PA": 0.317768,
+      "PA_lo": 0.158793,
+      "PA_hi": 0.710418,
+      "UA": 0.433333,
+      "UA_lo": 0.266667,
+      "UA_hi": 0.6,
+      "F1": 0.36666
+    }
+  ],
+  "weights": {
+    "urban": 0.3364,
+    "vegetation": 0.411307,
+    "cropland": 0.227004,
+    "water": 0.025289
+  },
+  "confusion_counts": [
+    [
+      40,
+      7,
+      11,
+      8
+    ],
+    [
+      15,
+      51,
+      10,
+      9
+    ],
+    [
+      6,
+      3,
+      23,
+      0
+    ],
+    [
+      1,
+      2,
+      1,
+      13
+    ]
+  ],
+  "bootstrap": {
+    "n": 10000,
+    "seed": 42
+  }
+}
