@@ -159,7 +159,7 @@ def load_feature_stack(period: str) -> np.ndarray:
         stack: ndarray float32, shape (14, H, W), 波段顺序按 BAND_ORDER
 
     Raises:
-        NotImplementedError: 真实数据未交付时调用
+        FileNotFoundError: 真实特征堆栈不存在时调用
     """
     path_map = {
         "1992": Path("data/feature/1992_featureStack_v1_A.tif"),

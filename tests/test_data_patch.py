@@ -191,7 +191,7 @@ def test_load_feature_stack_rejects_unknown_period():
 def test_load_feature_stack_not_delivered(period):
     if Path(f"data/feature/{period}_featureStack_v1_A.tif").exists():
         pytest.skip("A 已交付真实特征堆栈")
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(FileNotFoundError):
         load_feature_stack(period)
 
 
@@ -204,7 +204,7 @@ def test_load_samples_rejects_unknown_period():
 def test_load_samples_not_delivered(period):
     if Path(f"data/sample/samples/{period}/samples_{period}_v1_B.csv").exists():
         pytest.skip("N2 定稿样本集已交付")
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(FileNotFoundError):
         load_samples(period)
 
 
