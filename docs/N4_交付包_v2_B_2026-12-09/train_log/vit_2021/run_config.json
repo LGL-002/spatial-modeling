@@ -1,0 +1,44 @@
+{
+  "period": 2021,
+  "group": null,
+  "model": "vit",
+  "samples_version": "v2_B",
+  "seed": 42,
+  "batch_size": 16,
+  "max_epoch": 80,
+  "lr": 0.001,
+  "patience": 10,
+  "min_delta": 0.0001,
+  "augment": true,
+  "augment_ops": [
+    "hflip",
+    "vflip",
+    "rot90"
+  ],
+  "use_class_weight": true,
+  "class_weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "optimizer": "Adam",
+  "loss": "CrossEntropyLoss(weighted)",
+  "patch_size": 9,
+  "n_channels": 14,
+  "device": "cuda",
+  "torch_version": "2.13.0+cu126",
+  "cuda_available": true,
+  "cudnn_deterministic": true,
+  "timestamp": "2026-12-09T19:37:15",
+  "git_commit": "6b3df2096eeb2e7b352a2c9744340c1557ddf05c",
+  "use_official_valid_once": true,
+  "inner_split": "inner_split/inner_split_2021_v1_B.csv",
+  "data": {
+    "feature_stack": "data/feature/2021_featureStack_v1_A.tif",
+    "samples": "data/sample/samples/2021/samples_2021_v1_B.csv",
+    "samples_loaded_version": "v1_B",
+    "output_version": "v2_B",
+    "norm_stats": "result\\experiment\\texture_sampling\\norm_stats_2021.json"
+  }
+}

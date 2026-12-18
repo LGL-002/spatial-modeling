@@ -4,6 +4,18 @@
 
 ---
 
+## 2026-12-18 · 汇报数据全量对账与项目完整性修复
+
+**任务**：保证所有汇报文件（答辩 PPT、代码结构对应表、答辩记录表、答辩专项汇报）引用的数据/log/签收文件在项目中都有对应；log 可由代码重生成的优先重生成。执行：
+1. **log 归位**：200 点抽样点位用 `scripts/n7_spotcheck_points.py` 重跑生成（MD5 `AFD35447…` 与归档一致，seed=42 确定性）；其余 192 件不可重生成的交接/训练留痕从 `log_留痕归档_2026-12-16.zip` 解出归位（7.8 MB，zip 删除）；失效 Junction 顺带清除。
+2. **run_config.json**：4 件正式件从 git 历史恢复至 `docs/N4_交付包.../train_log/`，逐字段与 PPT 声称核对全符（Adam/lr 1e-3/batch 16/epoch 80/patience 10/seed 42/类别加权 CE/cudnn_deterministic/augment ops；另含 use_official_valid_once、inner_split 字段佐证防泄漏）。
+3. **200 点判读全套找回**（0.6770 原始出处，A 判读交接件，temp 残留 `v5pre_20261215110238`）→ `docs/handoff/N7/spotcheck200_判读_成员A_2026-12-15/` 5 件：判读表 200 行、stats 的 oa 0.676978/CI [0.6098,0.7425]/Kappa 0.5086/配额 62·63·45·30 与 N7 报告逐项吻合。
+4. **N4 交付包 64 文件完整恢复**：git 恢复 47 + `result/classify` 复制 8（.pt/.tif 按规则不入 git）+ `log/N4_v2` 复制 4 个训练 .log → **交付清单 63/63 逐文件字节+MD5 全过**。
+5. **汇报文件审查**：PPT 58 项数字全对；代码结构对应表 70 文件引用 0 缺失；答辩记录表声明全有据；答辩专项汇报 md 修 2 处（pytest 292→324、投屏待办改项目内 63/63）。五模型主表 `modelCompare_1992_2021_v1_A.csv`、A 的 confusionMatrix/validationPredictions 确认在 `log/review/N5_v1.1_A/package/`。
+6. **纪要与定稿补齐**（成员上传）：第 5/6/7 次纪要入 `docs/meetings/`（签署齐全、与 AGENTS v6/v7/v8 吻合）；N7 定稿 v5.1 入 `docs/`（MD5 `6A5615ABEDF0097489987AB7747E84F4` 与 12-15 核收记录一致）。签收核对 12/12 全 OK，缺口清零。
+
+---
+
 ## 2026-12-16 · 项目收尾瘦身（-83.5%）与复现验证
 
 **任务**：全部节点闭环后清理无关/重复/交流文件并压缩，体量减 ≥50%。执行与验证：

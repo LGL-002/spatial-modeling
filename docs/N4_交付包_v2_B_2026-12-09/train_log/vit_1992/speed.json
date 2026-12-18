@@ -1,0 +1,10 @@
+{
+  "n_patches": 144,
+  "batch_size": 16,
+  "rounds": 3,
+  "elapsed_sec_median": 0.021590800024569035,
+  "patches_per_sec": 6669.507375184646,
+  "ms_per_patch": 0.14993611128172943,
+  "peak_memory_allocated_mb": 21.1845703125,
+  "peak_memory_reserved_mb": 46.0
+}
